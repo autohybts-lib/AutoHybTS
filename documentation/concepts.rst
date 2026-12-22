@@ -52,6 +52,18 @@ Glossário
       estrutura de todas as candidatas com base ARIMA e corretor MLP, qualquer que seja a
       janela ou o α.
 
+   estrutura híbrida
+      Uma das formas de montar uma candidata, cada uma aberta por um valor de
+      ``include`` em ``compare_models`` (:doc:`user_guide/strategies`):
+
+      * modelo individual: ``"standalone"``;
+      * correção residual: ``"residual"``;
+      * múltiplos estágios: ``"multistage"``;
+      * decomposição: ``"decomposition"``;
+      * combinação de bases e de corretores: ``"combination"``;
+      * comitê: ``"ensemble"``;
+      * seleção dinâmica: ``"dynamic"`` (só variante B).
+
    família
       O grupo de modelos usado na seleção incremental: estatística, linear, kernel,
       árvore, neural, residual, decomposição, combinação, seleção dinâmica (e as que
@@ -59,6 +71,8 @@ Glossário
 
    campeão
       A candidata vencedora até o momento. A seleção começa no melhor modelo individual.
+      É o *incumbente* (*incumbent*) do artigo da biblioteca; as colunas ``champion_*``
+      de ``decision_units_frame()`` e de ``decision_units.csv`` se referem a ele.
 
    desafiante
       A finalista de uma família que tenta substituir o campeão em ``V_select``.

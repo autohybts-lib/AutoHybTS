@@ -43,15 +43,15 @@ class PanelFrame:
 
     def __post_init__(self) -> None:
         if not self.series:
-            raise DataValidationError("O painel está vazio.")
+            raise DataValidationError("The panel is empty.")
         for series_id, frame in self.series.items():
             if not isinstance(frame, SeriesFrame) or frame.series_id != series_id:
-                raise DataValidationError(f"Série {series_id!r} inconsistente no painel.")
+                raise DataValidationError(f"Series {series_id!r} is inconsistent in the panel.")
         frequencies = {frame.frequency for frame in self.series.values()}
         if len(frequencies) != 1:
-            raise DataValidationError(f"Séries com frequências diferentes: {sorted(frequencies)}.")
+            raise DataValidationError(f"Series with different frequencies: {sorted(frequencies)}.")
         if len(self.series) > 1 and SINGLE_SERIES_ID in self.series:
-            raise DataValidationError(f"{SINGLE_SERIES_ID!r} é reservado para séries únicas.")
+            raise DataValidationError(f"{SINGLE_SERIES_ID!r} is reserved for single series.")
         object.__setattr__(self, "series", dict(self.series))
         object.__setattr__(
             self,
@@ -94,7 +94,7 @@ class PanelFrame:
         missing = [c for c in (series_col, date_col, target) if c not in data.columns]
         if missing:
             raise ConfigurationError(
-                f"Coluna(s) {missing} não encontrada(s). Disponíveis: {list(data.columns)}."
+                f"Column(s) {missing} not found. Available: {list(data.columns)}."
             )
         series = {}
         for sid, group in data.groupby(series_col, sort=False):
@@ -120,7 +120,7 @@ class PanelFrame:
             return self.series[series_id]
         except KeyError:
             raise ConfigurationError(
-                f"Série {series_id!r} não está no painel; disponíveis: {list(self.series)}."
+                f"Series {series_id!r} is not in the panel; available: {list(self.series)}."
             ) from None
 
     def __iter__(self) -> Iterator[SeriesFrame]:
@@ -164,7 +164,7 @@ class PanelPlan:
 
     def __post_init__(self) -> None:
         if not self.plans:
-            raise ConfigurationError("Plano de painel vazio.")
+            raise ConfigurationError("Empty panel plan.")
         ensure_not_sealed(*self.plans.values())
         object.__setattr__(self, "plans", dict(self.plans))
         object.__setattr__(
@@ -218,5 +218,5 @@ def plan_panel(
                 else splitter.split(frame)
             )
         except (ConfigurationError, InsufficientHistoryError) as error:
-            raise type(error)(f"Série {sid!r}: {error}") from error
+            raise type(error)(f"Series {sid!r}: {error}") from error
     return PanelPlan(plans)

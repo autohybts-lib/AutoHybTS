@@ -38,13 +38,11 @@ class FixedCombinationForecaster(ForecasterBase):
     ) -> None:
         super().__init__()
         if len(members) < 2:
-            raise ConfigurationError("Uma combinação precisa de ao menos dois membros.")
+            raise ConfigurationError("A combination needs at least two members.")
         if not all(isinstance(member, BaseForecaster) for member in members):
-            raise ConfigurationError("Membros devem cumprir o contrato BaseForecaster.")
+            raise ConfigurationError("Members must satisfy the BaseForecaster contract.")
         if weights not in ("equal", "inverse_mse"):
-            raise ConfigurationError(
-                f"weights deve ser 'equal' ou 'inverse_mse'; recebido {weights!r}."
-            )
+            raise ConfigurationError(f"weights must be 'equal' or 'inverse_mse'; got {weights!r}.")
         self.members = tuple(members)
         self.weights = weights
         self.settings = settings
@@ -115,15 +113,13 @@ class CorrectorCombination(Parametrized):
         holdout: float = 0.3,
     ) -> None:
         if len(members) < 2:
-            raise ConfigurationError("Uma combinação de corretores precisa de ao menos dois.")
+            raise ConfigurationError("A corrector combination needs at least two.")
         if not all(isinstance(member, ResidualCorrector) for member in members):
-            raise ConfigurationError("Membros devem cumprir o contrato ResidualCorrector.")
+            raise ConfigurationError("Members must satisfy the ResidualCorrector contract.")
         if weights not in ("equal", "inverse_mse"):
-            raise ConfigurationError(
-                f"weights deve ser 'equal' ou 'inverse_mse'; recebido {weights!r}."
-            )
+            raise ConfigurationError(f"weights must be 'equal' or 'inverse_mse'; got {weights!r}.")
         if not 0.0 < holdout < 1.0:
-            raise ConfigurationError("holdout deve estar em (0, 1).")
+            raise ConfigurationError("holdout must be in (0, 1).")
         self.members = tuple(members)
         self.weights = weights
         self.holdout = holdout
@@ -137,7 +133,7 @@ class CorrectorCombination(Parametrized):
             split = len(labels) - max(1, round(len(labels) * self.holdout))
             if split < 2:
                 raise InsufficientHistoryError(
-                    f"{len(labels)} linhas não comportam os pesos fora da amostra dos corretores."
+                    f"{len(labels)} rows cannot hold the correctors' out-of-sample weights."
                 )
             errors = []
             for member in self.members:
@@ -154,7 +150,7 @@ class CorrectorCombination(Parametrized):
 
     def predict_next(self, window: npt.ArrayLike) -> float:
         if not hasattr(self, "members_"):
-            raise ConfigurationError("CorrectorCombination precisa de fit antes de predict_next.")
+            raise ConfigurationError("CorrectorCombination needs fit before predict_next.")
         values = np.asarray(window, dtype=np.float64)
         return float(
             sum(

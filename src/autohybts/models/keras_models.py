@@ -36,7 +36,7 @@ def _build(builder: Builder, n_inputs: int, params: Mapping[str, Any] | None) ->
     model = builder(n_inputs=n_inputs, **dict(params or {}))
     if not isinstance(model, keras.Model):
         raise ConfigurationError(
-            f"{getattr(builder, '__name__', builder)!r} não devolveu um keras.Model."
+            f"{getattr(builder, '__name__', builder)!r} did not return a keras.Model."
         )
     return model
 
@@ -144,7 +144,7 @@ class KerasForecaster(_KerasState, LaggedModelForecaster):
         outliers: str | None = None,
     ) -> None:
         if not callable(builder):
-            raise ConfigurationError("builder deve ser uma função ou classe que cria o modelo.")
+            raise ConfigurationError("builder must be a function or class that builds the model.")
         super().__init__(
             lags=lags,
             differencing=differencing,
@@ -209,7 +209,7 @@ class KerasCorrector(_KerasState, WindowCorrector):
         requires: Mapping[str, str] | None = None,
     ) -> None:
         if not callable(builder):
-            raise ConfigurationError("builder deve ser uma função ou classe que cria o modelo.")
+            raise ConfigurationError("builder must be a function or class that builds the model.")
         super().__init__(
             epochs=epochs,
             batch_size=batch_size,
@@ -259,7 +259,7 @@ def keras_model(
     """Registry factory: wrapper settings go to the wrapper, everything else to ``builder``."""
 
     if kind not in ("base", "corrector"):
-        raise ConfigurationError("kind deve ser 'base' ou 'corrector'.")
+        raise ConfigurationError("kind must be 'base' or 'corrector'.")
     cls = KerasForecaster if kind == "base" else KerasCorrector
     wrapper_keys = set(inspect.signature(cls.__init__).parameters) - {
         "self",

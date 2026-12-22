@@ -70,7 +70,7 @@ def test_cv_required_length_and_rolling_windows() -> None:
     assert splitter.required_length == 30 + 7 + 2 * 7
     plan = splitter.split(frame(51))
     assert {o.n_train for o in plan} == {30}
-    with pytest.raises(InsufficientHistoryError, match="exigem ao menos 51"):
+    with pytest.raises(InsufficientHistoryError, match="need at least 51"):
         splitter.split(frame(50))
 
 
@@ -207,7 +207,7 @@ def test_compare_external_evaluates_each_model_once() -> None:
     assert len(first.tests) == 2
     again = exp.compare_external(models=["naive"])  # reuses the stored evaluation
     assert again.table.loc["naive", "MASE"] == first.table.loc["naive", "MASE"]
-    with pytest.raises(ConfigurationError, match="selado"):
+    with pytest.raises(ConfigurationError, match="No sealed test"):
         AutoHybridExperiment(**{**FAST, "test_size": 0}).fit(
             get_data("synthetic_daily", n=260)
         ).compare_external(models=["naive"])
@@ -318,7 +318,7 @@ def test_standalone_reference_rules_can_choose_different_finalists() -> None:
         ).candidate
     )
     assert not exp._externally_evaluated
-    with pytest.raises(ConfigurationError, match="Referência"):
+    with pytest.raises(ConfigurationError, match="eference"):
         exp.get_standalone_reference("external_oracle")
 
     incomplete = tuple(
@@ -343,7 +343,7 @@ def test_nested_refuses_unknown_reference_before_search(monkeypatch: pytest.Monk
         pytest.fail("invalid reference must be rejected before searching")
 
     monkeypatch.setattr(AutoHybridExperiment, "compare_models", forbidden)
-    with pytest.raises(ConfigurationError, match="Referência"):
+    with pytest.raises(ConfigurationError, match="eference"):
         exp.nested_cross_validate(standalone_reference="external_oracle")
 
 
@@ -382,16 +382,16 @@ def test_nested_cv_repeats_the_families_and_reports_the_inner_cost(
 
     with pytest.raises(ConfigurationError, match="standalone"):
         exp.nested_cross_validate(outer_folds=2, include=("residual",))
-    with pytest.raises(ConfigurationError, match="variante B"):
+    with pytest.raises(ConfigurationError, match="variant B"):
         exp.nested_cross_validate(outer_folds=2, include=("standalone", "residual", "dynamic"))
 
 
 def test_invalid_model_references(experiment: AutoHybridExperiment) -> None:
-    with pytest.raises(ConfigurationError, match="Referência"):
+    with pytest.raises(ConfigurationError, match="eference"):
         experiment.cross_validate(models=["naive"], reference="arima")
-    with pytest.raises(ConfigurationError, match="Referência"):
+    with pytest.raises(ConfigurationError, match="eference"):
         experiment.cross_validate(models=["naive"], reference=3)
-    with pytest.raises(ConfigurationError, match="não reconhecido"):
+    with pytest.raises(ConfigurationError, match="Unrecognized model"):
         experiment.cross_validate(models=[42])
 
 
@@ -407,7 +407,7 @@ def test_comparison_plots(experiment: AutoHybridExperiment, kind: str) -> None:
 
 @needs_matplotlib
 def test_unknown_comparison_plot(experiment: AutoHybridExperiment) -> None:
-    with pytest.raises(ConfigurationError, match="desconhecido"):
+    with pytest.raises(ConfigurationError, match="Unknown comparison plot"):
         experiment.cross_validate(models=["naive"], folds=3).plot("radar")
 
 

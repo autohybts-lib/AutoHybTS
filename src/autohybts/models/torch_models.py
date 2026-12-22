@@ -47,7 +47,7 @@ def _build(module: ModuleBuilder, n_inputs: int, params: Mapping[str, Any] | Non
     net = module(n_inputs=n_inputs, **dict(params or {}))
     if not isinstance(net, torch.nn.Module):
         raise ConfigurationError(
-            f"{getattr(module, '__name__', module)!r} não devolveu um torch.nn.Module."
+            f"{getattr(module, '__name__', module)!r} did not return a torch.nn.Module."
         )
     return net
 
@@ -179,7 +179,7 @@ class TorchForecaster(_TorchState, LaggedModelForecaster):
         outliers: str | None = None,
     ) -> None:
         if not callable(module):
-            raise ConfigurationError("module deve ser uma classe ou função que cria a rede.")
+            raise ConfigurationError("module must be a class or function that builds the network.")
         super().__init__(
             lags=lags,
             differencing=differencing,
@@ -251,7 +251,7 @@ class TorchCorrector(_TorchState, WindowCorrector):
         requires: Mapping[str, str] | None = None,
     ) -> None:
         if not callable(module):
-            raise ConfigurationError("module deve ser uma classe ou função que cria a rede.")
+            raise ConfigurationError("module must be a class or function that builds the network.")
         super().__init__(
             epochs=epochs,
             batch_size=batch_size,
@@ -313,7 +313,7 @@ def torch_model(
 
     cls = TorchForecaster if kind == "base" else TorchCorrector
     if kind not in ("base", "corrector"):
-        raise ConfigurationError("kind deve ser 'base' ou 'corrector'.")
+        raise ConfigurationError("kind must be 'base' or 'corrector'.")
     wrapper_keys = set(inspect.signature(cls.__init__).parameters) - {
         "self",
         "module",

@@ -40,13 +40,17 @@ def rolling_one_step(
     history = np.asarray(observed, dtype=np.float64)
     upcoming = np.asarray(future, dtype=np.float64)
     if history.ndim != 1 or upcoming.ndim != 1 or upcoming.size == 0:
-        raise ConfigurationError("rolling_one_step espera vetores 1-D e ao menos um valor futuro.")
+        raise ConfigurationError(
+            "rolling_one_step expects 1-D vectors and at least one future value."
+        )
     last = history.size - 1 if origin_index is None else origin_index
     start = last - history.size + 1
     path = np.concatenate([history, upcoming])
     rows = None if exog is None else np.asarray(exog, dtype=np.float64)
     if rows is not None and rows.shape[0] != path.size:
-        raise ConfigurationError("As exógenas devem ter uma linha por valor observado e futuro.")
+        raise ConfigurationError(
+            "Exogenous variables must have one row per observed and future value."
+        )
     forecasts = np.empty(upcoming.size, dtype=np.float64)
     for step in range(upcoming.size):
         end = history.size + step  # values revealed so far: path[:end]

@@ -115,57 +115,53 @@ class SearchSpace:
 
     def __post_init__(self) -> None:
         if not self.base_models:
-            raise ConfigurationError("A busca precisa de ao menos um modelo-base.")
+            raise ConfigurationError("The search needs at least one base model.")
         unknown = set(self.residual_sources + self.refine_sources) - set(RESIDUAL_SOURCES)
         if unknown:
-            raise ConfigurationError(f"Fontes residuais desconhecidas: {sorted(unknown)}.")
+            raise ConfigurationError(f"Unknown residual sources: {sorted(unknown)}.")
         if any(
             isinstance(w, bool) or not isinstance(w, int) or w < 1 for w in self.residual_windows
         ):
-            raise ConfigurationError("Janelas residuais devem ser inteiros >= 1.")
+            raise ConfigurationError("Residual windows must be integers >= 1.")
         if self.seasonal_period < 1:
-            raise ConfigurationError("seasonal_period deve ser >= 1.")
+            raise ConfigurationError("seasonal_period must be >= 1.")
         if (
             isinstance(self.max_stages, bool)
             or not isinstance(self.max_stages, int)
             or not 1 <= self.max_stages <= MAX_STAGES
         ):
-            raise ConfigurationError(f"max_stages deve estar entre 1 e {MAX_STAGES}.")
+            raise ConfigurationError(f"max_stages must be between 1 and {MAX_STAGES}.")
         unknown_methods = set(self.decomposition_methods) - set(DECOMPOSITION_METHODS)
         if unknown_methods:
-            raise ConfigurationError(f"Decomposições desconhecidas: {sorted(unknown_methods)}.")
+            raise ConfigurationError(f"Unknown decompositions: {sorted(unknown_methods)}.")
         if "stl" in self.decomposition_methods and self.variant != "A":
-            raise ConfigurationError("A STL só existe na variante A; use decomposition 'ma'.")
+            raise ConfigurationError("STL exists only in variant A; use decomposition 'ma'.")
         if self.stage_params not in ("shared", "per_stage"):
-            raise ConfigurationError("stage_params deve ser 'shared' ou 'per_stage'.")
+            raise ConfigurationError("stage_params must be 'shared' or 'per_stage'.")
         unknown_dynamic = set(self.dynamic_methods) - {"dref", "local"}
         if unknown_dynamic:
-            raise ConfigurationError(f"Seleção dinâmica desconhecida: {sorted(unknown_dynamic)}.")
+            raise ConfigurationError(f"Unknown dynamic selection: {sorted(unknown_dynamic)}.")
         if self.dynamic_methods and self.variant != "B":
             raise ConfigurationError(
-                "A seleção dinâmica só existe na variante B: em A não há observação nova entre "
-                "os passos para escolher o corretor."
+                "Dynamic selection exists only in variant B: in A there is no new observation "
+                "between steps to choose the corrector."
             )
         unknown_ensembles = set(self.ensemble_methods) - set(ENSEMBLE_METHODS)
         if unknown_ensembles:
-            raise ConfigurationError(
-                f"Métodos de ensemble desconhecidos: {sorted(unknown_ensembles)}."
-            )
+            raise ConfigurationError(f"Unknown ensemble methods: {sorted(unknown_ensembles)}.")
         if self.differencing not in (None, "auto"):
             raise ConfigurationError(
-                f"differencing da busca deve ser None ou 'auto'; recebido {self.differencing!r}."
+                f"search differencing must be None or 'auto'; got {self.differencing!r}."
             )
         if self.differencing_test not in DIFFERENCING_TESTS:
             raise ConfigurationError(
-                f"differencing_test deve ser um de {list(DIFFERENCING_TESTS)}; "
-                f"recebido {self.differencing_test!r}."
+                f"differencing_test must be one of {list(DIFFERENCING_TESTS)}; "
+                f"got {self.differencing_test!r}."
             )
         check_preprocessing(self.transform, self.outliers)
         unknown_weights = set(self.combination_weights) - set(COMBINATION_WEIGHTS)
         if unknown_weights:
-            raise ConfigurationError(
-                f"Pesos de combinação desconhecidos: {sorted(unknown_weights)}."
-            )
+            raise ConfigurationError(f"Unknown combination weights: {sorted(unknown_weights)}.")
 
     def describe(self) -> dict[str, Any]:
         described = self._describe_core()
@@ -219,9 +215,9 @@ class SearchSpace:
                 )
                 reason = None
                 if name == "seasonal_naive" and self.seasonal_period == 1:
-                    reason = "sem sazonalidade declarada: equivale ao naive"
+                    reason = "no seasonality declared: equivalent to naive"
                 elif name == "sarima" and self.seasonal_period == 1:
-                    reason = "sem sazonalidade declarada: equivale ao arima"
+                    reason = "no seasonality declared: equivalent to arima"
                 proposals.append(Proposal(candidate, "S0", skip_reason=reason))
         return proposals
 
@@ -316,7 +312,7 @@ class SearchSpace:
         for best in structures:
             corrector, window = best.corrector, best.window_size
             if corrector is None or window is None:
-                raise ConfigurationError("Refinamento exige estruturas residuais.")
+                raise ConfigurationError("Refinement requires residual structures.")
             alpha = float(best.alpha if best.alpha is not None else 1.0)
             source = str(best.residual_source)
             by_source = [
@@ -609,7 +605,7 @@ class SearchSpace:
         if method != "stl":
             return None
         if self.seasonal_period < 2:
-            return "sem sazonalidade declarada: a STL exige período >= 2"
+            return "no seasonality declared: STL needs period >= 2"
         if importlib.util.find_spec("statsmodels") is None:
             return 'a STL requer o extra `stats` (pip install "autohybts[stats]")'
         return None
@@ -670,7 +666,7 @@ class SearchSpace:
         )
         reason = None
         if source == "in_sample" and not registry.entry(base.name).capabilities.in_sample_fitted:
-            reason = f"{base.name} não expõe valores ajustados (fonte in_sample)"
+            reason = f"{base.name} does not expose fitted values (in_sample source)"
         return Proposal(candidate, stage, parent, reason)
 
 

@@ -172,12 +172,12 @@ def resolve_metrics(names: Iterable[str]) -> tuple[Metric, ...]:
     metrics = []
     for name in names:
         if name not in METRICS:
-            raise ConfigurationError(f"Métrica desconhecida {name!r}; opções: {sorted(METRICS)}.")
+            raise ConfigurationError(f"Unknown metric {name!r}; options: {sorted(METRICS)}.")
         metrics.append(METRICS[name])
     if not metrics:
-        raise ConfigurationError("Informe ao menos uma métrica.")
+        raise ConfigurationError("Provide at least one metric.")
     if len({metric.name for metric in metrics}) != len(metrics):
-        raise ConfigurationError("Métricas repetidas.")
+        raise ConfigurationError("Repeated metrics.")
     return tuple(metrics)
 
 
@@ -199,7 +199,7 @@ def _arrays(
     train = np.asarray(y_train, dtype=np.float64)
     if actual.ndim != 1 or actual.shape != predicted.shape or actual.size == 0:
         raise ConfigurationError(
-            f"Observado e previsto devem ser vetores do mesmo tamanho; recebidos "
-            f"{actual.shape} e {predicted.shape}."
+            f"Actual and predicted must be vectors of the same size; got "
+            f"{actual.shape} and {predicted.shape}."
         )
     return actual, predicted, train

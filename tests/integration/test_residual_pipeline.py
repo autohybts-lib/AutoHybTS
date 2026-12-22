@@ -155,7 +155,7 @@ def test_later_context_extends_residuals_without_refit() -> None:
     later = model.predict(5, local_context(y, 260))
     assert model.corrector_ is fitted_corrector
     assert later.shape == (5,)
-    with pytest.raises(UnsupportedCapabilityError, match="estendem"):
+    with pytest.raises(UnsupportedCapabilityError, match="extend its training"):
         model.predict(5, local_context(y[1:], 255))  # not an extension of the training vector
 
 
@@ -198,7 +198,7 @@ def test_engine_a_returns_a_dated_frame() -> None:
     out = MultiStepEngineA().forecast(model, plan.context(origin), 14, candidate_id="h").to_pandas()
     assert len(out) == 14
     assert out["timestamp"].iloc[0] == origin.origin_time + pd.Timedelta(days=1)
-    with pytest.raises(ConfigurationError, match="data de origem"):
+    with pytest.raises(ConfigurationError, match="origin date"):
         MultiStepEngineA().forecast(
             model, local_context(plan.train_values(origin), origin.n_train), 14
         )

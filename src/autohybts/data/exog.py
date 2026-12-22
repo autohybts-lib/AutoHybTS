@@ -65,7 +65,7 @@ class ExogDesign:
     def __post_init__(self) -> None:
         values = np.array(self.values, dtype=np.float64)
         if values.ndim != 2 or values.shape[1] != len(self.features):
-            raise ConfigurationError("A matriz de exógenas deve ter uma coluna por feature.")
+            raise ConfigurationError("The exogenous matrix must have one column per feature.")
         values.flags.writeable = False
         object.__setattr__(self, "values", values)
 
@@ -88,13 +88,14 @@ class ExogDesign:
 
         if not 0 <= start <= stop <= self.values.shape[0]:
             raise DataValidationError(
-                f"As exógenas cobrem {self.values.shape[0]} posições; pedido [{start}, {stop})."
+                f"The exogenous data cover {self.values.shape[0]} positions; "
+                f"requested [{start}, {stop})."
             )
         block = self.values[start:stop]
         if not np.isfinite(block).all():
             raise DataValidationError(
-                f"Exógenas ausentes entre as posições {start} e {stop - 1}: forneça os valores "
-                "(colunas future precisam de valores no horizonte da previsão)."
+                f"Exogenous values missing between positions {start} and {stop - 1}: provide them "
+                "(future columns need values over the forecast horizon)."
             )
         return block
 
@@ -118,20 +119,18 @@ class ExogFrame:
         values = np.array(self.values, dtype=np.float64)
         if values.ndim != 2 or values.shape != (len(timestamps), len(self.columns)):
             raise DataValidationError(
-                "As exógenas devem ter uma linha por data e uma coluna por nome."
+                "The exogenous data must have one row per date and one column per name."
             )
         if len(set(self.columns)) != len(self.columns) or not all(self.columns):
-            raise DataValidationError(
-                "Os nomes das colunas exógenas devem ser únicos e não vazios."
-            )
+            raise DataValidationError("Exogenous column names must be unique and non-empty.")
         if len(self.kinds) != len(self.columns) or set(self.kinds) - set(EXOG_KINDS):
-            raise ConfigurationError(f"Cada coluna precisa de um tipo em {EXOG_KINDS}.")
+            raise ConfigurationError(f"Each column needs a kind in {EXOG_KINDS}.")
         if not timestamps.is_monotonic_increasing or timestamps.has_duplicates:
-            raise DataValidationError("As datas das exógenas devem ser crescentes e únicas.")
+            raise DataValidationError("Exogenous dates must be increasing and unique.")
         if not np.isfinite(values).all():
             raise DataValidationError(
-                "As exógenas contêm valores ausentes ou não finitos; trate-os antes "
-                "(uma lacuna seria preenchida com informação de outra data)."
+                "The exogenous data contain missing or non-finite values; handle them first "
+                "(a gap would be filled with information from another date)."
             )
         values.flags.writeable = False
         object.__setattr__(self, "timestamps", timestamps)
@@ -145,17 +144,17 @@ class ExogFrame:
         if isinstance(frame, pd.Series):
             frame = frame.to_frame()
         if not isinstance(frame, pd.DataFrame) or not isinstance(frame.index, pd.DatetimeIndex):
-            raise DataValidationError("X deve ser um DataFrame indexado por DatetimeIndex.")
+            raise DataValidationError("X must be a DataFrame indexed by a DatetimeIndex.")
         if frame.shape[1] == 0:
-            raise DataValidationError("X não tem colunas.")
+            raise DataValidationError("X has no columns.")
         future = tuple(future)
         unknown = set(future) - {str(c) for c in frame.columns}
         if unknown:
-            raise ConfigurationError(f"Colunas future inexistentes em X: {sorted(unknown)}.")
+            raise ConfigurationError(f"Future columns not found in X: {sorted(unknown)}.")
         try:
             values = frame.astype(np.float64).to_numpy()
         except (TypeError, ValueError) as error:
-            raise DataValidationError("As exógenas devem ser numéricas (ou booleanas).") from error
+            raise DataValidationError("The exogenous data must be numeric (or boolean).") from error
         columns = tuple(str(c) for c in frame.columns)
         kinds = tuple("future" if c in future else "past" for c in columns)
         return cls(frame.index, values, columns, kinds)
@@ -164,7 +163,7 @@ class ExogFrame:
         try:
             return self.kinds[self.columns.index(column)]
         except ValueError as error:
-            raise ConfigurationError(f"Coluna exógena {column!r} não existe.") from error
+            raise ConfigurationError(f"Exogenous column {column!r} does not exist.") from error
 
     def default_features(
         self, step: int, columns: Sequence[str] | None = None
@@ -180,9 +179,9 @@ class ExogFrame:
         for feature in features:
             if self.kind(feature.column) == "past" and feature.lag < step:
                 raise ConfigurationError(
-                    f"{feature.column!r} é past: precisa de lag >= {step} (passos previstos de "
-                    f"uma origem); recebido {feature.lag}. Declare-a em future se for "
-                    "conhecida antes."
+                    f"{feature.column!r} is past: it needs lag >= {step} (steps forecast from "
+                    f"one origin); got {feature.lag}. Declare it in future if it is "
+                    "known in advance."
                 )
 
     def design(
@@ -192,7 +191,7 @@ class ExogFrame:
 
         features = tuple(features)
         if not features:
-            raise ConfigurationError("Informe ao menos uma feature exógena.")
+            raise ConfigurationError("Provide at least one exogenous feature.")
         self.check(features, step)
         return design_from(
             self.to_frame(), dict(zip(self.columns, self.kinds, strict=True)), features, timeline
@@ -227,13 +226,13 @@ class ExogPanel:
     def __post_init__(self) -> None:
         frames = dict(self.frames)
         if not frames:
-            raise DataValidationError("O painel de exógenas está vazio.")
+            raise DataValidationError("The exogenous panel is empty.")
         first = next(iter(frames.values()))
         for sid, frame in frames.items():
             if frame.columns != first.columns or frame.kinds != first.kinds:
                 raise DataValidationError(
-                    f"A série {sid!r} tem colunas exógenas {list(frame.columns)}; todas as séries "
-                    f"precisam das mesmas ({list(first.columns)})."
+                    f"Series {sid!r} has exogenous columns {list(frame.columns)}; every series "
+                    f"needs the same ones ({list(first.columns)})."
                 )
         object.__setattr__(self, "frames", frames)
         object.__setattr__(
@@ -260,8 +259,8 @@ class ExogPanel:
         if isinstance(X, pd.DataFrame):
             if series_col is None or date_col is None:
                 raise ConfigurationError(
-                    "Para X longo num painel informe series_col e date_col (os mesmos de y), "
-                    "ou passe um dicionário série -> DataFrame."
+                    "For a long X in a panel pass series_col and date_col (the same as for y), "
+                    "or pass a dict series -> DataFrame."
                 )
             groups = {
                 str(sid): group.drop(columns=[series_col]).set_index(date_col).sort_index()
@@ -273,18 +272,18 @@ class ExogPanel:
             groups = {str(k): v for k, v in X.items()}
         else:
             raise DataValidationError(
-                "X de um painel: dicionário série -> DataFrame ou DataFrame longo."
+                "X for a panel: dict series -> DataFrame or a long DataFrame."
             )
         missing = [sid for sid in series_ids if sid not in groups]
         if missing:
-            raise DataValidationError(f"X não tem exógenas para as séries {missing}.")
+            raise DataValidationError(f"X has no exogenous data for series {missing}.")
         return cls({sid: ExogFrame.from_frame(groups[sid], future=future) for sid in series_ids})
 
     def frame(self, series_id: str) -> ExogFrame:
         try:
             return self.frames[series_id]
         except KeyError:
-            raise ConfigurationError(f"Sem exógenas para a série {series_id!r}.") from None
+            raise ConfigurationError(f"No exogenous data for series {series_id!r}.") from None
 
     @property
     def _first(self) -> ExogFrame:
@@ -334,7 +333,7 @@ def design_from(
 
     missing = {f.column for f in features} - set(covariates.columns)
     if missing:
-        raise ConfigurationError(f"Colunas exógenas ausentes: {sorted(missing)}.")
+        raise ConfigurationError(f"Missing exogenous columns: {sorted(missing)}.")
     aligned = covariates.reindex(pd.DatetimeIndex(timeline))
     columns = [aligned[f.column].shift(f.lag).to_numpy(dtype=np.float64) for f in features]
     lags = [f.lag for f in features if kinds.get(f.column, "past") == "past"]
@@ -392,7 +391,7 @@ class ExogState:
         frame = as_rows(rows, at)
         unknown = set(frame.columns) - set(self.covariates.columns)
         if unknown:
-            raise ConfigurationError(f"Colunas exógenas desconhecidas: {sorted(unknown)}.")
+            raise ConfigurationError(f"Unknown exogenous columns: {sorted(unknown)}.")
         frame = frame.reindex(columns=self.covariates.columns)
         current = self.covariates
         if current.empty or frame.index.min() > current.index.max():
@@ -424,14 +423,14 @@ def as_rows(
         frame = rows
     else:
         if at is None:
-            raise ConfigurationError("Informe a data da linha de exógenas.")
+            raise ConfigurationError("Provide the date of the exogenous row.")
         frame = pd.DataFrame([dict(rows)], index=pd.DatetimeIndex([at]))
     if not isinstance(frame.index, pd.DatetimeIndex):
-        raise DataValidationError("As exógenas devem ser indexadas por data.")
+        raise DataValidationError("The exogenous data must be indexed by date.")
     try:
         return frame.astype(np.float64)
     except (TypeError, ValueError) as error:
-        raise DataValidationError("As exógenas devem ser numéricas (ou booleanas).") from error
+        raise DataValidationError("The exogenous data must be numeric (or boolean).") from error
 
 
 def features_from(

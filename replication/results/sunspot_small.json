@@ -1,0 +1,222 @@
+{
+ "series": "sunspot",
+ "budget": "small",
+ "best": "mlp(lags=7)",
+ "best_strategy": "standalone",
+ "search_s": 115.0,
+ "ledger": [
+  {
+   "strategy": "decomposition",
+   "status": "EVALUATED",
+   "n": 7
+  },
+  {
+   "strategy": "decomposition",
+   "status": "PRUNED_BUDGET",
+   "n": 23
+  },
+  {
+   "strategy": "dynamic_selection",
+   "status": "EVALUATED",
+   "n": 6
+  },
+  {
+   "strategy": "dynamic_selection",
+   "status": "PRUNED_BUDGET",
+   "n": 30
+  },
+  {
+   "strategy": "ensemble",
+   "status": "EVALUATED",
+   "n": 4
+  },
+  {
+   "strategy": "ensemble",
+   "status": "PRUNED_BUDGET",
+   "n": 3
+  },
+  {
+   "strategy": "fixed_combination",
+   "status": "EVALUATED",
+   "n": 2
+  },
+  {
+   "strategy": "residual_additive",
+   "status": "EVALUATED",
+   "n": 13
+  },
+  {
+   "strategy": "residual_additive",
+   "status": "PRUNED_BUDGET",
+   "n": 49
+  },
+  {
+   "strategy": "residual_additive",
+   "status": "SKIPPED_CAPABILITY",
+   "n": 2
+  },
+  {
+   "strategy": "residual_combination",
+   "status": "EVALUATED",
+   "n": 4
+  },
+  {
+   "strategy": "residual_composite",
+   "status": "EVALUATED",
+   "n": 2
+  },
+  {
+   "strategy": "residual_composite",
+   "status": "PRUNED_BUDGET",
+   "n": 1
+  },
+  {
+   "strategy": "residual_multistage",
+   "status": "EVALUATED",
+   "n": 2
+  },
+  {
+   "strategy": "residual_multistage",
+   "status": "PRUNED_BUDGET",
+   "n": 2
+  },
+  {
+   "strategy": "standalone",
+   "status": "EVALUATED",
+   "n": 5
+  }
+ ],
+ "finalists": [
+  {
+   "family": "residual",
+   "label": "knn(lags=7) + linear + knn [w=4, alpha=1.0, historical_oof_1step]",
+   "strategy": "residual_multistage",
+   "select_MAE": null,
+   "MSE": 996.0202199789503,
+   "MAE": 22.937271182761798,
+   "n": 67
+  },
+  {
+   "family": "ensemble",
+   "label": "ensemble[inverse_mse: mlp(lags=7) + linear [w=4, alpha=0.5, historical_oof_1step] | knn(lags=7) + linear [w=4, alpha=1.0, historical_oof_1step]]",
+   "strategy": "ensemble",
+   "select_MAE": null,
+   "MSE": 399.57301350924484,
+   "MAE": 13.900523823470023,
+   "n": 67
+  },
+  {
+   "family": "combination",
+   "label": "knn(lags=7) + comb[linear | knn | mlp; inverse_mse] [w=4, alpha=1.0, historical_oof_1step]",
+   "strategy": "residual_combination",
+   "select_MAE": null,
+   "MSE": 485.36283939472816,
+   "MAE": 15.770819610956025,
+   "n": 67
+  },
+  {
+   "family": "dynamic",
+   "label": "dref: knn(lags=7) + {linear | knn | mlp} [w=4, k=10, historical_oof_1step]",
+   "strategy": "dynamic_selection",
+   "select_MAE": null,
+   "MSE": 620.2649390324592,
+   "MAE": 17.27493447573721,
+   "n": 67
+  },
+  {
+   "family": "neural",
+   "label": "mlp(lags=7)",
+   "strategy": "standalone",
+   "select_MAE": null,
+   "MSE": 312.85186163756555,
+   "MAE": 12.87349491925506,
+   "n": 67
+  },
+  {
+   "family": "kernel",
+   "label": "knn(lags=7)",
+   "strategy": "standalone",
+   "select_MAE": null,
+   "MSE": 666.5104417910447,
+   "MAE": 17.74776119402985,
+   "n": 67
+  },
+  {
+   "family": "statistical",
+   "label": "naive",
+   "strategy": "standalone",
+   "select_MAE": null,
+   "MSE": 920.7262686567163,
+   "MAE": 22.964179104477616,
+   "n": 67
+  },
+  {
+   "family": "decomposition",
+   "label": "ma(curtose): arima | linear [w=4]",
+   "strategy": "decomposition",
+   "select_MAE": null,
+   "MSE": 375.9504363131871,
+   "MAE": 14.20623740580273,
+   "n": 67
+  },
+  {
+   "family": "linear",
+   "label": "linear(lags=7)",
+   "strategy": "standalone",
+   "select_MAE": null,
+   "MSE": 357.83079728307735,
+   "MAE": 13.50341028605462,
+   "n": 67
+  }
+ ],
+ "decisions": [
+  {
+   "challenger": "naive",
+   "accepted": false,
+   "median_gain": -0.9075429899601455,
+   "win_rate": 0.14285714285714285
+  },
+  {
+   "challenger": "linear",
+   "accepted": false,
+   "median_gain": 0.43417192866897036,
+   "win_rate": 0.5714285714285714
+  },
+  {
+   "challenger": "knn",
+   "accepted": false,
+   "median_gain": -0.2556574574962942,
+   "win_rate": 0.42857142857142855
+  },
+  {
+   "challenger": "knn-linear-knn",
+   "accepted": false,
+   "median_gain": -0.17236643366079168,
+   "win_rate": 0.42857142857142855
+  },
+  {
+   "challenger": "ma(arima-linear)",
+   "accepted": false,
+   "median_gain": 0.4324658752440342,
+   "win_rate": 0.5714285714285714
+  },
+  {
+   "challenger": "knn-comb(linear,knn,mlp)",
+   "accepted": false,
+   "median_gain": 0.12671068495280532,
+   "win_rate": 0.5714285714285714
+  },
+  {
+   "challenger": "inverse_mse[knn-linear,mlp-linear]",
+   "accepted": false,
+   "median_gain": -0.12530870294244853,
+   "win_rate": 0.42857142857142855
+  },
+  {
+   "challenger": "dref(knn-linear,knn,mlp)",
+   "accepted": false,
+   "median_gain": -0.33949792165415926,
+   "win_rate": 0.42857142857142855
+  }
+ ]
+}

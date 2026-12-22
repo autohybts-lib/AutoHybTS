@@ -274,9 +274,9 @@ def test_quickstart_disables_variability_visibly() -> None:
 
 
 def test_research_strict_requires_variability_and_full_coverage() -> None:
-    with pytest.raises(ProtocolConfigurationError, match="variabilidade"):
+    with pytest.raises(ProtocolConfigurationError, match="variability"):
         SelectionPolicy(profile="research_strict", variability=None)
-    with pytest.raises(ProtocolConfigurationError, match="cobertura"):
+    with pytest.raises(ProtocolConfigurationError, match="full coverage"):
         SelectionPolicy(profile="research_strict", min_coverage=0.8)
 
 

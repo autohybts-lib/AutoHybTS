@@ -41,6 +41,7 @@ from autohybts.exceptions import (
 
 __all__ = [
     "DEFAULT_CACHE_ENV",
+    "RDATASETS_DIR_ENV",
     "CacheManager",
     "RemoteFile",
     "default_cache_dir",
@@ -50,6 +51,7 @@ __all__ = [
 ]
 
 DEFAULT_CACHE_ENV: Final = "AUTOHYBTS_DATA_DIR"
+RDATASETS_DIR_ENV: Final = "AUTOHYBTS_RDATASETS_DIR"
 _CHUNK: Final = 1 << 20
 _SAFE_NAME: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,199}")
 Opener = Callable[[str, float], IO[bytes]]
@@ -80,13 +82,13 @@ class RemoteFile:
     max_bytes: int = 500 * 1024 * 1024
 
 
-def safe_name(name: str, what: str = "nome") -> str:
+def safe_name(name: str, what: str = "name") -> str:
     """``name`` if it is a single, plain path component; raises otherwise."""
 
     if not isinstance(name, str) or not _SAFE_NAME.fullmatch(name) or ".." in name:
         raise DatasetIntegrityError(
-            f"{what} inseguro para o cache: {name!r} (use letras, dígitos e '._+-', sem "
-            "separadores de caminho nem '..')."
+            f"{what} unsafe for the cache: {name!r} (use letters, digits and '._+-', no "
+            "path separators or '..')."
         )
     return name
 
@@ -98,7 +100,7 @@ class _HttpsOnlyRedirects(urllib.request.HTTPRedirectHandler):
         self, req, fp, code, msg, headers, newurl
     ):
         if urlparse(newurl).scheme != "https":
-            raise DatasetIntegrityError(f"Redirecionamento para fora do HTTPS recusado: {newurl}.")
+            raise DatasetIntegrityError(f"Redirect away from HTTPS refused: {newurl}.")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
@@ -118,17 +120,23 @@ class CacheManager:
         timeout: float = 60.0,
         retries: int = 2,
         opener: Opener | None = None,
+        rdatasets_dir: str | Path | None = None,
     ) -> None:
+        """``rdatasets_dir`` (default: ``AUTOHYBTS_RDATASETS_DIR``) is a local folder of
+        Rdatasets CSV files read before the network; see ``RdatasetsProvider.raw``."""
+
         if retries < 0 or timeout <= 0:
-            raise ConfigurationError("timeout deve ser positivo e retries >= 0.")
+            raise ConfigurationError("timeout must be positive and retries >= 0.")
         self.root = Path(root).expanduser() if root is not None else default_cache_dir()
         self.offline = offline
         self.timeout = timeout
         self.retries = retries
         self._open = opener or _urlopen
+        local = rdatasets_dir if rdatasets_dir is not None else os.environ.get(RDATASETS_DIR_ENV)
+        self.rdatasets_dir = Path(local).expanduser() if local else None
 
     def path(self, provider: str, filename: str) -> Path:
-        return self.root / safe_name(provider, "provedor") / safe_name(filename, "arquivo")
+        return self.root / safe_name(provider, "provider") / safe_name(filename, "file")
 
     def manifest_path(self, provider: str, filename: str) -> Path:
         return self.path(provider, filename).with_name(f"{filename}.manifest.json")
@@ -141,10 +149,10 @@ class CacheManager:
             loaded = json.loads(path.read_text(encoding="utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as error:
             raise DatasetIntegrityError(
-                f"Manifesto ilegível em {path}; apague-o ou baixe de novo com refresh=True."
+                f"Unreadable manifest at {path}; delete it or download again with refresh=True."
             ) from error
         if not isinstance(loaded, dict):
-            raise DatasetIntegrityError(f"Manifesto inválido em {path}.")
+            raise DatasetIntegrityError(f"Invalid manifest at {path}.")
         return loaded
 
     def fetch(
@@ -166,8 +174,8 @@ class CacheManager:
             return target
         if self.offline:
             raise DatasetUnavailableError(
-                f"{provider}/{remote.filename} não está no cache ({target.parent}) e o modo "
-                "offline está ativo. Rode uma vez com offline=False para baixar."
+                f"{provider}/{remote.filename} is not in the cache ({target.parent}) and offline "
+                "mode is on. Run once with offline=False to download it."
             )
         target.parent.mkdir(parents=True, exist_ok=True)
         partial = target.with_name(target.name + ".part")
@@ -176,8 +184,8 @@ class CacheManager:
         if remote.sha256 is not None and digest != remote.sha256:
             partial.unlink(missing_ok=True)
             raise DatasetIntegrityError(
-                f"Checksum de {remote.url} não confere: esperado {remote.sha256}, obtido "
-                f"{digest}. O arquivo de origem mudou ou o download foi adulterado."
+                f"Checksum of {remote.url} does not match: expected {remote.sha256}, got "
+                f"{digest}. The source file changed or the download was tampered with."
             )
         partial.replace(target)
         manifest = {
@@ -196,6 +204,50 @@ class CacheManager:
         )
         return target
 
+    def import_local(
+        self,
+        provider: str,
+        filename: str,
+        source: Path,
+        *,
+        license: str | None = None,
+        version: str | None = None,
+    ) -> Path:
+        """Copy a local file into the cache, with a manifest, as if it had been downloaded.
+
+        Later reads go through ``verify`` like any cached file. A symbolic link is refused;
+        the manifest records only the file name of the source, never its folder.
+        """
+
+        target = self.path(provider, filename)
+        local = RemoteFile(f"local:{source.name}", filename)
+        if target.exists():
+            self.verify(provider, local)
+            return target
+        if source.is_symlink() or not source.is_file():
+            raise DatasetIntegrityError(f"Invalid local file for the cache: {source.name}.")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        partial = target.with_name(target.name + ".part")
+        shutil.copyfile(source, partial)
+        digest = sha256_of(partial)
+        partial.replace(target)
+        manifest = {
+            "provider": provider,
+            "filename": filename,
+            "url": local.url,
+            "accessed_at": datetime.now(UTC).isoformat(),
+            "sha256": digest,
+            "size": target.stat().st_size,
+            "pinned": False,
+            "local": True,
+            "license": license,
+            "version": version,
+        }
+        self.manifest_path(provider, filename).write_text(
+            json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
+        return target
+
     def verify(self, provider: str, remote: RemoteFile) -> None:
         """Refuse a cached file whose bytes differ from its manifest or pinned checksum."""
 
@@ -203,14 +255,15 @@ class CacheManager:
         manifest = self.read_manifest(provider, remote.filename)
         if manifest is None:
             raise DatasetIntegrityError(
-                f"{target} está no cache sem manifesto; apague-o ou baixe de novo com refresh=True."
+                f"{target} is in the cache without a manifest; delete it or download again with "
+                "refresh=True."
             )
         digest = sha256_of(target)
         expected = remote.sha256 or manifest.get("sha256")
         if digest != expected or digest != manifest.get("sha256"):
             raise DatasetIntegrityError(
-                f"{target} foi alterado depois do download (SHA-256 {digest}, esperado "
-                f"{expected}). Apague-o ou baixe de novo com refresh=True."
+                f"{target} changed after download (SHA-256 {digest}, expected "
+                f"{expected}). Delete it or download again with refresh=True."
             )
 
     def _download(
@@ -232,8 +285,7 @@ class CacheManager:
                         written += len(chunk)
                         if written > remote.max_bytes:
                             raise DatasetIntegrityError(
-                                f"{remote.url} passou de {remote.max_bytes} bytes; download "
-                                "interrompido."
+                                f"{remote.url} exceeded {remote.max_bytes} bytes; download aborted."
                             )
                         out.write(chunk)
                 return
@@ -246,18 +298,18 @@ class CacheManager:
                 if attempt < self.retries:
                     time.sleep(min(2.0**attempt, 5.0))
         raise DatasetUnavailableError(
-            f"Não foi possível baixar {remote.url} após {self.retries + 1} tentativa(s): "
-            f"{last}. Verifique a conexão ou use um cache já preenchido (offline=True)."
+            f"Could not download {remote.url} after {self.retries + 1} attempt(s): "
+            f"{last}. Check the connection or use an already filled cache (offline=True)."
         )
 
 
 def _check_url(url: str, allowed_domains: Collection[str]) -> None:
     parsed = urlparse(url)
     if parsed.scheme != "https":
-        raise DatasetIntegrityError(f"Só downloads HTTPS são aceitos: {url}.")
+        raise DatasetIntegrityError(f"Only HTTPS downloads are accepted: {url}.")
     if parsed.hostname not in set(allowed_domains):
         raise DatasetIntegrityError(
-            f"Domínio {parsed.hostname!r} não aprovado para este provedor "
+            f"Domain {parsed.hostname!r} is not approved for this provider "
             f"({sorted(allowed_domains)})."
         )
 
@@ -272,24 +324,23 @@ def safe_extract_member(
         try:
             member = tar.getmember(member_name)
         except KeyError:
-            raise DatasetIntegrityError(f"{member_name} não está em {archive.name}.") from None
+            raise DatasetIntegrityError(f"{member_name} is not in {archive.name}.") from None
         pure = PurePosixPath(member.name)
         if pure.is_absolute() or ".." in pure.parts or not member.isfile():
             raise DatasetIntegrityError(
-                f"Membro inseguro em {archive.name}: {member.name!r} (caminho absoluto, '..' "
-                "ou link)."
+                f"Unsafe member in {archive.name}: {member.name!r} (absolute path, '..' or link)."
             )
         if member.size > max_bytes:
             raise DatasetIntegrityError(
-                f"{member.name!r} tem {member.size} bytes, acima do limite de {max_bytes}."
+                f"{member.name!r} has {member.size} bytes, above the limit of {max_bytes}."
             )
         target = (destination / Path(*pure.parts)).resolve()
         if destination not in target.parents:
-            raise DatasetIntegrityError(f"{member.name!r} sairia de {destination}.")
+            raise DatasetIntegrityError(f"{member.name!r} would escape {destination}.")
         target.parent.mkdir(parents=True, exist_ok=True)
         source = tar.extractfile(member)
         if source is None:  # pragma: no cover - isfile() guarantees a file object
-            raise DatasetIntegrityError(f"{member.name!r} não pôde ser lido.")
+            raise DatasetIntegrityError(f"{member.name!r} could not be read.")
         with source, target.open("wb") as out:
             shutil.copyfileobj(source, out)
     return target

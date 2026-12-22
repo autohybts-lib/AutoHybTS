@@ -37,7 +37,7 @@ class ForecastFrame:
     def __init__(self, frame: pd.DataFrame, frequency: str) -> None:
         missing = [column for column in FORECAST_COLUMNS if column not in frame.columns]
         if missing:
-            raise ConfigurationError(f"ForecastFrame sem as colunas {missing}.")
+            raise ConfigurationError(f"ForecastFrame without the columns {missing}.")
         data = frame.loc[:, list(FORECAST_COLUMNS)].reset_index(drop=True).copy()
         data["horizon"] = data["horizon"].astype("int64")
         data["y_pred"] = data["y_pred"].astype("float64")
@@ -49,10 +49,10 @@ class ForecastFrame:
     @classmethod
     def concat(cls, frames: list[ForecastFrame]) -> ForecastFrame:
         if not frames:
-            raise ConfigurationError("Nenhuma previsão para concatenar.")
+            raise ConfigurationError("No forecasts to concatenate.")
         frequencies = {frame.frequency for frame in frames}
         if len(frequencies) != 1:
-            raise ConfigurationError(f"Frequências diferentes: {sorted(frequencies)}.")
+            raise ConfigurationError(f"Different frequencies: {sorted(frequencies)}.")
         return cls(
             pd.concat([frame._frame for frame in frames], ignore_index=True), frames[0].frequency
         )
@@ -71,12 +71,13 @@ class ForecastFrame:
 
 def _validate(data: pd.DataFrame, frequency: str) -> None:
     if not np.isfinite(data["y_pred"].to_numpy()).all():
-        raise ConfigurationError("ForecastFrame com previsões não finitas.")
+        raise ConfigurationError("ForecastFrame with non-finite forecasts.")
     for key, group in data.groupby(_GROUP, sort=False):
         steps = group["horizon"].to_numpy()
         if not np.array_equal(np.sort(steps), np.arange(1, len(steps) + 1)):
             raise ConfigurationError(
-                f"Passos {sorted(steps.tolist())} em {key}; esperado 1..{len(steps)} sem repetição."
+                f"Steps {sorted(steps.tolist())} in {key}; expected 1..{len(steps)} "
+                "without repetition."
             )
         origin = pd.Timestamp(group["origin"].iloc[0])
         expected = pd.date_range(origin, periods=len(steps) + 1, freq=frequency)[steps]
@@ -84,4 +85,4 @@ def _validate(data: pd.DataFrame, frequency: str) -> None:
             pd.DatetimeIndex(group["timestamp"]).as_unit("ns").to_numpy(),
             expected.as_unit("ns").to_numpy(),
         ):
-            raise ConfigurationError(f"Datas incoerentes com a origem e a frequência em {key}.")
+            raise ConfigurationError(f"Dates inconsistent with the origin and frequency in {key}.")

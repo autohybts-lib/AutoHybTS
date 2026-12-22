@@ -29,7 +29,7 @@ class MultiStepEngineA:
         fold_id: str = "",
     ) -> ForecastFrame:
         if context.origin_time is None:
-            raise ConfigurationError("O motor A precisa de um contexto com data de origem.")
+            raise ConfigurationError("Engine A needs a context with an origin date.")
         prediction = model.predict(horizon, context)
         stamps = pd.date_range(context.origin_time, periods=horizon + 1, freq=context.frequency)[1:]
         frame = pd.DataFrame(

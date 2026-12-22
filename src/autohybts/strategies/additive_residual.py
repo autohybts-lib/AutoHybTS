@@ -58,17 +58,15 @@ class ResidualHybridForecaster(ForecasterBase):
     ) -> None:
         super().__init__()
         if not isinstance(base, BaseForecaster):
-            raise ConfigurationError("base deve cumprir o contrato BaseForecaster.")
+            raise ConfigurationError("base must satisfy the BaseForecaster contract.")
         if not isinstance(corrector, ResidualCorrector):
-            raise ConfigurationError("corrector deve cumprir o contrato ResidualCorrector.")
+            raise ConfigurationError("corrector must satisfy the ResidualCorrector contract.")
         if isinstance(window_size, bool) or not isinstance(window_size, int) or window_size < 1:
-            raise ConfigurationError(
-                f"window_size deve ser inteiro >= 1; recebido {window_size!r}."
-            )
+            raise ConfigurationError(f"window_size must be an integer >= 1; got {window_size!r}.")
         if isinstance(alpha, bool) or not isinstance(alpha, int | float) or not np.isfinite(alpha):
-            raise ConfigurationError(f"alpha deve ser um número finito; recebido {alpha!r}.")
+            raise ConfigurationError(f"alpha must be a finite number; got {alpha!r}.")
         if residual_source not in RESIDUAL_SOURCES:
-            raise ConfigurationError(f"Fonte residual desconhecida {residual_source!r}.")
+            raise ConfigurationError(f"Unknown residual source {residual_source!r}.")
         self.base = base
         self.corrector = corrector
         self.window_size = window_size
@@ -106,7 +104,7 @@ class ResidualHybridForecaster(ForecasterBase):
             windows, targets, self.row_origins_ = training_rows(self.residuals_, self.window_size)
             if len(targets) < self.residual_settings.min_corrector_rows:
                 raise InsufficientHistoryError(
-                    f"Apenas {len(targets)} linhas para o corretor (mínimo "
+                    f"Only {len(targets)} rows for the corrector (minimum "
                     f"{self.residual_settings.min_corrector_rows})."
                 )
             self.corrector_: ResidualCorrector | None = self.corrector.clone().fit(windows, targets)
@@ -133,8 +131,8 @@ class ResidualHybridForecaster(ForecasterBase):
         )
         if values.size < needed:
             raise InsufficientHistoryError(
-                f"Apenas {values.size} resíduos contíguos para o corretor de sequência "
-                f"(mínimo {needed})."
+                f"Only {values.size} contiguous residuals for the sequence corrector "
+                f"(minimum {needed})."
             )
         corrector = self.corrector.clone().fit_sequence(values)  # type: ignore[attr-defined]
         self.corrector_ = corrector
@@ -174,7 +172,7 @@ class ResidualHybridForecaster(ForecasterBase):
             start, values = _contiguous_tail(self._residuals_at(history, exog), history.size - 1)
             if start != self.sequence_start_:
                 raise UnsupportedCapabilityError(
-                    "O histórico residual não estende o trecho em que o corretor foi ajustado."
+                    "The residual history does not extend the stretch the corrector was fitted on."
                 )
             correction = self.corrector_.forecast(horizon, values)  # type: ignore[attr-defined]
             return base_path, np.asarray(correction, dtype=np.float64)
@@ -187,12 +185,12 @@ class ResidualHybridForecaster(ForecasterBase):
         n = self.train_.size
         if history.size < n or not np.array_equal(history[:n], self.train_):
             raise UnsupportedCapabilityError(
-                "O híbrido só prevê de contextos que estendem o seu treino."
+                "The hybrid only forecasts from contexts that extend its training."
             )
         train_exog = getattr(self, "train_exog_", None)
         if train_exog is not None and (exog is None or not np.array_equal(exog[:n], train_exog)):
             raise UnsupportedCapabilityError(
-                "As exógenas do contexto não estendem as do treino do híbrido."
+                "The context's exogenous data does not extend the hybrid's training data."
             )
         if history.size == n:
             return self.residuals_
@@ -227,9 +225,9 @@ def _contiguous_tail(series: ResidualSeries, origin: int) -> tuple[int, FloatArr
 
     targets = series.targets
     if not len(series) or int(targets[-1]) != origin:
-        raise InsufficientHistoryError(f"Nenhum resíduo termina na origem {origin}.")
+        raise InsufficientHistoryError(f"No residual ends at origin {origin}.")
     if int(np.max(series.available_at)) > origin:
-        raise TemporalLeakageError(f"Resíduo disponível só depois da origem {origin}.")
+        raise TemporalLeakageError(f"Residual available only after origin {origin}.")
     gaps = np.flatnonzero(np.diff(targets) != 1)
     first = int(gaps[-1]) + 1 if gaps.size else 0
     return int(targets[first]), np.array(series.residuals[first:], dtype=np.float64)

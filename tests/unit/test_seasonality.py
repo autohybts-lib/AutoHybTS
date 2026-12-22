@@ -58,13 +58,13 @@ def test_false_detection_on_white_noise_stays_near_alpha() -> None:
 def test_rule_needs_enough_cycles_and_a_period() -> None:
     short = detect_seasonality(seasonal(n=MIN_CYCLES * 7 - 1), 7)
     assert not short.seasonal
-    assert "ciclos" in short.reason
+    assert "cycles" in short.reason
     annual = detect_seasonality(seasonal(n=50), 1)
     assert not annual.seasonal
-    assert annual.reason == "período < 3"
+    assert annual.reason == "period < 3"
 
 
 def test_rule_on_a_constant_series() -> None:
     result = detect_seasonality(np.full(70, 3.0), 7)
     assert not result.seasonal
-    assert result.reason == "série sem variação"
+    assert result.reason == "series without variation"

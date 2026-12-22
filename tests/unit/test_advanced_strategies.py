@@ -217,16 +217,19 @@ def decomposition(method: str = "ma", variant: str = "A", **options: object) -> 
 
 
 def test_spec_rules_of_the_new_strategies() -> None:
-    assert decomposition().label == "ma(curtose): linear(lags=7) | linear [w=7]"
+    assert decomposition().label == "ma(kurtosis): linear(lags=7) | linear [w=7]"
+    # The label is printed only: candidate_id comes from describe(), so the rc5 wording
+    # ("ma(curtose)") and the current one name the same stored candidates.
+    assert "label" not in decomposition().describe()
     assert decomposition(ma_window=5).label.startswith("ma(5)")
     assert decomposition("stl", period=7).label.startswith("stl:")
-    with pytest.raises(ConfigurationError, match="variante A"):
+    with pytest.raises(ConfigurationError, match="variant A"):
         decomposition("stl", variant="B", period=7)
     with pytest.raises(ConfigurationError, match="period"):
         decomposition("stl")
-    with pytest.raises(ConfigurationError, match="Opções desconhecidas"):
+    with pytest.raises(ConfigurationError, match="Unknown options"):
         decomposition(smoothing=3)
-    with pytest.raises(ConfigurationError, match="não usa"):
+    with pytest.raises(ConfigurationError, match="does not use"):
         CandidateSpec(
             "decomposition",
             "decomposition",
@@ -236,7 +239,7 @@ def test_spec_rules_of_the_new_strategies() -> None:
             1.0,
             options_json='{"method": "ma"}',
         )
-    with pytest.raises(ConfigurationError, match="estágios"):
+    with pytest.raises(ConfigurationError, match="stages"):
         CandidateSpec(
             "residual",
             "residual_multistage",
@@ -247,7 +250,7 @@ def test_spec_rules_of_the_new_strategies() -> None:
             "historical_oof_1step",
             members=(CORRECTOR,) * MAX_STAGES,
         )
-    with pytest.raises(ConfigurationError, match="repetidos"):
+    with pytest.raises(ConfigurationError, match="Repeated"):
         CandidateSpec(
             "combination",
             "fixed_combination",
@@ -303,6 +306,7 @@ def test_new_fields_enter_identity_only_when_used() -> None:
         options_json='{"weights":"inverse_mse"}',
     )
     assert equal.candidate_id != inverse.candidate_id
+    assert equal.label.startswith("combination[")
     assert inverse.options == {"weights": "inverse_mse"}
     # Structures: weighting and method are part of the structure, parameters are not.
     assert structure_key(equal) != structure_key(inverse)
@@ -349,7 +353,7 @@ def test_residual_combination_spec() -> None:
     assert spec.name == "seasonal_naive-comb(linear,mlp)"
     assert "comb[" in spec.label
     assert complexity_of(spec) == 3
-    with pytest.raises(ConfigurationError, match="repetidos"):
+    with pytest.raises(ConfigurationError, match="Repeated"):
         CandidateSpec(
             "combination",
             "residual_combination",
@@ -387,7 +391,7 @@ def test_extra_stages_can_have_their_own_settings() -> None:
         members=(CORRECTOR,),
         options_json='{"stages": [{"window_size": 14, "alpha": 0.5}]}',
     )
-    assert "estágios" in staged.label
+    assert "stages:" in staged.label
     model = stack_stages(
         SeasonalNaiveForecaster(season_length=7),
         [SklearnCorrector(), SklearnCorrector()],

@@ -133,14 +133,14 @@ def test_duplicates_need_explicit_replace() -> None:
 
 @pytest.mark.parametrize("name", ["Mean", "1model", "with-dash", ""])
 def test_invalid_names(name: str) -> None:
-    with pytest.raises(ConfigurationError, match="Nome de modelo inválido"):
+    with pytest.raises(ConfigurationError, match="Invalid model name"):
         ModelRegistry().register_base(name, mean_factory, family="statistical")
 
 
 def test_factory_must_build_a_forecaster() -> None:
-    with pytest.raises(ConfigurationError, match="contrato"):
+    with pytest.raises(ConfigurationError, match="contract"):
         ModelRegistry().register_base("bad", lambda p: object(), family="statistical")
-    with pytest.raises(ConfigurationError, match="chamável"):
+    with pytest.raises(ConfigurationError, match="not callable"):
         ModelRegistry().register_base("bad", "not callable", family="statistical")
 
 
@@ -155,7 +155,7 @@ def test_declared_in_sample_capability_is_checked() -> None:
 
 
 def test_unknown_model_lists_alternatives() -> None:
-    with pytest.raises(ConfigurationError, match="Disponíveis: adaboost_r2, adida, arima"):
+    with pytest.raises(ConfigurationError, match="Available: adaboost_r2, adida, arima"):
         default_registry().make_base("prophet")
 
 
@@ -193,7 +193,7 @@ def test_factory_output_is_checked_on_every_build() -> None:
 
     registry = ModelRegistry()
     registry.register_base("flaky", flaky, family="statistical")
-    with pytest.raises(ConfigurationError, match="não devolveu"):
+    with pytest.raises(ConfigurationError, match="did not return"):
         registry.make_base("flaky")
 
 
@@ -204,7 +204,7 @@ def test_default_correctors() -> None:
     assert corrector.get_params()["estimator"] == "knn"
     with pytest.raises(ConfigurationError, match="estimator='mlp'"):
         registry.make_corrector("knn", {"estimator": "mlp"})
-    with pytest.raises(ConfigurationError, match="não registrado"):
+    with pytest.raises(ConfigurationError, match="is not registered"):
         registry.make_corrector("arima")
 
 
@@ -221,5 +221,5 @@ def test_corrector_contract_is_checked() -> None:
         return SklearnCorrector() if calls["n"] == 1 else object()
 
     registry.register_corrector("flaky", flaky)
-    with pytest.raises(ConfigurationError, match="não devolveu"):
+    with pytest.raises(ConfigurationError, match="did not return"):
         registry.make_corrector("flaky")

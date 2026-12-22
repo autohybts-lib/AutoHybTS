@@ -39,11 +39,11 @@ def test_monthly_steps() -> None:
 @pytest.mark.parametrize(
     ("mutate", "message"),
     [
-        (lambda d: d.drop(columns="y_pred"), "colunas"),
-        (lambda d: d.assign(horizon=[1, 1, 3]), "Passos"),
-        (lambda d: d.assign(horizon=[2, 3, 4]), "Passos"),
-        (lambda d: d.assign(timestamp=d["timestamp"] + pd.Timedelta(days=1)), "incoerentes"),
-        (lambda d: d.assign(y_pred=[1.0, np.nan, 1.0]), "não finitas"),
+        (lambda d: d.drop(columns="y_pred"), "without the columns"),
+        (lambda d: d.assign(horizon=[1, 1, 3]), "Steps"),
+        (lambda d: d.assign(horizon=[2, 3, 4]), "Steps"),
+        (lambda d: d.assign(timestamp=d["timestamp"] + pd.Timedelta(days=1)), "inconsistent"),
+        (lambda d: d.assign(y_pred=[1.0, np.nan, 1.0]), "non-finite"),
     ],
 )
 def test_invalid_frames(mutate: object, message: str) -> None:
@@ -56,7 +56,7 @@ def test_concat() -> None:
         [ForecastFrame(rows(), "D"), ForecastFrame(rows(origin="2024-02-01"), "D")]
     )
     assert len(joined) == 6
-    with pytest.raises(ConfigurationError, match="Frequências"):
+    with pytest.raises(ConfigurationError, match="Different frequencies"):
         ForecastFrame.concat(
             [ForecastFrame(rows(), "D"), ForecastFrame(rows(origin="2024-01-01", freq="MS"), "MS")]
         )

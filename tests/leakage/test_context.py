@@ -31,12 +31,12 @@ def test_valid_context_is_read_only() -> None:
 
 
 def test_observations_after_the_origin_are_leakage() -> None:
-    with pytest.raises(TemporalLeakageError, match="até a posição 10"):
+    with pytest.raises(TemporalLeakageError, match="up to position 10"):
         context(observed=np.arange(11.0))
 
 
 def test_observations_ending_before_the_origin_are_inconsistent() -> None:
-    with pytest.raises(ConfigurationError, match="termina na posição 8"):
+    with pytest.raises(ConfigurationError, match="ends at position 8"):
         context(observed=np.arange(9.0))
 
 
@@ -47,7 +47,7 @@ def test_offset_window_must_still_end_at_the_origin() -> None:
 
 
 def test_residual_available_after_the_origin_is_leakage() -> None:
-    with pytest.raises(TemporalLeakageError, match="posição 10"):
+    with pytest.raises(TemporalLeakageError, match="position 10"):
         context(residuals=[0.1, 0.2], residuals_available_at=[9, 10])
 
 

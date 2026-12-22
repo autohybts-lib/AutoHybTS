@@ -123,8 +123,8 @@ def test_search_and_selection_must_share_plan_and_metric() -> None:
     space = SearchSpace(base_models=("naive", "linear"), correctors=(), seasonal_period=7)
     search, _ = pipeline(plan, space, SelectionPolicy())
     evaluator = TemporalEvaluator(default_registry(), seasonal_period=7)
-    with pytest.raises(ConfigurationError, match="outro plano"):
+    with pytest.raises(ConfigurationError, match="another temporal plan"):
         IncrementalSelector(evaluator, SelectionPolicy()).select(search, other)
     mae_first = TemporalEvaluator(default_registry(), metrics=("MAE", "MASE"), seasonal_period=7)
-    with pytest.raises(ConfigurationError, match="incomparáveis"):
+    with pytest.raises(ConfigurationError, match="not comparable"):
         IncrementalSelector(mae_first, SelectionPolicy()).select(search, plan)

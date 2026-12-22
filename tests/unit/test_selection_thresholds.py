@@ -58,7 +58,7 @@ def test_threshold_ranges(name, value):
 
 
 def test_research_strict_cannot_reduce_coverage():
-    with pytest.raises(ProtocolConfigurationError, match="cobertura"):
+    with pytest.raises(ProtocolConfigurationError, match="full coverage"):
         AutoHybridExperiment(profile="research_strict", min_coverage=0.9)._selection_policy()
 
 

@@ -40,7 +40,7 @@ class CustomForecaster(ForecasterBase):
     ) -> None:
         super().__init__()
         if not callable(fit_fn) or not callable(predict_fn):
-            raise ConfigurationError("fit_fn e predict_fn devem ser funções.")
+            raise ConfigurationError("fit_fn and predict_fn must be functions.")
         self.fit_fn = fit_fn
         self.predict_fn = predict_fn
         self.params = params
@@ -86,7 +86,7 @@ class RegressorForecaster(LaggedModelForecaster):
             callable(getattr(estimator, "fit", None))
             and callable(getattr(estimator, "predict", None))
         ):
-            raise ConfigurationError("estimator precisa de fit(X, y) e predict(X).")
+            raise ConfigurationError("estimator needs fit(X, y) and predict(X).")
         super().__init__(
             lags=lags,
             differencing=differencing,

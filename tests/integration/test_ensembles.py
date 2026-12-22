@@ -43,7 +43,7 @@ def test_create_ensemble_and_hybrid_on_it(experiment: AutoHybridExperiment) -> N
     assert corrected.evaluation.coverage("MASE") == 1.0
     plain = experiment.create_hybrid(linear, "knn")  # a single model: the usual hybrid
     assert plain.candidate.strategy == "residual_additive"
-    with pytest.raises(ConfigurationError, match="base composta"):
+    with pytest.raises(ConfigurationError, match="composite base"):
         experiment.create_hybrid(ensemble, "linear", extra_stages=("knn",))
 
 

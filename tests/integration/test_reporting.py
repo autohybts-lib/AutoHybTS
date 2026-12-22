@@ -52,9 +52,9 @@ def test_data_profile_covers_only_development() -> None:
     y = get_data("synthetic_daily", n=240)
     exp = AutoHybridExperiment(**FAST).fit(y)
     profile = exp.data_profile()["value"]
-    assert profile["observações"] == 233
-    assert profile["fim"] == y.index[-8]
-    assert profile["faltantes"] == 0
+    assert profile["observations"] == 233
+    assert profile["end"] == y.index[-8]
+    assert profile["missing"] == 0
 
 
 @needs_matplotlib
@@ -78,9 +78,9 @@ def test_invalid_data_plots() -> None:
     exp = AutoHybridExperiment(**{**FAST, "seasonal_period": 1}).fit(
         get_data("synthetic_daily", n=240)
     )
-    with pytest.raises(ConfigurationError, match="sazonal"):
+    with pytest.raises(ConfigurationError, match="No seasonal period"):
         exp.plot_data("seasonality")
-    with pytest.raises(ConfigurationError, match="desconhecido"):
+    with pytest.raises(ConfigurationError, match="Unknown data plot"):
         exp.plot_data("violin")
 
 
@@ -154,7 +154,7 @@ def test_residual_provenance_of_a_finalized_hybrid() -> None:
     table = residual_provenance(final.model)
     assert (table["available_at"] == table["target"]).all()
     assert table["target"].max() == len(exp.history_) - 1
-    with pytest.raises(ConfigurationError, match="híbrido"):
+    with pytest.raises(ConfigurationError, match="residual hybrid"):
         residual_provenance(exp.finalize_model(exp.create_model("naive")).model)
 
 
@@ -245,9 +245,9 @@ def test_evidence_reuses_external_and_nested_results(tmp_path, monkeypatch):
     assert manifest["raw_series_values_included"] is True
     actual = pd.read_csv(explicit.path / "external_0_predictions.csv", index_col=0)
     np.testing.assert_allclose(actual["y_true"], external.predictions["y_true"])
-    with pytest.raises(ConfigurationError, match="vazia"):
+    with pytest.raises(ConfigurationError, match="empty folder"):
         exp.export_evidence(bundle.path)
-    with pytest.raises(ConfigurationError, match="formatos"):
+    with pytest.raises(ConfigurationError, match="unique formats"):
         exp.export_evidence(tmp_path / "invalid", figure_formats=("jpg",))
 
 

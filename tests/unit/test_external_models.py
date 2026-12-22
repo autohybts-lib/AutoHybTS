@@ -69,7 +69,7 @@ def test_version_specifiers_follow_pep_440(version: str, specifier: str, ok: boo
 
 @pytest.mark.parametrize("specifier", ["at least 1", "=>2", "==2.*.1", ">>1"])
 def test_invalid_specifiers_are_configuration_errors(specifier: str) -> None:
-    with pytest.raises(ConfigurationError, match="inválida"):
+    with pytest.raises(ConfigurationError, match="Invalid version specifier"):
         check_specifier("1.0", specifier)
 
 
@@ -82,22 +82,22 @@ def test_missing_or_old_library_is_a_capability_error() -> None:
     assert installed_version("numpy") is not None
     require({"numpy": ">=1"})
     require({"numpy": ""})  # any version
-    with pytest.raises(UnsupportedCapabilityError, match="não está instalado"):
+    with pytest.raises(UnsupportedCapabilityError, match="not installed"):
         require({"surely_not_a_package_xyz": ">=1"})
     with pytest.raises(UnsupportedCapabilityError, match="pip install"):
         require({"numpy": ">=999"})
-    with pytest.raises(ConfigurationError, match="inválida"):
+    with pytest.raises(ConfigurationError, match="Invalid version specifier"):
         require({"numpy": "at least 1"})
 
 
 def test_malformed_requirements_are_refused_at_registration() -> None:
     registry = default_registry()
     factory = lambda p: CustomForecaster(drift_fit, drift_predict)  # noqa: E731
-    with pytest.raises(ConfigurationError, match="inválida"):
+    with pytest.raises(ConfigurationError, match="Invalid version specifier"):
         registry.register_base("drift", factory, family="custom", requires={"numpy": "=>1"})
     with pytest.raises(ConfigurationError, match="requires"):
         registry.register_base("drift", factory, family="custom", requires={"numpy": 1})  # type: ignore[dict-item]
-    with pytest.raises(ConfigurationError, match="inválida"):
+    with pytest.raises(ConfigurationError, match="Invalid version specifier"):
         registry.register_corrector(
             "ridge_c",
             lambda p: copy.deepcopy(default_registry().make_corrector("linear")),

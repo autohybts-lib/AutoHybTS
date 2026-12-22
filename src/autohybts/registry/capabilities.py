@@ -73,14 +73,14 @@ class Capabilities:
         ):
             if getattr(self, name) not in allowed:
                 raise ConfigurationError(
-                    f"{name} deve ser um de {allowed}; recebido {getattr(self, name)!r}."
+                    f"{name} must be one of {allowed}; got {getattr(self, name)!r}."
                 )
         if self.max_horizon is not None and (
             isinstance(self.max_horizon, bool)
             or not isinstance(self.max_horizon, int)
             or self.max_horizon < 1
         ):
-            raise ConfigurationError("max_horizon deve ser inteiro >= 1 ou None.")
+            raise ConfigurationError("max_horizon must be an integer >= 1 or None.")
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)

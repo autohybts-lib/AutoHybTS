@@ -102,9 +102,9 @@ def test_vote_keeps_majority_columns_at_their_most_chosen_lag() -> None:
 
 def test_selection_validates_its_input() -> None:
     y, X = series(0)
-    with pytest.raises(ConfigurationError, match="desconhecido"):
+    with pytest.raises(ConfigurationError, match="Unknown selection method"):
         select_exog(y, X, KINDS, STEP, "pca")
-    with pytest.raises(ConfigurationError, match="uma linha"):
+    with pytest.raises(ConfigurationError, match="one row per training value"):
         select_exog(y[:-1], X, KINDS, STEP, "ccf")
     with pytest.raises(ConfigurationError, match="max_lag"):
         select_exog(y, X, KINDS, STEP, "ccf", max_lag=2)
@@ -161,7 +161,7 @@ def test_selection_options_are_validated() -> None:
     y, X = experiment_data()
     with pytest.raises(ConfigurationError, match="exog_selection"):
         AutoHybridExperiment(**SETTINGS, exog_selection="pca").fit(y, X)  # type: ignore[arg-type]
-    with pytest.raises(ConfigurationError, match="exigem X"):
+    with pytest.raises(ConfigurationError, match="require X"):
         AutoHybridExperiment(**SETTINGS, exog_selection="auto").fit(y)  # type: ignore[arg-type]
     plain = AutoHybridExperiment(**SETTINGS).fit(y, X)  # type: ignore[arg-type]
     assert set(plain.exog_report().method) == {"all"}
@@ -181,5 +181,5 @@ def test_covariates_never_start_as_champion_and_compare_exog_reports_tests() -> 
     assert {"wilcoxon_p", "dm_p", "wilcoxon_p_holm"} <= set(tests.columns)
     no_exog = AutoHybridExperiment(**SETTINGS).fit(y)  # type: ignore[arg-type]
     no_exog.compare_models()
-    with pytest.raises(ConfigurationError, match="com e sem"):
+    with pytest.raises(ConfigurationError, match="with and without"):
         no_exog.compare_exog()

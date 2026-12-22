@@ -21,39 +21,39 @@ def build(dates: list[str], values: list[float] | None = None, **kwargs: object)
 
 
 def test_unordered_timestamps_are_rejected_not_sorted() -> None:
-    with pytest.raises(DataValidationError, match=r"fora de ordem.*posição 2"):
+    with pytest.raises(DataValidationError, match=r"out of order.*position 2"):
         build(["2024-01-01", "2024-01-03", "2024-01-02"], frequency="D")
 
 
 def test_duplicated_timestamps_are_rejected() -> None:
-    with pytest.raises(DataValidationError, match=r"duplicada.*posições 1 e 2"):
+    with pytest.raises(DataValidationError, match=r"Duplicate.*positions 1 and 2"):
         build(["2024-01-01", "2024-01-02", "2024-01-02", "2024-01-03"], frequency="D")
 
 
 def test_gaps_are_rejected_not_filled() -> None:
-    with pytest.raises(DataValidationError, match=r"esperado 2024-01-03.*posição 2"):
+    with pytest.raises(DataValidationError, match=r"expected 2024-01-03.*position 2"):
         build(["2024-01-01", "2024-01-02", "2024-01-04", "2024-01-05"], frequency="D")
 
 
 def test_irregular_series_cannot_be_inferred() -> None:
-    with pytest.raises(DataValidationError, match="inferir uma frequência regular"):
+    with pytest.raises(DataValidationError, match="infer a regular frequency"):
         build(["2024-01-01", "2024-01-02", "2024-01-04", "2024-01-05"])
 
 
 def test_inference_needs_three_points() -> None:
-    with pytest.raises(DataValidationError, match="ao menos 3"):
+    with pytest.raises(DataValidationError, match="At least 3"):
         build(["2024-01-01", "2024-01-02"])
     assert len(build(["2024-01-01", "2024-01-02"], frequency="D")) == 2
 
 
 def test_start_off_the_frequency_grid_is_rejected() -> None:
-    with pytest.raises(DataValidationError, match="esperado 2024-02-01"):
+    with pytest.raises(DataValidationError, match="expected 2024-02-01"):
         build(["2024-01-15", "2024-02-15", "2024-03-15"], frequency="MS")
 
 
 @pytest.mark.parametrize("bad", [np.nan, np.inf, -np.inf])
 def test_missing_or_non_finite_values_are_rejected(bad: float) -> None:
-    with pytest.raises(DataValidationError, match="primeiro na posição 1"):
+    with pytest.raises(DataValidationError, match="first at position 1"):
         build(["2024-01-01", "2024-01-02", "2024-01-03"], [1.0, bad, 3.0])
 
 
@@ -61,17 +61,17 @@ def test_nullable_pandas_missing_values_are_rejected() -> None:
     series = pd.Series(
         pd.array([1, None, 3], dtype="Int64"), index=pd.date_range("2024-01-01", periods=3)
     )
-    with pytest.raises(DataValidationError, match="ausente"):
+    with pytest.raises(DataValidationError, match="missing"):
         SeriesFrame.from_series(series)
 
 
 def test_non_numeric_values_are_rejected() -> None:
-    with pytest.raises(DataValidationError, match="numéricos"):
+    with pytest.raises(DataValidationError, match="numeric"):
         build(["2024-01-01", "2024-01-02", "2024-01-03"], ["a", "b", "c"])
 
 
 def test_length_mismatch_is_rejected() -> None:
-    with pytest.raises(DataValidationError, match="tamanhos"):
+    with pytest.raises(DataValidationError, match="lengths must match"):
         build(["2024-01-01", "2024-01-02", "2024-01-03"], [1.0, 2.0])
 
 
@@ -82,12 +82,12 @@ def test_nat_is_rejected() -> None:
 
 
 def test_empty_series_is_rejected() -> None:
-    with pytest.raises(DataValidationError, match="vazia"):
+    with pytest.raises(DataValidationError, match="empty"):
         SeriesFrame.from_arrays(pd.DatetimeIndex([]), [], frequency="D")
 
 
 def test_unparseable_dates_are_rejected() -> None:
-    with pytest.raises(DataValidationError, match="datas"):
+    with pytest.raises(DataValidationError, match="dates could not be parsed"):
         SeriesFrame.from_arrays(["ontem", "hoje"], [1.0, 2.0], frequency="D")
 
 
@@ -108,7 +108,7 @@ def test_canonical_frequency(alias: str, expected: str) -> None:
 
 @pytest.mark.parametrize("alias", ["banana", "", "3Q-XYZ"])
 def test_invalid_frequency_is_a_configuration_error(alias: str) -> None:
-    with pytest.raises(ConfigurationError, match="Frequência inválida"):
+    with pytest.raises(ConfigurationError, match="Invalid frequency"):
         canonical_frequency(alias)
 
 

@@ -38,18 +38,19 @@ class ResidualRecord:
 
     def __post_init__(self) -> None:
         if self.source not in _SOURCES:
-            raise ConfigurationError(f"Fonte de resíduo desconhecida {self.source!r}.")
+            raise ConfigurationError(f"Unknown residual source {self.source!r}.")
         if self.horizon < 1 or self.target - self.origin != self.horizon:
             raise ConfigurationError(
-                f"Resíduo incoerente: origem {self.origin}, alvo {self.target}, horizonte "
+                f"Inconsistent residual: origin {self.origin}, target {self.target}, horizon "
                 f"{self.horizon}."
             )
         if self.available_at != self.target:
             raise ConfigurationError(
-                "Um resíduo só existe quando o alvo é observado: available_at deve ser o alvo."
+                "A residual exists only once the target is observed: available_at must be "
+                "the target."
             )
         if not np.isclose(self.residual, self.y_true - self.y_base, rtol=0, atol=1e-9):
-            raise ConfigurationError("residual deve ser y_true - y_base.")
+            raise ConfigurationError("residual must be y_true - y_base.")
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -70,7 +71,7 @@ class ResidualSeries:
     def __post_init__(self) -> None:
         targets = np.array([r.target for r in self.records], dtype=np.int64)
         if targets.size and (np.diff(targets) <= 0).any():
-            raise ConfigurationError("Resíduos fora de ordem ou com alvo repetido.")
+            raise ConfigurationError("Residuals out of order or with a repeated target.")
         for name, values in (
             ("targets", targets),
             ("residuals", np.array([r.residual for r in self.records], dtype=np.float64)),

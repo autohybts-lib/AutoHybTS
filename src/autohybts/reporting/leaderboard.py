@@ -32,15 +32,15 @@ def leaderboard(
     """
 
     if not results:
-        raise ConfigurationError("Nenhum resultado para o leaderboard.")
+        raise ConfigurationError("No results for the leaderboard.")
     metrics = results[0].metric_names
     if any(result.metric_names != metrics for result in results):
-        raise ConfigurationError("Resultados com métricas diferentes não são comparáveis.")
+        raise ConfigurationError("Results with different metrics are not comparable.")
     if len({result.plan_fingerprint for result in results}) != 1:
-        raise ConfigurationError("Resultados de planos temporais diferentes não são comparáveis.")
+        raise ConfigurationError("Results from different temporal plans are not comparable.")
     sort = sort or metrics[0]
     if sort not in metrics:
-        raise ConfigurationError(f"Métrica de ordenação {sort!r} não avaliada; opções: {metrics}.")
+        raise ConfigurationError(f"Sort metric {sort!r} was not evaluated; options: {metrics}.")
 
     rows = []
     for result in results:

@@ -113,7 +113,7 @@ def _figure(
         from matplotlib.figure import Figure
     except ModuleNotFoundError as error:
         raise UnsupportedCapabilityError(
-            'Gráficos exigem o extra `plot`: pip install "autohybts[plot]".'
+            'Plots require the `plot` extra: pip install "autohybts[plot]".'
         ) from error
     figure = Figure(figsize=(width, height * rows), layout="constrained")
     grid = figure.subplots(rows, cols, squeeze=False)
@@ -126,7 +126,7 @@ def data_plot(
     kind: str, history: SeriesFrame, seasonal_period: int, sealed_size: int
 ) -> PlotArtifact:
     if kind not in DATA_PLOTS:
-        raise ConfigurationError(f"Gráfico de dados desconhecido {kind!r}; opções: {DATA_PLOTS}.")
+        raise ConfigurationError(f"Unknown data plot {kind!r}; options: {DATA_PLOTS}.")
     provenance: dict[str, Any] = {"observations": len(history), "sealed_test_size": sealed_size}
     special = {
         "stationarity": _stationarity,
@@ -145,7 +145,7 @@ def data_plot(
     values = history.values
     if kind == "series":
         ax.plot(history.timestamps, values, color="#333333", linewidth=1)
-        ax.set_title(f"Histórico de desenvolvimento ({len(history)} pontos; teste selado omitido)")
+        ax.set_title(f"Development history ({len(history)} points; sealed test omitted)")
         ax.set_xlabel("data")
     elif kind == "acf":
         lags = max(1, min(3 * seasonal_period, len(values) // 4, 60))
@@ -154,12 +154,12 @@ def data_plot(
         ax.bar(range(1, lags + 1), acf, color="#4C72B0", width=0.6)
         ax.axhline(bound, color="gray", linestyle="--", linewidth=0.8)
         ax.axhline(-bound, color="gray", linestyle="--", linewidth=0.8)
-        ax.set_title(f"Autocorrelação (n={len(values)}, {lags} lags, faixa ±1,96/√n)")
+        ax.set_title(f"Autocorrelation (n={len(values)}, {lags} lags, band ±1.96/√n)")
         ax.set_xlabel("lag")
         provenance["lags"] = lags
     elif kind == "seasonality":
         if seasonal_period < 2:
-            raise ConfigurationError("Sem período sazonal (seasonal_period=1).")
+            raise ConfigurationError("No seasonal period (seasonal_period=1).")
         position = np.arange(len(values)) % seasonal_period
         frame = pd.DataFrame({"position": position, "value": values})
         stats = frame.groupby("position")["value"].agg(["mean", "std", "count"])
@@ -167,13 +167,13 @@ def data_plot(
             stats.index, stats["mean"], yerr=stats["std"], fmt="o-", color="#4C72B0", capsize=3
         )
         ax.set_title(
-            f"Perfil sazonal (período {seasonal_period}; média ± desvio; "
-            f"{int(stats['count'].min())}–{int(stats['count'].max())} pontos por posição)"
+            f"Seasonal profile (period {seasonal_period}; mean ± std; "
+            f"{int(stats['count'].min())}–{int(stats['count'].max())} points per position)"
         )
-        ax.set_xlabel("posição no ciclo")
+        ax.set_xlabel("position in cycle")
     else:
         ax.hist(values, bins=min(40, max(10, len(values) // 20)), color="#4C72B0")
-        ax.set_title(f"Distribuição dos valores (n={len(values)})")
+        ax.set_title(f"Value distribution (n={len(values)})")
     return PlotArtifact(
         kind,
         figure,
@@ -194,7 +194,7 @@ def _stationarity(history: SeriesFrame, seasonal_period: int, provenance: dict[s
     figure, axes = _figure(height=2.3, rows=3)
     for order, ax in enumerate(axes):
         level = np.diff(values, n=order) if order else values
-        label = "nível" if order == 0 else f"{order}ª diferença"
+        label = "level" if order == 0 else f"difference {order}"
         mark = "  ← ordem escolhida" if order == chosen else ""
         ax.plot(history.timestamps[order:], level, color="#333333", linewidth=0.8)
         ax.set_title(
@@ -204,7 +204,7 @@ def _stationarity(history: SeriesFrame, seasonal_period: int, provenance: dict[s
         )
         if order == chosen:
             ax.set_facecolor("#eef8ee")
-    figure.suptitle(f"Estacionariedade (ADF no histórico de desenvolvimento): d = {chosen}")
+    figure.suptitle(f"Stationarity (ADF on the development history): d = {chosen}")
     provenance["diff_order"] = chosen
     return figure
 
@@ -241,20 +241,22 @@ def _decomposition(history: SeriesFrame, seasonal_period: int, provenance: dict[
     values = history.values
     if seasonal_period < 2 or values.size < 2 * seasonal_period:
         raise ConfigurationError(
-            f"A decomposição exige período >= 2 e dois ciclos; período {seasonal_period}."
+            f"Decomposition requires period >= 2 and two cycles; period {seasonal_period}."
         )
     transformed, fitted = boxcox_transform(values)
     result = stl_class()(transformed, period=int(seasonal_period), robust=True).fit()
     figure, axes = _figure(height=1.9, rows=4)
     parts = (transformed, result.trend, result.seasonal, result.resid)
-    labels = ("Box-Cox", "tendência", "sazonalidade", "resíduo")
+    labels = ("Box-Cox", "trend", "seasonality", "residual")
     for ax, part, label in zip(axes, parts, labels, strict=True):
-        if label == "resíduo":
+        if label == "residual":
             ax.plot(history.timestamps, part, ".", color="#333333", markersize=2)
         else:
             ax.plot(history.timestamps, part, color="#333333", linewidth=0.8)
         ax.set_ylabel(label)
-    figure.suptitle(f"STL robusta (período {seasonal_period}) da série Box-Cox (λ = {fitted:.2f})")
+    figure.suptitle(
+        f"Robust STL (period {seasonal_period}) of the Box-Cox series (λ = {fitted:.2f})"
+    )
     provenance.update(period=int(seasonal_period), boxcox_lambda=fitted)
     return figure
 
@@ -269,9 +271,9 @@ def characterization_plot(table: pd.DataFrame) -> PlotArtifact:
             continue
         ax.scatter(part["adf_stat_d0"], part["fs"].fillna(0.0), color=color, label=category, s=36)
     ax.axhline(0.5, color="gray", linestyle="--", linewidth=0.8)
-    ax.set_xlabel("estatística ADF (nível)")
-    ax.set_ylabel("força sazonal F_S (STL sobre Box-Cox)")
-    ax.set_title(f"Caracterização das séries ({len(table)})")
+    ax.set_xlabel("ADF statistic (level)")
+    ax.set_ylabel("seasonal strength F_S (STL on Box-Cox)")
+    ax.set_title(f"Series characterization ({len(table)})")
     ax.legend(fontsize=8)
     return PlotArtifact(
         "characterization", figure, "development", provenance={"series": len(table)}
@@ -312,7 +314,7 @@ def model_plot(
     search_scores: dict[str, float] | None = None,
 ) -> PlotArtifact:
     if kind not in MODEL_PLOTS:
-        raise ConfigurationError(f"Gráfico de modelo desconhecido {kind!r}; opções: {MODEL_PLOTS}.")
+        raise ConfigurationError(f"Unknown model plot {kind!r}; options: {MODEL_PLOTS}.")
     metric = evaluation.metric_names[0]
     origins = [t.origin_time for t in evaluation.trials]
     origin_range = (min(origins), max(origins)) if origins else None
@@ -324,7 +326,7 @@ def model_plot(
         "series": 1,
     }
     if kind in ("selection_trace", "search_overfitting") and selection is None:
-        raise ConfigurationError(f"O gráfico {kind!r} exige compare_models antes.")
+        raise ConfigurationError(f"Plot {kind!r} requires compare_models first.")
 
     if kind == "cv_forecasts":
         figure = _cv_forecasts(candidate, evaluation, history, metric)
@@ -372,11 +374,11 @@ def _cv_forecasts(
             group["y_pred"],
             color=_LAYER_COLORS.get(str(layer), "C2"),
             linewidth=1.5,
-            label=f"previsões {layer}" if str(fold).endswith("-0") else None,
+            label=f"{layer} forecasts" if str(fold).endswith("-0") else None,
         )
     ax.set_title(
-        f"{candidate.label}\nprevisões fora da amostra por origem ({len(evaluation.trials)} "
-        f"origens; {metric} médio {evaluation.mean(metric):.3f}; cobertura "
+        f"{candidate.label}\nout-of-sample forecasts per origin ({len(evaluation.trials)} "
+        f"origins; mean {metric} {evaluation.mean(metric):.3f}; coverage "
         f"{evaluation.coverage(metric):.0%})",
         fontsize=10,
     )
@@ -397,11 +399,11 @@ def _residuals(candidate: CandidateSpec, evaluation: EvaluationResult) -> Any:
         )
     axes[0].axhline(0, color="gray", linewidth=0.8)
     axes[0].set_title(
-        f"{candidate.label}\nerros fora da amostra (y − ŷ) nas origens de validação", fontsize=10
+        f"{candidate.label}\nout-of-sample errors (y − ŷ) at validation origins", fontsize=10
     )
     axes[0].legend(fontsize=8)
     axes[1].hist(errors["error"], bins=30, color="#4C72B0")
-    axes[1].set_title(f"distribuição dos erros (n={len(errors)} passos)", fontsize=10)
+    axes[1].set_title(f"error distribution (n={len(errors)} steps)", fontsize=10)
     return figure
 
 
@@ -414,11 +416,11 @@ def _metric_by_horizon(candidate: CandidateSpec, evaluation: EvaluationResult) -
             group["mae"],
             marker="o",
             color=_LAYER_COLORS.get(str(layer), "C2"),
-            label=f"{layer} (n={int(group['n_origins'].max())} origens)",
+            label=f"{layer} (n={int(group['n_origins'].max())} origins)",
         )
-    ax.set_xlabel("passo à frente")
+    ax.set_xlabel("steps ahead")
     ax.set_ylabel("MAE")
-    ax.set_title(f"{candidate.label}\nerro absoluto médio por horizonte", fontsize=10)
+    ax.set_title(f"{candidate.label}\nmean absolute error by horizon", fontsize=10)
     ax.legend(fontsize=8)
     return figure
 
@@ -428,7 +430,7 @@ def _selection_trace(candidate: CandidateSpec, selection: SelectionResult) -> An
     if selection.decisions:
         _draw_decisions(ax, candidate, selection)
     else:
-        ax.text(0.5, 0.5, "sem desafiantes: o campeão inicial foi mantido", ha="center")
+        ax.text(0.5, 0.5, "no challengers: the initial champion was kept", ha="center")
         ax.set_axis_off()
     return figure
 
@@ -446,23 +448,23 @@ def _draw_decisions(ax: Any, candidate: CandidateSpec, selection: SelectionResul
         color="gray",
         linestyle="--",
         linewidth=0.8,
-        label="limiar de ganho mediano",
+        label="median gain threshold",
     )
     for i, decision in enumerate(decisions):
         ax.annotate(
-            f"vitórias {decision.win_rate:.0%}",
+            f"wins {decision.win_rate:.0%}",
             (i, gains[i]),
             ha="center",
             va="bottom" if gains[i] >= 0 else "top",
             fontsize=7,
         )
     ax.set_xticks(x, labels, fontsize=7)
-    ax.set_ylabel("ganho mediano vs campeão atual")
+    ax.set_ylabel("median gain vs current champion")
     audit = selection.audit
     ax.set_title(
-        "Seleção incremental em V_select (verde = aceito); campeão final: "
+        "Incremental selection on V_select (green = accepted); final champion: "
         f"{_short(candidate.label)}"
-        f"\n{audit.total_trials} tentativas na busca, {audit.pruned_trials} podadas; perfil "
+        f"\n{audit.total_trials} search trials, {audit.pruned_trials} pruned; profile "
         f"{thresholds['profile']}",
         fontsize=10,
     )
@@ -485,10 +487,10 @@ def _search_overfitting(
     if xs:
         low, high = min(xs + ys), max(xs + ys)
         ax.plot([low, high], [low, high], color="gray", linestyle="--", linewidth=0.8)
-    ax.set_xlabel(f"{metric} em V_search")
-    ax.set_ylabel(f"{metric} em V_select")
+    ax.set_xlabel(f"{metric} on V_search")
+    ax.set_ylabel(f"{metric} on V_select")
     gap = selection.audit.selection_gap
-    ax.set_title(f"Busca × seleção das finalistas (gap do vencedor: {gap:+.3f})", fontsize=10)
+    ax.set_title(f"Search × selection of finalists (winner gap: {gap:+.3f})", fontsize=10)
     return figure
 
 
@@ -498,15 +500,15 @@ def _model_structure(candidate: CandidateSpec) -> Any:
     boxes: Sequence[tuple[float, str]]
     if candidate.strategy == "ensemble":
         method = candidate.options["method"]
-        boxes = [(0.3, "componentes\n" + _members(candidate)), (0.7, f"agregação\n{method}")]
+        boxes = [(0.3, "components\n" + _members(candidate)), (0.7, f"aggregation\n{method}")]
     elif candidate.corrector is None:
         boxes = [(0.5, f"base\n{candidate.base.label}")]
     else:
         base = _node(candidate.components[0]) if candidate.components else candidate.base.label
         boxes = [
             (0.15, f"base\n{base}"),
-            (0.5, f"resíduos\n{candidate.residual_source}\njanela {candidate.window_size}"),
-            (0.85, f"corretor\n{candidate.corrector.label}\nα = {candidate.alpha}"),
+            (0.5, f"residuals\n{candidate.residual_source}\nwindow {candidate.window_size}"),
+            (0.85, f"corrector\n{candidate.corrector.label}\nα = {candidate.alpha}"),
         ]
     for x, text in boxes:
         ax.text(
@@ -560,9 +562,7 @@ def comparison_plot(kind: str, comparison: ComparisonResult) -> PlotArtifact:
     ``win_rate``, ``critical_difference`` or ``forecasts``."""
 
     if kind not in COMPARISON_PLOTS:
-        raise ConfigurationError(
-            f"Gráfico de comparação desconhecido {kind!r}; opções: {COMPARISON_PLOTS}."
-        )
+        raise ConfigurationError(f"Unknown comparison plot {kind!r}; options: {COMPARISON_PLOTS}.")
     metric = comparison.metric
     units = comparison.units
     note = f"{len(units)} unidades ({comparison.source}); {metric}"
@@ -575,7 +575,7 @@ def comparison_plot(kind: str, comparison: ComparisonResult) -> PlotArtifact:
             [units[c].dropna() for c in order], orientation="horizontal", tick_labels=list(order)
         )
         ax.set_xlabel(metric)
-        ax.set_title(f"Distribuição por unidade — {note}", fontsize=10)
+        ax.set_title(f"Distribution per unit — {note}", fontsize=10)
     elif kind == "metric_by_fold":
         figure, (ax,) = _figure()
         for column in comparison.summary.index:
@@ -616,8 +616,8 @@ def _cmp_leaderboard(comparison: ComparisonResult, note: str) -> Any:
     for yi, (_, row) in zip(y, summary.iterrows(), strict=True):
         end = row["mean"] + (row["std"] if math.isfinite(row["std"]) else 0.0)
         ax.annotate(f"  posto {row['mean_rank']:.2f}", (end, yi), va="center", fontsize=7)
-    ax.set_xlabel(f"{comparison.metric} médio ± desvio entre unidades")
-    ax.set_title(f"Ranking (laranja = referência) — {note}", fontsize=10)
+    ax.set_xlabel(f"mean {comparison.metric} ± std across units")
+    ax.set_title(f"Ranking (orange = reference) — {note}", fontsize=10)
     return figure
 
 
@@ -636,7 +636,7 @@ def _cmp_win_rate(comparison: ComparisonResult, note: str) -> Any:
             if math.isfinite(value):
                 ax.text(j, i, f"{value:.0%}", ha="center", va="center", fontsize=7)
     figure.colorbar(image, ax=ax, shrink=0.8)
-    ax.set_title(f"Vitórias da linha sobre a coluna — {note}", fontsize=10)
+    ax.set_title(f"Wins of row over column — {note}", fontsize=10)
     return figure
 
 
@@ -673,10 +673,10 @@ def _cmp_critical_difference(comparison: ComparisonResult) -> Any:
                 )
     ax.set_axis_off()
     p_value = result["p_value"]
-    p_text = f"p = {p_value:.3g}" if math.isfinite(p_value) else "p indisponível (< 3 modelos)"
+    p_text = f"p = {p_value:.3g}" if math.isfinite(p_value) else "p unavailable (< 3 models)"
     ax.set_title(
-        f"Postos médios (menor = melhor) — Friedman {p_text}; "
-        f"{result['n_units']} unidades completas, Nemenyi α = {result['alpha']}",
+        f"Mean ranks (lower = better) — Friedman {p_text}; "
+        f"{result['n_units']} complete units, Nemenyi α = {result['alpha']}",
         fontsize=9,
     )
     return figure
@@ -708,6 +708,6 @@ def _cmp_forecasts(comparison: ComparisonResult, note: str) -> Any:
                 alpha=0.9,
                 label=_short(label, 40) if fold == errors["unit"].iloc[0] else None,
             )
-    ax.set_title(f"Previsões fora da amostra dos modelos comparados — {note}", fontsize=10)
+    ax.set_title(f"Out-of-sample forecasts of the compared models — {note}", fontsize=10)
     ax.legend(fontsize=7, loc="upper left")
     return figure

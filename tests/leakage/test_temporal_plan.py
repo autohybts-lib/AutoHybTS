@@ -144,7 +144,7 @@ def test_hand_built_plan_with_overlapping_layers_is_rejected() -> None:
         origin_index=plan.select_origins[0].origin_index - 2,
         origin_time=plan.history.timestamps[plan.select_origins[0].origin_index - 2],
     )
-    with pytest.raises(TemporalLeakageError, match="invade a seleção"):
+    with pytest.raises(TemporalLeakageError, match="overlaps selection"):
         TemporalPlan(plan.splitter, plan.history, (late_search,), plan.select_origins)
 
 
@@ -157,7 +157,7 @@ def test_hand_built_plan_with_targets_past_development_is_rejected() -> None:
         origin_index=plan.dev_end - 1,
         origin_time=plan.history.timestamps[plan.dev_end - 1],
     )
-    with pytest.raises(TemporalLeakageError, match="fim do desenvolvimento"):
+    with pytest.raises(TemporalLeakageError, match="end of development"):
         TemporalPlan(plan.splitter, plan.history, plan.search_origins, (too_late,))
 
 

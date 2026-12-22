@@ -60,13 +60,13 @@ class Checkpoint:
         except OSError as error:
             self.lock.close()
             self.lock = None
-            raise ConfigurationError("O checkpoint já está em uso por outra execução.") from error
+            raise ConfigurationError("The checkpoint is already in use by another run.") from error
         try:
             existed = self.path.exists()
             if existed and not self.resume:
-                raise ConfigurationError("Checkpoint existente: use resume=True ou outro arquivo.")
+                raise ConfigurationError("Checkpoint exists: use resume=True or another file.")
             if not existed and self.resume:
-                raise ConfigurationError("Não há checkpoint para retomar.")
+                raise ConfigurationError("There is no checkpoint to resume.")
             self.connection = sqlite3.connect(self.path)
             if existed:
                 row = self.connection.execute(
@@ -74,7 +74,7 @@ class Checkpoint:
                 ).fetchone()
                 if row is None or row[:2] != (SCHEMA, self.identity):
                     raise ConfigurationError(
-                        "Checkpoint incompatível com protocolo, dados ou código."
+                        "Checkpoint incompatible with the protocol, data or code."
                     )
                 self.protocol = json.loads(row[2])
             else:
@@ -92,7 +92,7 @@ class Checkpoint:
             return self
         except sqlite3.DatabaseError as error:
             self.close()
-            raise ConfigurationError("Checkpoint inválido ou corrompido.") from error
+            raise ConfigurationError("Invalid or corrupted checkpoint.") from error
         except BaseException:
             self.close()
             raise
@@ -102,7 +102,7 @@ class Checkpoint:
         states = {}
         for key, payload, digest in self.connection.execute("SELECT * FROM cases"):
             if hashlib.sha256(payload.encode("utf-8")).hexdigest() != digest:
-                raise ConfigurationError("Registro de checkpoint corrompido.")
+                raise ConfigurationError("Corrupted checkpoint record.")
             states[key] = json.loads(payload)
         return states
 

@@ -83,7 +83,7 @@ class SklearnCorrector(Parametrized):
     ) -> None:
         if estimator not in CORRECTOR_ESTIMATORS:
             raise ConfigurationError(
-                f"Corretor desconhecido {estimator!r}; opções: {CORRECTOR_ESTIMATORS}."
+                f"Unknown corrector {estimator!r}; options: {CORRECTOR_ESTIMATORS}."
             )
         self.estimator = estimator
         self.scale = check_scale(scale)
@@ -91,7 +91,7 @@ class SklearnCorrector(Parametrized):
         self.random_state = random_state
         if feature_order not in FEATURE_ORDERS:
             raise ConfigurationError(
-                f"feature_order deve ser um de {FEATURE_ORDERS}; recebido {feature_order!r}."
+                f"feature_order must be one of {FEATURE_ORDERS}; got {feature_order!r}."
             )
         self.feature_order = feature_order
 
@@ -100,10 +100,10 @@ class SklearnCorrector(Parametrized):
         labels = np.array(targets, dtype=np.float64)
         if features.ndim != 2 or labels.shape != (features.shape[0],) or not features.size:
             raise DataValidationError(
-                f"Janelas {features.shape} e alvos {labels.shape} incompatíveis."
+                f"Windows {features.shape} and targets {labels.shape} are incompatible."
             )
         if not (np.isfinite(features).all() and np.isfinite(labels).all()):
-            raise DataValidationError("Resíduos não finitos no treino do corretor.")
+            raise DataValidationError("Non-finite residuals in the corrector's training data.")
         features = self._ordered(features)
         self.center_, self.spread_ = scalar_scale(labels, self.scale)
         if self.scale in PER_COLUMN:
@@ -113,7 +113,7 @@ class SklearnCorrector(Parametrized):
             self.x_spread_ = np.full(features.shape[1], self.spread_)
         self.window_size_ = features.shape[1]
         self.model_ = build_estimator(self.estimator, self.estimator_params, self.random_state)
-        with candidate_errors(self, "ajuste"), single_threaded(self.estimator):
+        with candidate_errors(self, "fit"), single_threaded(self.estimator):
             self.fit_warnings_ = fit_estimator(
                 self.model_, self._scaled_windows(features), self._standardized(labels)
             )
@@ -122,14 +122,15 @@ class SklearnCorrector(Parametrized):
 
     def predict_next(self, window: npt.ArrayLike) -> float:
         if not hasattr(self, "model_"):
-            raise ConfigurationError("SklearnCorrector precisa de fit antes de predict_next.")
+            raise ConfigurationError("SklearnCorrector needs fit before predict_next.")
         values = np.array(window, dtype=np.float64)
         if values.shape != (self.window_size_,):
             raise ConfigurationError(
-                f"Janela com shape {values.shape}; o corretor foi ajustado com {self.window_size_}."
+                f"Window with shape {values.shape}; the corrector was fitted with "
+                f"{self.window_size_}."
             )
         row = self._scaled_windows(self._ordered(values.reshape(1, -1)))
-        with candidate_errors(self, "previsão"), single_threaded(self.estimator):
+        with candidate_errors(self, "prediction"), single_threaded(self.estimator):
             step = float(self.model_.predict(row)[0])
         return float(unscale_values(step, self.center_, self.spread_, self.scale))
 

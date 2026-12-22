@@ -43,7 +43,7 @@ class SeriesFrame:
 
     def __post_init__(self) -> None:
         if not isinstance(self.series_id, str) or not self.series_id:
-            raise ConfigurationError("`series_id` deve ser um texto não vazio.")
+            raise ConfigurationError("`series_id` must be a non-empty string.")
         timestamps = pd.DatetimeIndex(self.timestamps)
         frequency = resolve_frequency(timestamps, self.frequency)
         check_timestamps(timestamps, frequency)
@@ -70,7 +70,7 @@ class SeriesFrame:
         try:
             index = pd.DatetimeIndex(timestamps)
         except (TypeError, ValueError) as error:
-            raise DataValidationError("As datas não puderam ser interpretadas.") from error
+            raise DataValidationError("The dates could not be parsed.") from error
         array = coerce_values(values, expected_length=len(index), missing=missing)
         return cls(index, array, resolve_frequency(index, frequency), series_id)
 
@@ -92,7 +92,7 @@ class SeriesFrame:
             index = index.to_timestamp(how="start")
         if not isinstance(index, pd.DatetimeIndex):
             raise DataValidationError(
-                "A série precisa de índice temporal (DatetimeIndex ou PeriodIndex); recebido "
+                "The series needs a time index (DatetimeIndex or PeriodIndex); got "
                 f"{type(index).__name__}."
             )
         return cls.from_arrays(
@@ -115,13 +115,11 @@ class SeriesFrame:
         missing_columns = [name for name in (target, date_col) if name and name not in data.columns]
         if missing_columns:
             raise ConfigurationError(
-                f"Coluna(s) {missing_columns} não encontrada(s). Disponíveis: {list(data.columns)}."
+                f"Column(s) {missing_columns} not found. Available: {list(data.columns)}."
             )
         if date_col is None:
             if not isinstance(data.index, pd.DatetimeIndex | pd.PeriodIndex):
-                raise DataValidationError(
-                    "Informe `date_col` ou use um DataFrame com índice temporal."
-                )
+                raise DataValidationError("Pass `date_col` or use a DataFrame with a time index.")
             return cls.from_series(
                 data[target], frequency=frequency, series_id=series_id, missing=missing
             )
@@ -129,7 +127,7 @@ class SeriesFrame:
             dates = pd.to_datetime(data[date_col], errors="raise")
         except (TypeError, ValueError) as error:
             raise DataValidationError(
-                f"A coluna de datas {date_col!r} contém valores que não são datas."
+                f"The date column {date_col!r} contains values that are not dates."
             ) from error
         return cls.from_arrays(
             dates, data[target], frequency=frequency, series_id=series_id, missing=missing
@@ -163,7 +161,7 @@ class SeriesFrame:
 
     def _slice(self, start: int, stop: int) -> SeriesFrame:
         if not 0 <= start < stop <= len(self):
-            raise ConfigurationError(f"Recorte [{start}, {stop}) inválido para {len(self)} pontos.")
+            raise ConfigurationError(f"Invalid slice [{start}, {stop}) for {len(self)} points.")
         return SeriesFrame(
             self.timestamps[start:stop], self.values[start:stop], self.frequency, self.series_id
         )

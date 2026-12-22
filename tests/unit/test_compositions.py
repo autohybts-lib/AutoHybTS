@@ -103,10 +103,10 @@ def test_nested_compositions_and_their_names() -> None:
 @pytest.mark.parametrize(
     ("build", "match"),
     [
-        (lambda: ensemble(LINEAR), "de 2 a"),
-        (lambda: ensemble(LINEAR, LINEAR), "repetidos"),
-        (lambda: ensemble(LINEAR, NAIVE, method="median"), "mediana"),
-        (lambda: ensemble(LINEAR, NAIVE, method="trimmed_mean"), "aparada"),
+        (lambda: ensemble(LINEAR), "2 to 5"),
+        (lambda: ensemble(LINEAR, LINEAR), "Repeated components"),
+        (lambda: ensemble(LINEAR, NAIVE, method="median"), "median needs"),
+        (lambda: ensemble(LINEAR, NAIVE, method="trimmed_mean"), "trimmed mean"),
         (lambda: ensemble(LINEAR, NAIVE, KNN, method="trimmed_mean", trim=0.6), "trim"),
         (lambda: ensemble(LINEAR, NAIVE, method="nnls", shrinkage=2), "shrinkage"),
         (lambda: ensemble(LINEAR, NAIVE, method="equal", shrinkage=0.1), "shrinkage"),
@@ -115,7 +115,7 @@ def test_nested_compositions_and_their_names() -> None:
             lambda: ensemble(
                 LINEAR, CandidateSpec.standalone("naive", family="statistical", variant="B")
             ),
-            "variante",
+            "variant",
         ),
         (
             lambda: CandidateSpec(
@@ -138,17 +138,17 @@ def test_nested_compositions_and_their_names() -> None:
                 "historical_oof_1step",
                 components=(LINEAR, NAIVE),
             ),
-            "exatamente um",
+            "exactly one",
         ),
         (
             lambda: CandidateSpec(
                 "linear", "standalone", ModelSpec.of("linear"), components=(NAIVE,)
             ),
-            "não aceita components",
+            "does not accept components",
         ),
         (
             lambda: ensemble(ensemble(ensemble(ensemble(LINEAR, NAIVE), KNN), SEASONAL), HYBRID),
-            "níveis",
+            "levels",
         ),
     ],
 )
@@ -296,10 +296,10 @@ def test_invalid_capabilities(kwargs: dict[str, object]) -> None:
 @pytest.mark.parametrize(
     ("capabilities", "reason"),
     [
-        (Capabilities(training_scope="global"), "globalmente"),
+        (Capabilities(training_scope="global"), "globally"),
         (Capabilities(output_type="quantile"), "quantile"),
-        (Capabilities(max_horizon=3), "no máximo 3"),
-        (Capabilities(target_mode="exogenous"), "univariada"),
+        (Capabilities(max_horizon=3), "at most 3"),
+        (Capabilities(target_mode="exogenous"), "univariate"),
         (Capabilities(target_mode="multivariate"), "multivariate"),
     ],
 )

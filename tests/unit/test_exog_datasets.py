@@ -68,5 +68,5 @@ def test_listing_and_unknown_names() -> None:
     listing = list_exog_datasets()
     assert set(listing.index) == set(EXOG_DATASETS)
     assert listing.loc["elecdaily", "future"] == ["dia_util"]
-    with pytest.raises(ConfigurationError, match="não existe"):
+    with pytest.raises(ConfigurationError, match="does not exist"):
         load_exog_dataset("airline")

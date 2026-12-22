@@ -23,10 +23,23 @@ Stages
 ``S3`` — refinement
    around the two best residual structures, one axis at a time: another residual
    source, the ``corrector_params`` alternatives and, with ``"multistage"`` in
-   ``include``, extra stages.
-``S4`` — advanced families
-   only with ``include``: decomposition, combination, dynamic selection (variant B) and
-   ensembles, on the leftover budget, with one reserved slot per family.
+   ``include``, extra stages (multistage candidates enter in S3 and compete in the
+   ``residual`` family).
+``S4`` — other structures
+   only with ``include``, on the leftover budget, with one reserved slot per family:
+
+   * ``"decomposition"``: decompositions of each retained base;
+   * ``"combination"``: fixed combination of the two best retained bases of different
+     families and, around each retained residual structure, its corrector combined with
+     the others;
+   * ``"dynamic"`` (variant B only): dynamic selection around each retained residual
+     structure;
+   * ``"ensemble"``: ensembles of the best bases of different families, of the two best
+     residual structures and of corrected bases (the equal-weight ensemble of the bases
+     with a corrector on top).
+
+The default search (``include=("standalone", "residual")``) runs S0 to S3; S4 exists
+only when ``include`` lists one of the families above.
 
 Defaults
 --------
@@ -139,3 +152,8 @@ is evaluated on more origins than with the old default of 3: in the example abov
 (training and residual prefix) plus the corrector. For a quick exploration,
 ``fold=3`` and ``budget="smoke"`` are still available, with the less reliable
 acceptance rule that implies (:doc:`selection`).
+
+.. seealso::
+
+   Tutorial: :doc:`../tutorials/notebooks/23_zhang_series` (default search against the
+   search with the seven structures, S0 to S4).

@@ -1,0 +1,334 @@
+[
+  {
+    "family": "statistical",
+    "champion_before": "c51a658f4db43de6316044da15702a7d11e9e319df05363c4688b9ba00547929",
+    "challenger": "7f28194267d2be6365845089c32eeca9ca2fb3704620ade51e8058aeed4565a2",
+    "challenger_label": "naive",
+    "accepted": false,
+    "reason_codes": [
+      "median_gain_below_threshold",
+      "win_rate_below_threshold"
+    ],
+    "metric": "MASE",
+    "unit_ids": [
+      "select-0",
+      "select-1",
+      "select-2",
+      "select-3",
+      "select-4",
+      "select-5",
+      "select-6"
+    ],
+    "n_expected_units": 7,
+    "challenger_coverage": 1.0,
+    "median_gain": -0.9075429899601462,
+    "win_rate": 0.14285714285714285,
+    "variability_status": "not_applicable",
+    "variability_value": null,
+    "thresholds": {
+      "profile": "standard",
+      "median_gain_threshold": 0.05,
+      "win_rate_threshold": 0.6,
+      "variability": {
+        "name": "correction_std_ratio",
+        "version": 2,
+        "threshold": 0.05,
+        "direction": "gte",
+        "aggregation": "median"
+      },
+      "min_coverage": 1.0,
+      "epsilon": 1e-12,
+      "family_order": [
+        "statistical",
+        "linear",
+        "kernel",
+        "tree",
+        "neural",
+        "residual",
+        "decomposition",
+        "combination",
+        "dynamic"
+      ]
+    },
+    "champion_before_name": "mlp",
+    "challenger_name": "naive",
+    "p_value": null,
+    "variability_by_series": {},
+    "champion_errors": [
+      0.3870548666261839,
+      1.2490834675348075,
+      1.8637821997433262,
+      2.176689553565051,
+      0.6827630167664465,
+      0.512450270371984,
+      0.6153924046726049
+    ],
+    "challenger_errors": [
+      0.5157080429904335,
+      2.382680412371134,
+      0.6075215567466793,
+      2.936470588235294,
+      1.4490298913822264,
+      1.0550589307065987,
+      1.6132139619220307
+    ],
+    "gains": [
+      -0.33239002388904815,
+      -0.9075429899601462,
+      0.6740383308573581,
+      -0.34905346673155574,
+      -1.1223028427122579,
+      -1.0588513494992187,
+      -1.6214395070089906
+    ]
+  },
+  {
+    "family": "linear",
+    "champion_before": "c51a658f4db43de6316044da15702a7d11e9e319df05363c4688b9ba00547929",
+    "challenger": "c05fbfc4191206898692474cb6edb6c95948dcd38fd203e4d6be47b604035efe",
+    "challenger_label": "linear(lags=7)",
+    "accepted": false,
+    "reason_codes": [
+      "win_rate_below_threshold"
+    ],
+    "metric": "MASE",
+    "unit_ids": [
+      "select-0",
+      "select-1",
+      "select-2",
+      "select-3",
+      "select-4",
+      "select-5",
+      "select-6"
+    ],
+    "n_expected_units": 7,
+    "challenger_coverage": 1.0,
+    "median_gain": 0.43417192866897447,
+    "win_rate": 0.5714285714285714,
+    "variability_status": "not_applicable",
+    "variability_value": null,
+    "thresholds": {
+      "profile": "standard",
+      "median_gain_threshold": 0.05,
+      "win_rate_threshold": 0.6,
+      "variability": {
+        "name": "correction_std_ratio",
+        "version": 2,
+        "threshold": 0.05,
+        "direction": "gte",
+        "aggregation": "median"
+      },
+      "min_coverage": 1.0,
+      "epsilon": 1e-12,
+      "family_order": [
+        "statistical",
+        "linear",
+        "kernel",
+        "tree",
+        "neural",
+        "residual",
+        "decomposition",
+        "combination",
+        "dynamic"
+      ]
+    },
+    "champion_before_name": "mlp",
+    "challenger_name": "linear",
+    "p_value": null,
+    "variability_by_series": {},
+    "champion_errors": [
+      0.3870548666261839,
+      1.2490834675348075,
+      1.8637821997433262,
+      2.176689553565051,
+      0.6827630167664465,
+      0.512450270371984,
+      0.6153924046726049
+    ],
+    "challenger_errors": [
+      0.21900650868238095,
+      1.3942447726604186,
+      1.0165146404087912,
+      2.7499380869319823,
+      1.9693012048032752,
+      0.1385691653115771,
+      0.06406174784450518
+    ],
+    "gains": [
+      0.43417192866897447,
+      -0.11621425541089069,
+      0.4545957995795956,
+      -0.26335796596627525,
+      -1.8843114762276534,
+      0.7295949025239254,
+      0.8959009773957373
+    ]
+  },
+  {
+    "family": "kernel",
+    "champion_before": "c51a658f4db43de6316044da15702a7d11e9e319df05363c4688b9ba00547929",
+    "challenger": "a02b2e3d287a824a49ab59fb6ba512b63b07cdd1f99e4dcfaef443617e0f77f2",
+    "challenger_label": "knn(lags=7)",
+    "accepted": false,
+    "reason_codes": [
+      "median_gain_below_threshold",
+      "win_rate_below_threshold"
+    ],
+    "metric": "MASE",
+    "unit_ids": [
+      "select-0",
+      "select-1",
+      "select-2",
+      "select-3",
+      "select-4",
+      "select-5",
+      "select-6"
+    ],
+    "n_expected_units": 7,
+    "challenger_coverage": 1.0,
+    "median_gain": -0.2556574574962942,
+    "win_rate": 0.42857142857142855,
+    "variability_status": "not_applicable",
+    "variability_value": null,
+    "thresholds": {
+      "profile": "standard",
+      "median_gain_threshold": 0.05,
+      "win_rate_threshold": 0.6,
+      "variability": {
+        "name": "correction_std_ratio",
+        "version": 2,
+        "threshold": 0.05,
+        "direction": "gte",
+        "aggregation": "median"
+      },
+      "min_coverage": 1.0,
+      "epsilon": 1e-12,
+      "family_order": [
+        "statistical",
+        "linear",
+        "kernel",
+        "tree",
+        "neural",
+        "residual",
+        "decomposition",
+        "combination",
+        "dynamic"
+      ]
+    },
+    "champion_before_name": "mlp",
+    "challenger_name": "knn",
+    "p_value": null,
+    "variability_by_series": {},
+    "champion_errors": [
+      0.3870548666261839,
+      1.2490834675348075,
+      1.8637821997433262,
+      2.176689553565051,
+      0.6827630167664465,
+      0.512450270371984,
+      0.6153924046726049
+    ],
+    "challenger_errors": [
+      0.08175859218141057,
+      1.868324005891016,
+      0.12902004194826353,
+      2.7331764705882353,
+      1.2077322098988337,
+      0.03723737402493888,
+      0.9207728921124204
+    ],
+    "gains": [
+      0.7887674352371011,
+      -0.4957559318100193,
+      0.9307751506769237,
+      -0.2556574574962942,
+      -0.7688893221232632,
+      0.9273346582529686,
+      -0.4962370109235928
+    ]
+  },
+  {
+    "family": "residual",
+    "champion_before": "c51a658f4db43de6316044da15702a7d11e9e319df05363c4688b9ba00547929",
+    "challenger": "f74ae33e53a247b4ba47f1851c9167f11264e9c4c17cab5be533458d9f263899",
+    "challenger_label": "knn(lags=7) + linear [w=4, alpha=1.0, historical_oof_1step]",
+    "accepted": false,
+    "reason_codes": [
+      "win_rate_below_threshold"
+    ],
+    "metric": "MASE",
+    "unit_ids": [
+      "select-0",
+      "select-1",
+      "select-2",
+      "select-3",
+      "select-4",
+      "select-5",
+      "select-6"
+    ],
+    "n_expected_units": 7,
+    "challenger_coverage": 1.0,
+    "median_gain": 0.4026224952106878,
+    "win_rate": 0.5714285714285714,
+    "variability_status": "passed",
+    "variability_value": 0.4868682174431241,
+    "thresholds": {
+      "profile": "standard",
+      "median_gain_threshold": 0.05,
+      "win_rate_threshold": 0.6,
+      "variability": {
+        "name": "correction_std_ratio",
+        "version": 2,
+        "threshold": 0.05,
+        "direction": "gte",
+        "aggregation": "median"
+      },
+      "min_coverage": 1.0,
+      "epsilon": 1e-12,
+      "family_order": [
+        "statistical",
+        "linear",
+        "kernel",
+        "tree",
+        "neural",
+        "residual",
+        "decomposition",
+        "combination",
+        "dynamic"
+      ]
+    },
+    "champion_before_name": "mlp",
+    "challenger_name": "knn-linear",
+    "p_value": null,
+    "variability_by_series": {
+      "__single__": 0.4868682174431241
+    },
+    "champion_errors": [
+      0.3870548666261839,
+      1.2490834675348075,
+      1.8637821997433262,
+      2.176689553565051,
+      0.6827630167664465,
+      0.512450270371984,
+      0.6153924046726049
+    ],
+    "challenger_errors": [
+      0.23121787044170974,
+      1.7571406702363659,
+      1.0667776668686333,
+      2.9156711330867053,
+      1.8411714361934322,
+      0.3056640371969157,
+      0.04594037541347807
+    ],
+    "gains": [
+      0.4026224952106878,
+      -0.4067439974241759,
+      0.42762750550169093,
+      -0.33949792165415926,
+      -1.696647871926613,
+      0.4035244883858948,
+      0.9253478348698196
+    ]
+  }
+]

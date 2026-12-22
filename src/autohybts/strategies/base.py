@@ -42,7 +42,7 @@ def build_model(
         return model, seeded
     if candidate.strategy == "residual_additive":
         if candidate.corrector is None:  # guaranteed by CandidateSpec; keeps mypy honest
-            raise ConfigurationError("Candidata residual sem corretor.")
+            raise ConfigurationError("Residual candidate without a corrector.")
         base, base_seed = _seeded(
             registry.make_base, candidate.base, derive_seed(unit_seed, "base")
         )
@@ -61,7 +61,7 @@ def build_model(
         return hybrid, unit_seed if used else None
     if candidate.strategy == "residual_multistage":
         if candidate.corrector is None:
-            raise ConfigurationError("Candidata em estágios sem corretor.")
+            raise ConfigurationError("Multistage candidate without a corrector.")
         base, base_seed = _seeded(
             registry.make_base, candidate.base, derive_seed(unit_seed, "base")
         )
@@ -86,7 +86,7 @@ def build_model(
         return model, unit_seed if seeded else None
     if candidate.strategy == "decomposition":
         if candidate.corrector is None:
-            raise ConfigurationError("Decomposição sem modelo da parte volátil.")
+            raise ConfigurationError("Decomposition without a model for the volatile part.")
         options = candidate.options
         smooth, smooth_seed = _seeded(
             registry.make_base, candidate.base, derive_seed(unit_seed, "base")
@@ -119,7 +119,7 @@ def build_model(
         return combination, unit_seed if seeded else None
     if candidate.strategy == "residual_combination":
         if candidate.corrector is None:
-            raise ConfigurationError("Combinação de corretores sem corretor.")
+            raise ConfigurationError("Corrector combination without a corrector.")
         base, base_seed = _seeded(
             registry.make_base, candidate.base, derive_seed(unit_seed, "base")
         )
@@ -142,7 +142,7 @@ def build_model(
         return combined, unit_seed if seeded else None
     if candidate.strategy == "dynamic_selection":
         if candidate.corrector is None:
-            raise ConfigurationError("Seleção dinâmica sem corretores.")
+            raise ConfigurationError("Dynamic selection without correctors.")
         options = candidate.options
         base, base_seed = _seeded(
             registry.make_base, candidate.base, derive_seed(unit_seed, "base")
@@ -191,7 +191,7 @@ def build_model(
         return ensemble, unit_seed if seeded else None
     if candidate.strategy == "residual_composite":
         if candidate.corrector is None:
-            raise ConfigurationError("Composição residual sem corretor.")
+            raise ConfigurationError("Residual composite without a corrector.")
         inner, inner_seed = build_model(
             candidate.components[0],
             registry,
@@ -211,7 +211,7 @@ def build_model(
         )
         used = inner_seed is not None or corrector_seed is not None
         return hybrid, unit_seed if used else None
-    raise UnsupportedCapabilityError(f"Estratégia {candidate.strategy!r} não implementada.")
+    raise UnsupportedCapabilityError(f"Strategy {candidate.strategy!r} is not implemented.")
 
 
 def _seeded(

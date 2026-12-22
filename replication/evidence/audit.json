@@ -1,0 +1,42 @@
+{
+  "protocol_hash": "3cd0d053de190b8cc8eafde7d605a937ff7ee21535f1ffb50474ffcdc5e9573a",
+  "search_protocol_hash": "54d2343cdb9ad4daa05ce89477f32eac27ed919a7810db5bf0401b30fc11e36b",
+  "total_trials": 18,
+  "tried_by_family": {
+    "statistical": 2,
+    "linear": 1,
+    "kernel": 1,
+    "neural": 1,
+    "residual": 13
+  },
+  "pruned_trials": 49,
+  "failed_trials": 0,
+  "finalist_ids": [
+    "f74ae33e53a247b4ba47f1851c9167f11264e9c4c17cab5be533458d9f263899",
+    "c51a658f4db43de6316044da15702a7d11e9e319df05363c4688b9ba00547929",
+    "a02b2e3d287a824a49ab59fb6ba512b63b07cdd1f99e4dcfaef443617e0f77f2",
+    "7f28194267d2be6365845089c32eeca9ca2fb3704620ade51e8058aeed4565a2",
+    "c05fbfc4191206898692474cb6edb6c95948dcd38fd203e4d6be47b604035efe"
+  ],
+  "winner_id": "c51a658f4db43de6316044da15702a7d11e9e319df05363c4688b9ba00547929",
+  "comparison_origin_ids": [
+    "select-0",
+    "select-1",
+    "select-2",
+    "select-3",
+    "select-4",
+    "select-5",
+    "select-6"
+  ],
+  "decision_reasons": [
+    "statistical: median_gain_below_threshold+win_rate_below_threshold",
+    "linear: win_rate_below_threshold",
+    "kernel: median_gain_below_threshold+win_rate_below_threshold",
+    "residual: win_rate_below_threshold"
+  ],
+  "exploratory": false,
+  "search_best_score": 0.40964175192116475,
+  "winner_search_score": 0.451563547387629,
+  "winner_select_score": 1.0696022541829149,
+  "selection_gap": 0.6180387067952859
+}

@@ -76,13 +76,13 @@ class DifferenceTransform:
 
     def __post_init__(self) -> None:
         if isinstance(self.order, bool) or not isinstance(self.order, int) or self.order < 1:
-            raise ConfigurationError(f"Ordem de diferenciação inválida: {self.order!r}.")
+            raise ConfigurationError(f"Invalid differencing order: {self.order!r}.")
 
     def fit_transform(self, y_train: npt.ArrayLike) -> tuple[FittedDifference, FloatArray]:
         level = np.array(y_train, dtype=np.float64)
         if level.ndim != 1 or level.size <= self.order:
             raise InsufficientHistoryError(
-                f"Diferenciação de ordem {self.order} exige mais de {self.order} observações."
+                f"Differencing of order {self.order} needs more than {self.order} observations."
             )
         anchors = []
         for _ in range(self.order):
@@ -113,14 +113,14 @@ class SeasonalDifferenceTransform:
 
     def __post_init__(self) -> None:
         if isinstance(self.period, bool) or not isinstance(self.period, int) or self.period < 2:
-            raise ConfigurationError(f"Período da diferença sazonal inválido: {self.period!r}.")
+            raise ConfigurationError(f"Invalid seasonal difference period: {self.period!r}.")
 
     def fit_transform(self, y_train: npt.ArrayLike) -> tuple[FittedSeasonalDifference, FloatArray]:
         level = np.array(y_train, dtype=np.float64)
         if level.ndim != 1 or level.size <= self.period:
             raise InsufficientHistoryError(
-                f"A diferença sazonal de período {self.period} exige mais de {self.period} "
-                "observações."
+                f"The seasonal difference of period {self.period} needs more than {self.period} "
+                "observations."
             )
         anchors = tuple(float(v) for v in level[-self.period :])
         return FittedSeasonalDifference(self.period, anchors), level[self.period :] - level[

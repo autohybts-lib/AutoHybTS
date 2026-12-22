@@ -84,7 +84,7 @@ class FinalizedForecaster:
 
         if refit:
             raise ConfigurationError(
-                "update_state nunca reajusta; para reestimar, finalize o modelo de novo."
+                "update_state never refits; to re-estimate, finalize the model again."
             )
         new = (
             observations
@@ -96,7 +96,7 @@ class FinalizedForecaster:
         expected = pd.date_range(self.last_observation, periods=2, freq=self.history.frequency)[1]
         if new.start != expected:
             raise ConfigurationError(
-                f"Novas observações devem começar em {expected}; começam em {new.start}."
+                f"New observations must start at {expected}; they start at {new.start}."
             )
         timestamps = pd.DatetimeIndex(self.history.timestamps.append(new.timestamps))
         values = np.concatenate([self.history.values, new.values])
@@ -104,7 +104,9 @@ class FinalizedForecaster:
         n_trained = len(self.history) if self.n_trained is None else self.n_trained
         exog = self.exog
         if exog is None and X_new is not None:
-            raise ConfigurationError("Este modelo não usa exógenas; X_new não se aplica.")
+            raise ConfigurationError(
+                "This model uses no exogenous variables; X_new does not apply."
+            )
         if exog is not None:
             covariates = exog.extended(X_new)
             covariates = covariates.loc[covariates.index <= history.end]
@@ -140,8 +142,8 @@ class FinalizedForecaster:
         limit = self.exog.max_ahead
         if limit is not None and horizon > limit:
             raise ConfigurationError(
-                f"Horizonte {horizon} maior que a defasagem das exógenas past ({limit}): os "
-                "valores necessários ainda não teriam sido observados."
+                f"Horizon {horizon} larger than the lag of the past exogenous variables "
+                f"({limit}): the required values would not have been observed yet."
             )
         timeline = pd.date_range(
             self.history.timestamps[0], periods=n + horizon, freq=self.history.frequency
@@ -221,14 +223,16 @@ class ForecastStream:
         """
 
         if self._pending is not None:
-            raise ConfigurationError("Observe o valor do passo anterior antes de prever o próximo.")
+            raise ConfigurationError(
+                "Observe the previous step's value before forecasting the next."
+            )
         model = self._model
         timestamp = pd.date_range(model.last_observation, periods=2, freq=model.history.frequency)[
             1
         ]
         rows = None if exog is None else as_rows(exog, timestamp)
         if model.exog is None and rows is not None:
-            raise ConfigurationError("Este modelo não usa exógenas.")
+            raise ConfigurationError("This model uses no exogenous variables.")
         context = model.context(1, rows)
         components = getattr(model.model, "predict_components", None)
         prediction = float(model.model.predict(1, context)[0])
@@ -253,7 +257,7 @@ class ForecastStream:
         """
 
         if self._pending is None:
-            raise ConfigurationError("Nenhuma previsão pendente: chame predict_next primeiro.")
+            raise ConfigurationError("No pending forecast: call predict_next first.")
         ticket = self._pending
         observation = pd.Series([float(value)], index=pd.DatetimeIndex([ticket.timestamp]))
         rows = self._rows
@@ -310,7 +314,7 @@ def refit(
     """
 
     if not isinstance(history, SeriesFrame):
-        raise ConfigurationError("O refit exige um SeriesFrame com o histórico permitido.")
+        raise ConfigurationError("Refit requires a SeriesFrame with the allowed history.")
     model, seed = build_model(
         candidate,
         registry,
@@ -319,7 +323,9 @@ def refit(
     )
     if candidate.exog:
         if exog is None:
-            raise ConfigurationError("A candidata usa exógenas: informe o estado das exógenas.")
+            raise ConfigurationError(
+                "The candidate uses exogenous variables: provide the exogenous state."
+            )
         rows = exog.design(history.timestamps).rows(exog.start, len(history))
         model.fit(history.values[exog.start :], rows)
     else:
@@ -356,7 +362,7 @@ class PanelForecaster:
             return self.models[series_id]
         except KeyError:
             raise ConfigurationError(
-                f"Série {series_id!r} não está no modelo; disponíveis: {list(self.models)}."
+                f"Series {series_id!r} is not in the model; available: {list(self.models)}."
             ) from None
 
     def predict(self, fh: int, X_future: Mapping[str, pd.DataFrame] | None = None) -> pd.DataFrame:
@@ -370,4 +376,4 @@ class PanelForecaster:
         return pd.concat([model.predict(fh, rows.get(sid)) for sid, model in self.models.items()])
 
     def __repr__(self) -> str:
-        return f"PanelForecaster({self.spec.label!r}, {len(self.models)} séries)"
+        return f"PanelForecaster({self.spec.label!r}, {len(self.models)} series)"

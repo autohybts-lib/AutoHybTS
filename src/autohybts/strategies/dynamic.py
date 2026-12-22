@@ -61,22 +61,22 @@ class DynamicSelectionForecaster(ForecasterBase):
     ) -> None:
         super().__init__()
         if not isinstance(base, BaseForecaster):
-            raise ConfigurationError("base deve cumprir o contrato BaseForecaster.")
+            raise ConfigurationError("base must satisfy the BaseForecaster contract.")
         if not pool or not all(isinstance(c, ResidualCorrector) for c in pool):
-            raise ConfigurationError("pool deve ter ao menos um ResidualCorrector.")
+            raise ConfigurationError("pool must have at least one ResidualCorrector.")
         if method not in ("dref", "local"):
-            raise ConfigurationError(f"method deve ser 'dref' ou 'local'; recebido {method!r}.")
+            raise ConfigurationError(f"method must be 'dref' or 'local'; got {method!r}.")
         for name, value in (
             ("window_size", window_size),
             ("neighbors", neighbors),
             ("lag_size", lag_size),
         ):
             if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-                raise ConfigurationError(f"{name} deve ser inteiro >= 1; recebido {value!r}.")
+                raise ConfigurationError(f"{name} must be an integer >= 1; got {value!r}.")
         if dsel_size is not None and (isinstance(dsel_size, bool) or dsel_size < 2):
-            raise ConfigurationError("dsel_size deve ser inteiro >= 2 ou None.")
+            raise ConfigurationError("dsel_size must be an integer >= 2 or None.")
         if not local_alpha > 0:
-            raise ConfigurationError("local_alpha deve ser positivo.")
+            raise ConfigurationError("local_alpha must be positive.")
         self.base = base
         self.pool = tuple(pool)
         self.window_size = window_size
@@ -110,14 +110,14 @@ class DynamicSelectionForecaster(ForecasterBase):
         dsel = min(dsel, len(values) - memory - settings.min_corrector_rows)
         if dsel < 2:
             raise InsufficientHistoryError(
-                f"{len(values)} resíduos não comportam um DSEL e o treino dos corretores."
+                f"{len(values)} residuals cannot hold a DSEL and the correctors' training."
             )
         split = len(values) - dsel
         head = ResidualSeries(self.residuals_.records[:split])
         windows, targets, _ = training_rows(head, self.window_size)
         if len(targets) < settings.min_corrector_rows:
             raise InsufficientHistoryError(
-                f"Apenas {len(targets)} linhas para os corretores antes do DSEL."
+                f"Only {len(targets)} rows for the correctors before the DSEL."
             )
         # Out-of-fold one-step corrections on the DSEL: fitted before it, frozen over it.
         positions = np.arange(split, len(values))
@@ -184,8 +184,8 @@ class DynamicSelectionForecaster(ForecasterBase):
     def _decide(self, horizon: int, history: FloatArray) -> tuple[float, float, int]:
         if horizon != 1:
             raise UnsupportedCapabilityError(
-                "A seleção dinâmica prevê um passo por vez (variante B): sem observação entre "
-                "os passos não há o que selecionar."
+                "Dynamic selection forecasts one step at a time (variant B): without an "
+                "observation between steps there is nothing to select."
             )
         level = float(self.base_.predict(1, local_context(history, history.size))[0])
         residuals = self._residuals_at(history)
@@ -223,7 +223,7 @@ class DynamicSelectionForecaster(ForecasterBase):
         n = self.train_.size
         if history.size < n or not np.array_equal(history[:n], self.train_):
             raise UnsupportedCapabilityError(
-                "A seleção dinâmica só prevê de contextos que estendem o seu treino."
+                "Dynamic selection only forecasts from contexts that extend its training."
             )
         if history.size == n:
             return self.residuals_

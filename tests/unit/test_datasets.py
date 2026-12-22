@@ -95,7 +95,7 @@ def test_missing_data_offline_or_without_network_gives_a_readable_error(tmp_path
     with pytest.raises(DatasetUnavailableError, match="offline"):
         offline.fetch("m4", REMOTE, allowed_domains=DOMAINS)
     down, _ = cache(tmp_path, down=True)
-    with pytest.raises(DatasetUnavailableError, match="Não foi possível baixar"):
+    with pytest.raises(DatasetUnavailableError, match="Could not download"):
         down.fetch("m4", REMOTE, allowed_domains=DOMAINS)
     assert not (tmp_path / "m4" / "M4-info.csv").exists()
 
@@ -105,7 +105,7 @@ def test_changed_or_unexpected_content_is_refused(tmp_path: Path) -> None:
     path = manager.fetch("m4", REMOTE, allowed_domains=DOMAINS)
     path.write_bytes(path.read_bytes() + b"tampered")
     # D03: a cached file that no longer matches its manifest.
-    with pytest.raises(DatasetIntegrityError, match="alterado"):
+    with pytest.raises(DatasetIntegrityError, match="changed after download"):
         manager.fetch("m4", REMOTE, allowed_domains=DOMAINS)
     # A pinned checksum that the download does not match leaves nothing behind.
     pinned = RemoteFile(REMOTE.url, "pinned.csv", sha256="0" * 64)
@@ -114,7 +114,7 @@ def test_changed_or_unexpected_content_is_refused(tmp_path: Path) -> None:
     assert not (tmp_path / "m4" / "pinned.csv").exists()
     # A file without manifest is not trusted either.
     (tmp_path / "m4" / "orphan.csv").write_text("x")
-    with pytest.raises(DatasetIntegrityError, match="manifesto"):
+    with pytest.raises(DatasetIntegrityError, match="without a manifest"):
         manager.fetch("m4", RemoteFile(REMOTE.url, "orphan.csv"), allowed_domains=DOMAINS)
 
 
@@ -127,7 +127,7 @@ def test_only_https_on_approved_domains_and_size_capped(tmp_path: Path) -> None:
             RemoteFile("http://raw.githubusercontent.com/x.csv", "x.csv"),
             allowed_domains=DOMAINS,
         )
-    with pytest.raises(DatasetIntegrityError, match="não aprovado"):
+    with pytest.raises(DatasetIntegrityError, match="is not approved"):
         manager.fetch(
             "m4", RemoteFile("https://evil.example.com/x.csv", "x.csv"), allowed_domains=DOMAINS
         )
@@ -151,9 +151,9 @@ def test_archives_cannot_escape_the_destination(tmp_path: Path) -> None:
     assert target.read_bytes() == b"data"
     # D11: a malicious member path is refused.
     evil = tar_with(tmp_path, "../../escape.txt")
-    with pytest.raises(DatasetIntegrityError, match="inseguro"):
+    with pytest.raises(DatasetIntegrityError, match="nsafe"):
         safe_extract_member(evil, "../../escape.txt", tmp_path / "out")
-    with pytest.raises(DatasetIntegrityError, match="não está"):
+    with pytest.raises(DatasetIntegrityError, match="is not in"):
         safe_extract_member(good, "missing.rda", tmp_path / "out")
 
 
@@ -174,7 +174,7 @@ def test_cache_names_cannot_leave_the_cache_folder(
     tmp_path: Path, provider: str, filename: str
 ) -> None:
     manager, opener = cache(tmp_path)
-    with pytest.raises(DatasetIntegrityError, match="inseguro"):
+    with pytest.raises(DatasetIntegrityError, match="nsafe"):
         manager.fetch(provider, RemoteFile(REMOTE.url, filename), allowed_domains=DOMAINS)
     assert opener.calls == []
 
@@ -192,7 +192,7 @@ def test_redirects_must_stay_on_approved_https_hosts(tmp_path: Path) -> None:
         return Redirected(b"payload", "https://evil.example.com/x.csv")
 
     manager = CacheManager(tmp_path, opener=opener, retries=0)
-    with pytest.raises(DatasetIntegrityError, match="não aprovado"):
+    with pytest.raises(DatasetIntegrityError, match="is not approved"):
         manager.fetch("m4", REMOTE, allowed_domains=DOMAINS)
     assert not (tmp_path / "m4" / "M4-info.csv").exists()
     assert not (tmp_path / "m4" / "M4-info.csv.part").exists()
@@ -212,16 +212,16 @@ def test_corrupt_manifest_is_an_integrity_error(tmp_path: Path) -> None:
     manager, _ = cache(tmp_path)
     manager.fetch("m4", REMOTE, allowed_domains=DOMAINS)
     manager.manifest_path("m4", "M4-info.csv").write_text("{not json", encoding="utf-8")
-    with pytest.raises(DatasetIntegrityError, match="ilegível"):
+    with pytest.raises(DatasetIntegrityError, match="Unreadable manifest"):
         manager.fetch("m4", REMOTE, allowed_domains=DOMAINS)
     manager.manifest_path("m4", "M4-info.csv").write_text("[1, 2]", encoding="utf-8")
-    with pytest.raises(DatasetIntegrityError, match="inválido"):
+    with pytest.raises(DatasetIntegrityError, match="Invalid manifest"):
         manager.fetch("m4", REMOTE, allowed_domains=DOMAINS)
 
 
 def test_archive_members_are_size_capped(tmp_path: Path) -> None:
     archive = tar_with(tmp_path, "Mcomp/data/M3.rda", b"x" * 100)
-    with pytest.raises(DatasetIntegrityError, match="limite"):
+    with pytest.raises(DatasetIntegrityError, match="above the limit"):
         safe_extract_member(archive, "Mcomp/data/M3.rda", tmp_path / "out", max_bytes=10)
     assert not (tmp_path / "out" / "Mcomp").exists()
 
@@ -229,7 +229,7 @@ def test_archive_members_are_size_capped(tmp_path: Path) -> None:
 def test_rdatasets_refuses_path_like_names_before_the_network(tmp_path: Path) -> None:
     manager, opener = cache(tmp_path)
     for package, name in (("../..", "x"), ("datasets", "../../evil"), ("a/b", "c")):
-        with pytest.raises(DatasetIntegrityError, match="inseguro"):
+        with pytest.raises(DatasetIntegrityError, match="nsafe"):
             RdatasetsProvider().raw(manager, package, name)
     assert opener.calls == []
 
@@ -393,7 +393,7 @@ def test_rdatasets_needs_explicit_time_target_and_frequency(tmp_path: Path) -> N
     # D06: no inference of time or target.
     with pytest.raises(ConfigurationError, match="time_col"):
         provider.load(manager, package="datasets", name="AirPassengers")
-    with pytest.raises(ConfigurationError, match="não existem"):
+    with pytest.raises(ConfigurationError, match="do not exist"):
         provider.load(
             manager,
             package="datasets",
@@ -402,7 +402,7 @@ def test_rdatasets_needs_explicit_time_target_and_frequency(tmp_path: Path) -> N
             time_col="time",
             frequency="D",
         )
-    with pytest.raises(ConfigurationError, match="anos decimais"):
+    with pytest.raises(ConfigurationError, match="decimal years"):
         provider.load(
             manager,
             package="datasets",
@@ -431,7 +431,7 @@ def test_rdatasets_needs_explicit_time_target_and_frequency(tmp_path: Path) -> N
     assert series.train.index[1] == pd.Timestamp("1949-02-01")
     assert series.train.tolist()[:2] == [112.0, 118.0]
     assert series.descriptor.license is not None
-    with pytest.raises(ConfigurationError, match="não está no índice"):
+    with pytest.raises(ConfigurationError, match="is not in the Rdatasets index"):
         provider.raw(manager, "datasets", "nope")
 
 
@@ -449,9 +449,9 @@ def test_catalogue_functions(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
     assert loaded.test.tolist() == [16, 17, 18]  # type: ignore[union-attr]
     raw = catalog.raw_dataset("rdatasets", package="datasets", name="iris", cache=manager)
     assert list(raw.columns) == ["rownames", "Sepal.Length", "Species"]
-    with pytest.raises(ConfigurationError, match="Benchmark"):
+    with pytest.raises(ConfigurationError, match="Unknown benchmark"):
         catalog.load_benchmark("m6", "daily", cache=manager)
-    with pytest.raises(ConfigurationError, match="Provedor"):
+    with pytest.raises(ConfigurationError, match="Unknown provider"):
         catalog.list_datasets("kaggle", cache=manager)
     with pytest.raises(ConfigurationError, match="search"):
         catalog.list_datasets("m4", search="x", cache=manager)
@@ -575,5 +575,138 @@ def test_development_audit_blocks_invalid_temporal_data(bad):
         data = data.iloc[::-1]
     else:
         data = data.drop(data.index[5])
-    with pytest.raises(DataValidationError, match="bloqueada"):
+    with pytest.raises(DataValidationError, match="audit blocked"):
         _development_audit(data)
+
+
+# ------------------------------------------------------------ weekly GBP/USD (Zhang, 2003)
+def _h10_daily(rate: float = 0.5) -> bytes:
+    """Made-up H.10 rows: every weekday of 1979-12-17 to 1994-01-14, one other country."""
+
+    days = pd.bdate_range("1979-12-17", "1994-01-14")
+    rows = ["Date,Country,Exchange rate"]
+    for i, day in enumerate(days):
+        rows.append(f"{day:%Y-%m-%d},United Kingdom,{rate + (i % 7) / 1000:.4f}")
+        rows.append(f"{day:%Y-%m-%d},Canada,1.2000")
+    return ("\n".join(rows) + "\n").encode()
+
+
+def _h10_cache(tmp_path: Path, payload: bytes) -> tuple[CacheManager, StubOpener]:
+    from autohybts.datasets.exchange import H10_DAILY_URL
+
+    opener = StubOpener({H10_DAILY_URL: payload})
+    return CacheManager(tmp_path, opener=opener, retries=0), opener  # type: ignore[arg-type]
+
+
+def test_gbp_usd_weekly_refuses_a_history_that_differs_from_the_pinned_series(
+    tmp_path: Path,
+) -> None:
+    from autohybts.datasets.exchange import load_gbp_usd_weekly
+
+    manager, _ = _h10_cache(tmp_path, _h10_daily())
+    with pytest.raises(DatasetIntegrityError, match="pinned"):
+        load_gbp_usd_weekly(cache=manager)
+
+
+def test_gbp_usd_weekly_keeps_the_wednesday_rate_in_dollars_per_pound(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import hashlib
+
+    from autohybts.datasets import exchange
+
+    manager, opener = _h10_cache(tmp_path, _h10_daily())
+    with pytest.raises(DatasetIntegrityError) as caught:
+        exchange.load_gbp_usd_weekly(cache=manager)
+    digest = str(caught.value).split("SHA-256 ")[1].split(",")[0]
+    monkeypatch.setattr(exchange, "GBP_USD_WEEKLY_SHA256", digest)
+    series = exchange.load_gbp_usd_weekly(cache=manager)
+    assert len(series) == 731
+    assert series.index[0] == pd.Timestamp("1980-01-02")
+    assert series.index[-1] == pd.Timestamp("1993-12-29")
+    assert (series.index.dayofweek == 2).all()
+    # Inverted: pounds per dollar around 0.5 give dollars per pound around 2.
+    assert series.between(1.9, 2.0).all()
+    assert opener.calls == [exchange.H10_DAILY_URL]  # second call read the cache
+    manifest = json.loads((tmp_path / "h10" / "daily.csv.manifest.json").read_text())
+    assert manifest["sha256"] != hashlib.sha256(b"").hexdigest()
+
+
+def test_get_data_routes_gbp_usd_weekly(monkeypatch: pytest.MonkeyPatch) -> None:
+    from autohybts import datasets
+    from autohybts.datasets import exchange
+
+    seen: dict[str, object] = {}
+
+    def fake(**kwargs: object) -> pd.Series:
+        seen.update(kwargs)
+        return pd.Series([1.0])
+
+    monkeypatch.setattr(exchange, "load_gbp_usd_weekly", fake)
+    datasets.get_data("GBP_USD_weekly", offline=True)
+    assert seen == {"offline": True}
+
+
+@pytest.mark.network
+def test_real_gbp_usd_weekly_matches_the_pinned_series(tmp_path: Path) -> None:
+    from autohybts.datasets.exchange import load_gbp_usd_weekly
+
+    series = load_gbp_usd_weekly(cache_dir=tmp_path)
+    assert len(series) == 731
+    assert series.index.freqstr is None or series.index.freqstr.startswith("W")
+
+
+# ------------------------------------------------------- local Rdatasets folder (offline)
+@pytest.mark.parametrize(
+    "layout", ["datasets/AirPassengers.csv", "datasets__AirPassengers.csv", "AirPassengers.csv"]
+)
+def test_rdatasets_reads_a_local_folder_without_the_network(tmp_path: Path, layout: str) -> None:
+    folder = tmp_path / "rd"
+    target = folder / layout
+    target.parent.mkdir(parents=True)
+    target.write_bytes((FIXTURES / "rdatasets" / "AirPassengers.csv").read_bytes())
+    opener = StubOpener({}, down=True)
+    manager = CacheManager(tmp_path / "cache", opener=opener, retries=0, rdatasets_dir=folder)  # type: ignore[arg-type]
+    loaded = catalog.load_dataset(
+        "rdatasets",
+        package="datasets",
+        name="AirPassengers",
+        target="value",
+        time_col="time",
+        frequency="MS",
+        cache=manager,
+    )
+    assert len(loaded.full()) > 0  # type: ignore[union-attr]
+    assert opener.calls == []
+    assert loaded.descriptor.source_url == "local:" + target.name  # type: ignore[union-attr]
+    manifest = json.loads(
+        (tmp_path / "cache" / "rdatasets" / "datasets__AirPassengers.csv.manifest.json").read_text()
+    )
+    assert manifest["local"] is True
+    assert manifest["sha256"] == sha256_of(target)
+    assert str(folder) not in json.dumps(manifest)  # no local folder in the manifest
+
+
+def test_local_rdatasets_copy_is_checked_like_a_download(tmp_path: Path) -> None:
+    folder = tmp_path / "rd"
+    folder.mkdir()
+    (folder / "AirPassengers.csv").write_bytes(
+        (FIXTURES / "rdatasets" / "AirPassengers.csv").read_bytes()
+    )
+    manager = CacheManager(
+        tmp_path / "cache", opener=StubOpener({}, down=True), rdatasets_dir=folder
+    )  # type: ignore[arg-type]
+    RdatasetsProvider().raw(manager, "datasets", "AirPassengers")
+    cached = tmp_path / "cache" / "rdatasets" / "datasets__AirPassengers.csv"
+    cached.write_text("time,value\n1949,1\n", encoding="utf-8")
+    with pytest.raises(DatasetIntegrityError):
+        RdatasetsProvider().raw(manager, "datasets", "AirPassengers")
+
+
+def test_rdatasets_dir_comes_from_the_environment(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("AUTOHYBTS_RDATASETS_DIR", str(tmp_path))
+    assert CacheManager(tmp_path / "cache").rdatasets_dir == tmp_path
+    monkeypatch.delenv("AUTOHYBTS_RDATASETS_DIR")
+    assert CacheManager(tmp_path / "cache").rdatasets_dir is None

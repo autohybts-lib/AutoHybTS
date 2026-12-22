@@ -51,10 +51,10 @@ def _labels(results: Sequence[EvaluationResult]) -> list[str]:
 
 def _check(results: Sequence[EvaluationResult]) -> None:
     if len(results) < 1:
-        raise ConfigurationError("Nenhum modelo para comparar.")
+        raise ConfigurationError("No models to compare.")
     units = [r.unit_ids for r in results]
     if len(set(units)) != 1 or len({r.plan_fingerprint for r in results}) != 1:
-        raise ConfigurationError("Modelos avaliados em unidades diferentes não são comparáveis.")
+        raise ConfigurationError("Models evaluated on different units are not comparable.")
 
 
 def unit_table(results: Sequence[EvaluationResult], metric: str) -> pd.DataFrame:
@@ -262,7 +262,7 @@ class ComparisonResult:
     def __post_init__(self) -> None:
         _check(self.results)
         if self.metric not in self.results[0].metric_names:
-            raise ConfigurationError(f"Métrica {self.metric!r} não foi avaliada.")
+            raise ConfigurationError(f"Metric {self.metric!r} was not evaluated.")
 
     @property
     def labels(self) -> list[str]:
@@ -303,6 +303,6 @@ class ComparisonResult:
 
     def __repr__(self) -> str:
         return (
-            f"ComparisonResult({len(self.results)} modelos, {len(self.units)} unidades, "
-            f"{self.metric}, fonte {self.source!r})"
+            f"ComparisonResult({len(self.results)} models, {len(self.units)} units, "
+            f"{self.metric}, source {self.source!r})"
         )

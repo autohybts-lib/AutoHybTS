@@ -86,5 +86,5 @@ def test_invalid_metric_lists(names: list[str]) -> None:
 
 
 def test_shape_mismatch() -> None:
-    with pytest.raises(ConfigurationError, match="mesmo tamanho"):
+    with pytest.raises(ConfigurationError, match="same size"):
         METRICS["MAE"]([1.0, 2.0], [1.0], TRAIN)

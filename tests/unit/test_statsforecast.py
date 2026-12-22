@@ -55,7 +55,7 @@ def test_invalid_settings() -> None:
         StatsForecastForecaster("sf_auto_prophet")
     with pytest.raises(ConfigurationError):
         StatsForecastForecaster("sf_auto_ets", season_length=0)
-    with pytest.raises(ConfigurationError, match="não aceita model"):
+    with pytest.raises(ConfigurationError, match="does not accept model"):
         default_registry().make_base("sf_auto_ets", {"model": "sf_auto_arima"})
 
 

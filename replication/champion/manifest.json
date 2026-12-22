@@ -1,0 +1,134 @@
+{
+  "model_id": "70a05b1d09e48c8e6e978a2c3b498fab74dd281030100ef041ff452790bd9406",
+  "spec": {
+    "candidate_id": "c51a658f4db43de6316044da15702a7d11e9e319df05363c4688b9ba00547929",
+    "label": "mlp(lags=7)",
+    "describe": {
+      "family": "neural",
+      "strategy": "standalone",
+      "base": {
+        "name": "mlp",
+        "params": {
+          "lags": 7
+        }
+      },
+      "corrector": null,
+      "window_size": null,
+      "alpha": null,
+      "residual_source": null,
+      "variant": "B"
+    }
+  },
+  "training_cutoff": "1920-01-01 00:00:00",
+  "series_id": "__single__",
+  "frequency": "YS-JAN",
+  "n_observations": 221,
+  "history_fingerprint": "6554381f02955c3fc51b6c243b155049a00420b53418dea9843ff685bb5e350a",
+  "plan_fingerprint": "24e9292618f88cb2645b3cf3f9c23ba2d05937568adfa4dcbeeda95fcffd869b",
+  "seed": 860860361,
+  "experiment": {
+    "fh": 1,
+    "session_id": 42,
+    "fold": "auto",
+    "fold_strategy": "expanding",
+    "window_size": null,
+    "seasonal_period": 1,
+    "test_size": 67,
+    "profile": "standard",
+    "variant": "B",
+    "budget": "small",
+    "max_trials": null,
+    "max_wall_time_s": null,
+    "base_models": [
+      "naive",
+      "arima",
+      "linear",
+      "knn",
+      "mlp"
+    ],
+    "correctors": [
+      "linear",
+      "knn",
+      "mlp"
+    ],
+    "residual_windows": [
+      4,
+      7
+    ],
+    "alphas": [
+      0.5,
+      1.0
+    ],
+    "residual_sources": null,
+    "base_params": null,
+    "corrector_params": null,
+    "max_stages": 2,
+    "decomposition_methods": null,
+    "combination_weights": [
+      "equal",
+      "inverse_mse"
+    ],
+    "ensemble_methods": [
+      "equal",
+      "median",
+      "inverse_mse",
+      "nnls"
+    ],
+    "stage_params": "shared",
+    "significance_alpha": null,
+    "differencing": null,
+    "differencing_test": "kpss",
+    "seasonality_test": "friedman",
+    "transform": null,
+    "outliers": null,
+    "missing": "reject",
+    "exog_future": [],
+    "exog_lags": null,
+    "exog_selection": null,
+    "progress": false,
+    "metrics": [
+      "MASE",
+      "MAE",
+      "RMSE",
+      "sMAPE"
+    ],
+    "n_jobs": 1,
+    "median_gain_threshold": 0.05,
+    "win_rate_threshold": 0.6,
+    "variability_threshold": null,
+    "min_coverage": 1.0,
+    "epsilon": 1e-12
+  },
+  "sealed_test": {
+    "size": 67,
+    "fingerprint": "859d5f3c7fe9a4ceec95c0c4f9c8ac743e39a8a4702509a5a2121ef8f85aec5e"
+  },
+  "autohybts_version": "1.0.0rc5",
+  "schema": "autohybts-model/1",
+  "saved_utc": "2026-12-22T01:25:44+00:00",
+  "environment": {
+    "autohybts": "1.0.0rc5",
+    "python": "3.12.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "dependencies": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scikit-learn": "1.10.0",
+      "statsmodels": "0.15.0",
+      "scipy": "1.18.1",
+      "statsforecast": null,
+      "optuna": null,
+      "torch": null,
+      "tensorflow": null,
+      "keras": null,
+      "lightgbm": null,
+      "xgboost": null,
+      "catboost": null
+    },
+    "git_commit": "8592296e4b8de020367ee0637f3397f67572d915"
+  },
+  "payload": {
+    "file": "model.pkl",
+    "sha256": "6b58aeeb11395fb34fe26c5a267104c0bbc79c5dfaed4726396f167ced9ece72"
+  }
+}

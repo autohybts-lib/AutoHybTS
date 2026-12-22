@@ -122,7 +122,7 @@ class CompareResult:
         if kind in STRATEGY_PLOTS:
             return strategy_plot(kind, self.strategy_table(), self.search.metric, x)  # type: ignore[arg-type]
         if self.comparison is None:
-            raise ConfigurationError("Sem comparação das finalistas neste resultado.")
+            raise ConfigurationError("No finalist comparison in this result.")
         artifact: PlotArtifact = self.comparison.plot(kind)
         return artifact
 
@@ -175,7 +175,7 @@ class ExternalComparison:
     reference: str
 
     def __repr__(self) -> str:
-        return f"ExternalComparison({len(self.table)} modelos, referência {self.reference!r})"
+        return f"ExternalComparison({len(self.table)} models, reference {self.reference!r})"
 
 
 @dataclass(frozen=True)
@@ -219,4 +219,4 @@ class NestedCVResult:
         return float(self.cost["seconds_total"].fillna(0.0).sum())
 
     def __repr__(self) -> str:
-        return f"NestedCVResult({len(self.folds)} dobras externas, {self.metric})"
+        return f"NestedCVResult({len(self.folds)} outer folds, {self.metric})"

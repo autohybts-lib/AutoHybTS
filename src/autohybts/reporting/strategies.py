@@ -113,12 +113,12 @@ def strategy_plot(
     """``pareto`` (error vs cost or complexity, front highlighted) or ``strategies``."""
 
     if kind not in STRATEGY_PLOTS:
-        raise ConfigurationError(f"Gráfico desconhecido {kind!r}; opções: {STRATEGY_PLOTS}.")
+        raise ConfigurationError(f"Unknown plot {kind!r}; options: {STRATEGY_PLOTS}.")
     if x not in ("cost", "complexity"):
-        raise ConfigurationError("x deve ser 'cost' ou 'complexity'.")
+        raise ConfigurationError("x must be 'cost' or 'complexity'.")
     data = table[table["coverage"] >= 1.0]
     if data.empty:
-        raise ConfigurationError("Nenhuma candidata com cobertura completa para desenhar.")
+        raise ConfigurationError("No candidate with full coverage to draw.")
     if kind == "pareto":
         figure = _pareto(data, metric, x, source)
     else:
@@ -157,14 +157,12 @@ def _pareto(data: pd.DataFrame, metric: str, x: Axis, source: str) -> object:
         )
     if x == "cost":
         ax.set_xscale("log")
-        ax.set_xlabel("custo de ajuste + previsão (s, escala log)")
+        ax.set_xlabel("fit + forecast cost (s, log scale)")
     else:
-        ax.set_xlabel("complexidade (modelos ajustados na estrutura)")
+        ax.set_xlabel("complexity (models fitted in the structure)")
         ax.set_xticks(sorted(data["complexity"].unique()))
-    ax.set_ylabel(f"{metric} médio ({source})")
-    ax.set_title(
-        f"Fronteira de Pareto: erro × {'custo' if x == 'cost' else 'complexidade'}", fontsize=10
-    )
+    ax.set_ylabel(f"mean {metric} ({source})")
+    ax.set_title(f"Pareto front: error × {'cost' if x == 'cost' else 'complexity'}", fontsize=10)
     ax.legend(fontsize=7, loc="best")
     return figure
 
@@ -187,6 +185,6 @@ def _strategies(data: pd.DataFrame, metric: str, source: str) -> object:
         )
     ax.set_yticks(range(len(order)), order)
     ax.invert_yaxis()
-    ax.set_xlabel(f"{metric} médio ({source})")
-    ax.set_title("Candidatas por estratégia (melhor de cada uma anotada)", fontsize=10)
+    ax.set_xlabel(f"mean {metric} ({source})")
+    ax.set_title("Candidates by strategy (best of each annotated)", fontsize=10)
     return figure

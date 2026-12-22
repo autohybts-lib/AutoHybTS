@@ -126,7 +126,7 @@ def json_safe(value: Any) -> Any:
         return value.isoformat()
     if isinstance(value, str | int | float | bool) or value is None:
         return value
-    raise ConfigurationError(f"Tipo não serializável no protocolo: {type(value).__name__}.")
+    raise ConfigurationError(f"Type not serializable in the protocol: {type(value).__name__}.")
 
 
 def source_fingerprint() -> str:

@@ -12,9 +12,9 @@
 
 # AutoHybTS
 
-**Automated Hybrid Time Series Forecasting.** Biblioteca Python que automatiza a comparação de modelos individuais de previsão e a descoberta de **sistemas híbridos residuais** (modelo-base + corretor do erro), aceitando complexidade adicional só quando critérios de validação temporal definidos pelo usuário são satisfeitos.
+**Automated Hybrid Time Series Forecasting.** Biblioteca Python que automatiza a comparação de modelos individuais de previsão e a descoberta de **sistemas híbridos de previsão**: da correção residual aditiva de Zhang (2003) (modelo-base + corretor do erro) a correções em múltiplos estágios, decomposição, combinações de bases e de corretores, comitês e seleção dinâmica, aceitando complexidade adicional só quando critérios de validação temporal definidos pelo usuário são satisfeitos.
 
-A interface é inspirada no [PyCaret](https://pycaret.org) — um experimento, métodos curtos, resultados prontos para tabela e gráfico —, mas o foco é outro: reunir num só fluxo, com validação sem vazamento, os modelos híbridos residuais para previsão de séries temporais e as estratégias de montá-los (correção aditiva, vários estágios, decomposição, combinação).
+A interface é inspirada no [PyCaret](https://pycaret.org) — um experimento, métodos curtos, resultados prontos para tabela e gráfico —, mas o foco é outro: reunir num só fluxo, com validação sem vazamento, os modelos híbridos para previsão de séries temporais e as estratégias de montá-los (correção aditiva, vários estágios, decomposição, combinação de bases e de corretores, comitês e seleção dinâmica).
 
 > **Status: candidata à v1 (`1.0.0rc5`), [publicada no PyPI](https://pypi.org/project/autohybts/1.0.0rc5/).** A API funciona para uma série ou um painel de séries, nas variantes A (multipasso) e B (rolling de um passo com parâmetros congelados). Esta é uma pré-versão para validação; a `1.0.0` estável depende da conferência final e do estudo em séries reais. Veja as [notas e a política de compatibilidade](https://autohybts.readthedocs.io/pt-br/latest/releasing.html).
 

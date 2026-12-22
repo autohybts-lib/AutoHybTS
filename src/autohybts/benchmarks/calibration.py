@@ -102,7 +102,7 @@ def control_cases(n_series: int, split: str = "calibration", n: int = 300) -> It
     """``n_series`` series of each control; ``split`` picks disjoint seeds."""
 
     if split not in SPLITS:
-        raise ConfigurationError(f"split deve ser um de {sorted(SPLITS)}; recebido {split!r}.")
+        raise ConfigurationError(f"split must be one of {sorted(SPLITS)}; got {split!r}.")
     offset = SPLITS[split]
     for index in range(n_series):
         seed = offset + index
@@ -136,7 +136,7 @@ def run_calibration(
     rows: list[dict[str, object]] = []
     for case in cases:
         if case.control not in CONTROLS:
-            raise ConfigurationError(f"Controle desconhecido {case.control!r}.")
+            raise ConfigurationError(f"Unknown control {case.control!r}.")
         for fold in folds:
             exp = AutoHybridExperiment(
                 fh=fh, fold=fold, budget=budget, session_id=seed, **CONTROL_SPACE[case.control]
@@ -273,13 +273,13 @@ def calibration_protocol(
 
 
 def main(argv: Sequence[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="Calibração da regra de aceite (M02).")
-    parser.add_argument("--series", type=int, default=10, help="séries por controle")
+    parser = argparse.ArgumentParser(description="Calibration of the acceptance rule (M02).")
+    parser.add_argument("--series", type=int, default=10, help="series per control")
     parser.add_argument("--split", default="calibration", choices=sorted(SPLITS))
     parser.add_argument("--folds", type=int, nargs="+", default=[2, 3, 5])
     parser.add_argument("--budget", default="smoke")
     parser.add_argument(
-        "--include", nargs="+", default=["standalone", "residual"], help="famílias da busca"
+        "--include", nargs="+", default=["standalone", "residual"], help="search families"
     )
     parser.add_argument("--out", default=None)
     args = parser.parse_args(argv)

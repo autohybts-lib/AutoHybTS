@@ -52,6 +52,18 @@ Glossary
       structure of every candidate with an ARIMA base and an MLP corrector, whatever the
       window or α.
 
+   hybrid structure
+      One of the ways of building a candidate, each opened by a value of ``include`` in
+      ``compare_models`` (:doc:`user_guide/strategies`):
+
+      * single model: ``"standalone"``;
+      * residual correction: ``"residual"``;
+      * multistage: ``"multistage"``;
+      * decomposition: ``"decomposition"``;
+      * combination of bases and of correctors: ``"combination"``;
+      * ensemble: ``"ensemble"``;
+      * dynamic selection: ``"dynamic"`` (variant B only).
+
    family
       The group of models used in the incremental selection: statistical, linear,
       kernel, tree, neural, residual, decomposition, combination, dynamic selection (and
@@ -59,6 +71,8 @@ Glossary
 
    champion
       The winning candidate so far. Selection starts from the best standalone model.
+      It is the *incumbent* of the library's article; the ``champion_*`` columns of
+      ``decision_units_frame()`` and ``decision_units.csv`` refer to it.
 
    challenger
       The finalist of a family that tries to replace the champion on ``V_select``.

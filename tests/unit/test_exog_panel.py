@@ -73,12 +73,12 @@ def test_panel_covariates_are_validated() -> None:
     with pytest.raises(DataValidationError, match=r"\['c'\]"):
         AutoHybridExperiment(**SETTINGS).fit(ys, {k: Xs[k] for k in ("a", "b")})  # type: ignore[arg-type]
     different = {**Xs, "c": Xs["c"].rename(columns={"x": "z"})}
-    with pytest.raises(DataValidationError, match="mesmas"):
+    with pytest.raises(DataValidationError, match="same ones"):
         AutoHybridExperiment(**SETTINGS).fit(ys, different)  # type: ignore[arg-type]
     short = {**Xs, "b": Xs["b"].iloc[20:]}
     with pytest.raises(DataValidationError, match="'b'"):
         AutoHybridExperiment(**SETTINGS).fit(ys, short)  # type: ignore[arg-type]
-    with pytest.raises(DataValidationError, match="dicionário"):
+    with pytest.raises(DataValidationError, match="dict series"):
         AutoHybridExperiment(**SETTINGS).fit(ys, [Xs["a"]])  # type: ignore[arg-type]
 
 
@@ -94,7 +94,7 @@ def test_panel_selects_finalizes_and_forecasts_with_covariates(compared) -> None
     explicit = exp.predict_model(final, X_future=Xs).predictions
     pd.testing.assert_frame_equal(automatic, explicit)
     assert set(automatic.series_id) == {"a", "b", "c"}
-    with pytest.raises(ConfigurationError, match="dicionário"):
+    with pytest.raises(ConfigurationError, match="dict series"):
         exp.predict_model(final, X_future=Xs["a"])
     external = exp.evaluate_external(final).metrics
     assert {"a", "b", "c"} <= set(external.index.get_level_values("series_id"))

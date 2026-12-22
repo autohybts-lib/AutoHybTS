@@ -58,9 +58,9 @@ def test_without_covariates_nothing_changes() -> None:
     result = exp.compare_models()
     assert "exogenous" not in result.snapshot["include"]
     assert "exog_sets" not in result.snapshot["space"]
-    with pytest.raises(ConfigurationError, match="exige X"):
+    with pytest.raises(ConfigurationError, match="requires X"):
         exp.compare_models(include=["standalone", "exogenous"])
-    with pytest.raises(ConfigurationError, match="exige X"):
+    with pytest.raises(ConfigurationError, match="requires X"):
         exp.create_model("linear", exog=True)
 
 
@@ -82,11 +82,11 @@ def test_fit_validates_the_covariates() -> None:
     y, X = data()
     with pytest.raises(ConfigurationError, match="lag >= 5"):
         experiment(exog_lags={"x": [2]})
-    with pytest.raises(ConfigurationError, match="inexistentes"):
+    with pytest.raises(ConfigurationError, match="not found in X"):
         AutoHybridExperiment(fh=FH, exog_future=["chuva"], **SETTINGS).fit(y, X)  # type: ignore[arg-type]
-    with pytest.raises(DataValidationError, match="não cobre"):
+    with pytest.raises(DataValidationError, match="does not cover"):
         AutoHybridExperiment(fh=FH, **SETTINGS).fit(y, X.iloc[10:])  # type: ignore[arg-type]
-    with pytest.raises(ConfigurationError, match="exigem X"):
+    with pytest.raises(ConfigurationError, match="require X"):
         AutoHybridExperiment(fh=FH, exog_future=["feriado"], **SETTINGS).fit(y)  # type: ignore[arg-type]
     with pytest.raises(ConfigurationError, match="series_col"):
         AutoHybridExperiment(fh=FH, **SETTINGS).fit({"a": y, "b": y + 1}, X)  # type: ignore[arg-type]
@@ -115,7 +115,7 @@ def test_finalized_model_forecasts_with_the_experiment_covariates(compared) -> N
     _, X = data()
     explicit = exp.predict_model(final, X_future=X).predictions
     pd.testing.assert_frame_equal(automatic, explicit)
-    with pytest.raises(ConfigurationError, match="defasagem"):
+    with pytest.raises(ConfigurationError, match="larger than the lag"):
         exp.predict_model(final, fh=FH + 1)
     external = exp.evaluate_external(final)
     assert external.metrics["MASE"].iloc[0] < 1.0
@@ -152,9 +152,9 @@ def test_variant_b_streams_with_the_covariates_of_each_date() -> None:
     assert ticket.timestamp == X.index[N]
     assert stream.model.last_observation == X.index[N]
     plain = exp.finalize_model(exp.create_model("linear").candidate)
-    with pytest.raises(ConfigurationError, match="não usa exógenas"):
+    with pytest.raises(ConfigurationError, match="uses no exogenous"):
         plain.update_state(full.iloc[N - FH : N], X_new=X.iloc[N - FH : N])
-    with pytest.raises(ConfigurationError, match="não usa exógenas"):
+    with pytest.raises(ConfigurationError, match="uses no exogenous"):
         exp.predict_model(plain, X_future=X)
 
 

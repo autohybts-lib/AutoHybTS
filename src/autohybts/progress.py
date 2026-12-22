@@ -74,7 +74,7 @@ class TqdmProgress:
                 tqdm = importlib.import_module("tqdm.auto").tqdm
         except ModuleNotFoundError as error:
             raise UnsupportedCapabilityError(
-                'progress=True requer o tqdm: pip install "autohybts[progress]".'
+                'progress=True requires tqdm: pip install "autohybts[progress]".'
             ) from error
         self._tqdm = tqdm
         self.leave = leave
@@ -96,4 +96,4 @@ def make_progress(progress: object) -> NullProgress | TqdmProgress:
         return NullProgress()
     if progress is True:
         return TqdmProgress()
-    raise ConfigurationError(f"progress deve ser True ou False; recebido {progress!r}.")
+    raise ConfigurationError(f"progress must be True or False; got {progress!r}.")

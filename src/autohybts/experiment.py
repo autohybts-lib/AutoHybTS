@@ -147,7 +147,7 @@ def _initial_champion(compare: CompareResult) -> CandidateSpec:
 def _check_standalone_reference(rule: str) -> None:
     if rule not in ("initial_champion", "lowest_select_error"):
         raise ConfigurationError(
-            "Referência individual deve ser 'initial_champion' ou 'lowest_select_error'."
+            "Individual reference must be 'initial_champion' or 'lowest_select_error'."
         )
 
 
@@ -166,7 +166,7 @@ def _standalone_reference(compare: CompareResult, rule: str) -> CandidateSpec:
         and math.isfinite(result.mean(metric))
     ]
     if not eligible:
-        raise CoverageError("Nenhum finalista individual válido para a referência em V_select.")
+        raise CoverageError("No valid individual finalist for the reference on V_select.")
     return min(eligible, key=lambda r: (r.mean(metric), r.candidate_id)).candidate
 
 
@@ -409,11 +409,9 @@ class AutoHybridExperiment(Parametrized):
         self._run_id = uuid4().hex
         self._progress = make_progress(self.progress)
         if self.variant not in ("A", "B"):
-            raise ConfigurationError(f"variant deve ser 'A' ou 'B'; recebido {self.variant!r}.")
+            raise ConfigurationError(f"variant must be 'A' or 'B'; got {self.variant!r}.")
         if self.missing not in ("reject", "ffill"):
-            raise ConfigurationError(
-                f"missing deve ser 'reject' ou 'ffill'; recebido {self.missing!r}."
-            )
+            raise ConfigurationError(f"missing must be 'reject' or 'ffill'; got {self.missing!r}.")
         if self.missing == "ffill":
             y = _forward_fill(y, series_col=series_col, target=target)
         panel = _as_panel(y, series_col=series_col, date_col=date_col, target=target)
@@ -424,8 +422,7 @@ class AutoHybridExperiment(Parametrized):
         sealed = sealed_map.get(frame.series_id)
         if self.seasonality_test not in ("friedman", "strength"):
             raise ConfigurationError(
-                "seasonality_test deve ser 'friedman' ou 'strength'; "
-                f"recebido {self.seasonality_test!r}."
+                f"seasonality_test must be 'friedman' or 'strength'; got {self.seasonality_test!r}."
             )
         if self.seasonal_period == "auto":
             period = infer_seasonal_period(panel.frequency)
@@ -437,8 +434,8 @@ class AutoHybridExperiment(Parametrized):
             period = self.seasonal_period or infer_seasonal_period(panel.frequency)
         else:
             raise ConfigurationError(
-                "seasonal_period deve ser None, 'auto' ou inteiro >= 1; "
-                f"recebido {self.seasonal_period!r}."
+                "seasonal_period must be None, 'auto' or an integer >= 1; "
+                f"got {self.seasonal_period!r}."
             )
         self.fold_ = self._resolve_fold(dev_panel)
         splitter = self._splitter_for(self.fold_)
@@ -483,8 +480,8 @@ class AutoHybridExperiment(Parametrized):
         n_points = sum(len(frame) for frame in dev_panel)
         self._event(
             "experiment.fitted",
-            f"{len(dev_panel)} série(s), {n_points} pontos de desenvolvimento, teste selado de "
-            f"{test_size} por série, {len(self.splits)} origens",
+            f"{len(dev_panel)} series, {n_points} development points, sealed test of "
+            f"{test_size} per series, {len(self.splits)} origins",
             started,
         )
         return self
@@ -507,13 +504,13 @@ class AutoHybridExperiment(Parametrized):
         if X is None:
             if self.exog_future or self.exog_lags or self.exog_selection is not None:
                 raise ConfigurationError(
-                    "exog_future, exog_lags e exog_selection exigem X em fit(y, X)."
+                    "exog_future, exog_lags and exog_selection require X in fit(y, X)."
                 )
             return
         exog: ExogFrame | ExogPanel
         if panel.is_single:
             if not isinstance(X, pd.DataFrame | pd.Series):
-                raise DataValidationError("X de uma série deve ser um DataFrame indexado por data.")
+                raise DataValidationError("X for a single series must be a date-indexed DataFrame.")
             exog = ExogFrame.from_frame(X, future=self.exog_future)
         else:
             exog = ExogPanel.from_input(
@@ -528,9 +525,9 @@ class AutoHybridExperiment(Parametrized):
             missing = frame.timestamps.difference(covered.timestamps)
             if len(missing):
                 raise DataValidationError(
-                    f"X não cobre {len(missing)} data(s) da série {frame.series_id!r} (a "
-                    f"primeira: {missing[0]}); as exógenas precisam de todas as datas, "
-                    "inclusive as do teste selado."
+                    f"X does not cover {len(missing)} date(s) of series {frame.series_id!r} (the "
+                    f"first: {missing[0]}); exogenous variables need every date, "
+                    "including those of the sealed test."
                 )
         step = 1 if self.variant == "B" else max(self.fh, test_size)
         features = list(exog.default_features(step))
@@ -581,8 +578,8 @@ class AutoHybridExperiment(Parametrized):
         unknown = set(methods) - set(SELECTION_METHODS)
         if unknown or not methods:
             raise ConfigurationError(
-                f"exog_selection aceita None, 'auto' ou métodos de {SELECTION_METHODS}; "
-                f"recebido {choice!r}."
+                f"exog_selection accepts None, 'auto' or methods from {SELECTION_METHODS}; "
+                f"got {choice!r}."
             )
         kinds = dict(zip(exog.columns, exog.kinds, strict=True))
         lags = [lag for values in (self.exog_lags or {}).values() for lag in values]
@@ -595,9 +592,9 @@ class AutoHybridExperiment(Parametrized):
             # The vote reuses the other methods when they ran too.
             ordered = sorted(methods, key=lambda m: m == "vote")
             label = (
-                "exógenas"
+                "exogenous"
                 if series.series_id == SINGLE_SERIES_ID
-                else f"exógenas {series.series_id}"
+                else f"exogenous {series.series_id}"
             )
             for method in self._track(ordered, label):
                 if method == "vote" and set(BASE_METHODS) <= set(results):
@@ -609,7 +606,7 @@ class AutoHybridExperiment(Parametrized):
                     )
                 except InsufficientHistoryError as error:
                     warnings.warn(
-                        f"exog_selection: {method} pulado em {series.series_id} ({error})",
+                        f"exog_selection: {method} skipped for {series.series_id} ({error})",
                         UserWarning,
                         stacklevel=4,
                     )
@@ -646,7 +643,7 @@ class AutoHybridExperiment(Parametrized):
         unique = tuple(dict.fromkeys(group for group in sets if group))
         if not unique:
             warnings.warn(
-                "Nenhum método escolheu exógenas: a família exogenous fica de fora.",
+                "No method selected exogenous variables: the exogenous family is left out.",
                 UserWarning,
                 stacklevel=3,
             )
@@ -705,7 +702,7 @@ class AutoHybridExperiment(Parametrized):
         """
 
         if kind not in ("base", "corrector"):
-            raise ConfigurationError("kind deve ser 'base' ou 'corrector'.")
+            raise ConfigurationError("kind must be 'base' or 'corrector'.")
         if not callable(factory) or hasattr(factory, "get_params"):
             template = factory
             factory = lambda params: _clone_with(template, params)  # noqa: E731
@@ -727,7 +724,7 @@ class AutoHybridExperiment(Parametrized):
                 registry.register_base(name, factory, family=family, **options)
             else:
                 registry.register_corrector(name, factory, **options)
-        self._event("model.registered", f"{kind} {name!r} (versão {version})", None)
+        self._event("model.registered", f"{kind} {name!r} (version {version})", None)
         return self
 
     def create_model(self, name: str, exog: bool = False, **params: Any) -> ModelResult:
@@ -744,7 +741,7 @@ class AutoHybridExperiment(Parametrized):
         )
         if exog:
             if not self.exog_features_:
-                raise ConfigurationError("exog=True exige X em fit(y, X).")
+                raise ConfigurationError("exog=True requires X in fit(y, X).")
             candidate = replace(candidate, family="exogenous", exog=self.exog_features_)
         return self._model_result(candidate, "model.created")
 
@@ -768,7 +765,7 @@ class AutoHybridExperiment(Parametrized):
         candidate = CandidateSpec.ensemble(components, method=method, **options)
         if candidate.variant != self.variant:
             raise ConfigurationError(
-                f"Componentes da variante {candidate.variant}; o experimento é {self.variant}."
+                f"Components of variant {candidate.variant}; the experiment is {self.variant}."
             )
         return self._model_result(candidate, "ensemble.created")
 
@@ -820,16 +817,16 @@ class AutoHybridExperiment(Parametrized):
                 )
             if extra_stages or combine_correctors or base_params:
                 raise ConfigurationError(
-                    "Com uma base composta, use só corrector, window, alpha e residual_source."
+                    "With a composite base, use only corrector, window, alpha and residual_source."
                 )
             candidate = CandidateSpec.corrected(
                 spec, ModelSpec.of(corrector, corrector_params), window, alpha, residual_source
             )
             return self._model_result(candidate, "hybrid.created")
         if extra_stages and combine_correctors:
-            raise ConfigurationError("Use extra_stages ou combine_correctors, não os dois.")
+            raise ConfigurationError("Use extra_stages or combine_correctors, not both.")
         if stage_params is not None and not extra_stages:
-            raise ConfigurationError("stage_params vale só com extra_stages.")
+            raise ConfigurationError("stage_params applies only with extra_stages.")
         options: dict[str, Any] = {}
         strategy = "residual_additive"
         members: tuple[str, ...] = ()
@@ -894,7 +891,7 @@ class AutoHybridExperiment(Parametrized):
 
         self._require("VALIDATED")
         if len(models) < 2:
-            raise ConfigurationError("Informe ao menos dois modelos para combinar.")
+            raise ConfigurationError("Provide at least two models to combine.")
         space = self._space(with_residuals=False)
         specs = [ModelSpec.of(name, space.default_params(name)) for name in models]
         for name in models:
@@ -966,7 +963,7 @@ class AutoHybridExperiment(Parametrized):
         tuning = tuner.tune(candidate, self.work_plan_, space)
         self._event(
             "model.tuned",
-            f"{len(tuning.trials)} configurações ({tuning.sampler}); melhor: {tuning.best.label}",
+            f"{len(tuning.trials)} configurations ({tuning.sampler}); best: {tuning.best.label}",
             started,
         )
         result = self._model_result(tuning.best, "model.created")
@@ -999,7 +996,7 @@ class AutoHybridExperiment(Parametrized):
             self.evaluator_, space, guard, max_workers=self.n_jobs, progress=self._progress
         ).run(self.work_plan_)
         self._event(
-            "search.finished", f"{search.trial_count} tentativas ({search.stop_reason})", started
+            "search.finished", f"{search.trial_count} trials ({search.stop_reason})", started
         )
         started = time.perf_counter()
         self.policy_ = replace(self.policy_, family_order=self._family_order(include))
@@ -1007,7 +1004,7 @@ class AutoHybridExperiment(Parametrized):
             self.evaluator_, self.policy_, progress=self._progress
         ).select(search, self.work_plan_)
         champion = selection.champion
-        self._event("selection.finished", f"campeão: {champion.label}", started)
+        self._event("selection.finished", f"champion: {champion.label}", started)
         self.state_ = "SELECTED"
         self.include_: tuple[str, ...] = include
         for evaluated in search.results:
@@ -1049,7 +1046,7 @@ class AutoHybridExperiment(Parametrized):
 
         self._require("SELECTED")
         if self.compare_ is None:
-            raise ConfigurationError("Chame compare_models antes de obter a referência.")
+            raise ConfigurationError("Call compare_models before getting the reference.")
         return _standalone_reference(self.compare_, rule)
 
     def finalize_model(
@@ -1065,7 +1062,7 @@ class AutoHybridExperiment(Parametrized):
         self._require("VALIDATED")
         spec = candidate.candidate if isinstance(candidate, ModelResult) else candidate
         if not isinstance(spec, CandidateSpec):
-            raise ConfigurationError("finalize_model espera uma CandidateSpec ou um ModelResult.")
+            raise ConfigurationError("finalize_model expects a CandidateSpec or a ModelResult.")
         if not self.is_panel:
             return self._finalize_series(spec, self.history_, self._sealed)
         per_series = dict.fromkeys(self.panel_.series_ids, spec)
@@ -1144,7 +1141,7 @@ class AutoHybridExperiment(Parametrized):
             fingerprint = self._exog_frame(history.series_id).fingerprint
             manifest["exog"] = {**state.describe(), "fingerprint": fingerprint}
         final = FinalizedForecaster(spec, model, history, seed, manifest, len(history), state)
-        self._event("model.finalized", f"{spec.label} reajustado até {history.end}", started)
+        self._event("model.finalized", f"{spec.label} refitted up to {history.end}", started)
         return final
 
     def predict_model(
@@ -1161,13 +1158,13 @@ class AutoHybridExperiment(Parametrized):
 
         if not isinstance(model, FinalizedForecaster | PanelForecaster):
             raise ConfigurationError(
-                "predict_model espera um modelo finalizado (use finalize_model antes)."
+                "predict_model expects a finalized model (call finalize_model first)."
             )
         steps = self.fh if fh is None else fh
         if model.variant == "B" and steps != 1:
             raise ConfigurationError(
-                "Um modelo da variante B prevê um passo por vez; use fh=1 ou model.stream() "
-                "para prever enquanto as observações chegam."
+                "A variant B model forecasts one step at a time; use fh=1 or model.stream() "
+                "to forecast as observations arrive."
             )
         if isinstance(model, FinalizedForecaster) and model.exog is not None:
             rows = X_future if X_future is not None else self._exog_rows()
@@ -1177,10 +1174,12 @@ class AutoHybridExperiment(Parametrized):
         ):
             rows = X_future if X_future is not None else self._exog_rows()
             if not isinstance(rows, Mapping):
-                raise ConfigurationError("Num painel, X_future é um dicionário série -> DataFrame.")
+                raise ConfigurationError("In a panel, X_future is a dict series -> DataFrame.")
             predictions = model.predict(steps, rows)
         elif X_future is not None:
-            raise ConfigurationError("Este modelo não usa exógenas; X_future não se aplica.")
+            raise ConfigurationError(
+                "This model uses no exogenous variables; X_future does not apply."
+            )
         else:
             predictions = model.predict(steps)
         self._event("model.predicted", f"{len(predictions)} passos", None)
@@ -1202,17 +1201,17 @@ class AutoHybridExperiment(Parametrized):
         if isinstance(model, PanelForecaster):
             return self._evaluate_external_panel(model)
         if not isinstance(model, FinalizedForecaster):
-            raise ConfigurationError("evaluate_external espera um modelo finalizado.")
+            raise ConfigurationError("evaluate_external expects a finalized model.")
         if model.model_id in self._externally_evaluated:
             raise SealedTestAccessError(
-                "Este modelo já foi avaliado no teste externo; repetir a avaliação transformaria "
-                "o teste em validação."
+                "This model was already evaluated on the external test; repeating the "
+                "evaluation would turn the test into validation."
             )
         if y_test is None:
             sealed = self._sealed_map.get(model.history.series_id)
             if sealed is None:
                 raise ConfigurationError(
-                    "Sem teste selado (test_size=0): passe y_test para a avaliação externa."
+                    "No sealed test (test_size=0): pass y_test for the external evaluation."
                 )
             test = sealed._unseal()
         else:
@@ -1222,8 +1221,8 @@ class AutoHybridExperiment(Parametrized):
         )[1]
         if test.start != expected_start or test.frequency != model.history.frequency:
             raise ConfigurationError(
-                f"O teste deve começar em {expected_start} com frequência "
-                f"{model.history.frequency!r}; começa em {test.start} ({test.frequency!r})."
+                f"The test must start at {expected_start} with frequency "
+                f"{model.history.frequency!r}; it starts at {test.start} ({test.frequency!r})."
             )
         self._externally_evaluated.add(model.model_id)
         started = time.perf_counter()
@@ -1238,7 +1237,7 @@ class AutoHybridExperiment(Parametrized):
             self.seasonal_period_,
         )
         metrics = pd.DataFrame([{"model": model.spec.label, **values}]).set_index("model")
-        self._event("model.evaluated_external", f"{len(test)} pontos", started)
+        self._event("model.evaluated_external", f"{len(test)} points", started)
         external = ExternalResult(metrics, predictions, model.spec.label)
         if y_test is None:
             self._external[model.model_id] = external
@@ -1549,16 +1548,16 @@ class AutoHybridExperiment(Parametrized):
         self._require("SELECTED")
         compare = self.compare_
         if compare is None:
-            raise ConfigurationError("Chame compare_models antes de export_evidence.")
+            raise ConfigurationError("Call compare_models before export_evidence.")
         figures = [self.plot_model(compare.best, kind) for kind in plots]
         warnings = []
         if self.policy_.variability is None:
-            warnings.append("critério de variabilidade desligado (perfil quickstart)")
+            warnings.append("variability criterion off (quickstart profile)")
         if self.policy_.exploratory:
-            warnings.append("resultados exploratórios: não são avaliação imparcial")
+            warnings.append("exploratory results: not an unbiased evaluation")
         gap = compare.audit.selection_gap
         if gap > 0:
-            warnings.append(f"o vencedor piorou da busca para a seleção (gap {gap:+.3f})")
+            warnings.append(f"the winner got worse from search to selection (gap {gap:+.3f})")
         tables = {
             "metrics": self.get_metrics(),
             "leaderboard": compare.leaderboard,
@@ -1638,18 +1637,18 @@ class AutoHybridExperiment(Parametrized):
         started = time.perf_counter()
         candidates = self._candidates(models)
         results = []
-        for candidate in self._track(candidates, "validação cruzada"):
+        for candidate in self._track(candidates, "cross-validation"):
             key = (candidate.candidate_id, plan.fingerprint)
             if key not in self._cv_evaluations:
                 self._cv_evaluations[key] = self.evaluator_.evaluate(candidate, plan)
             results.append(self._cv_evaluations[key])
-        self._event("cv.finished", f"{len(candidates)} modelos x {folds} dobras", started)
+        self._event("cv.finished", f"{len(candidates)} models x {folds} folds", started)
         step_used = splitter.effective_step
         return ComparisonResult(
             tuple(results),
             self.evaluator_.metrics[0],
             self._series(None),
-            f"cv {folds} dobras ({splitter.fold_strategy}, passo {step_used})",
+            f"cv {folds} folds ({splitter.fold_strategy}, step {step_used})",
             reference=self._reference_index(candidates, reference),
             max_lag=max(0, math.ceil(splitter.horizon / step_used) - 1),
             splits=plan.to_frame(),
@@ -1669,7 +1668,7 @@ class AutoHybridExperiment(Parametrized):
 
         self._require("VALIDATED")
         if not self._sealed_map:
-            raise ConfigurationError("Sem teste selado (test_size=0): nada para comparar.")
+            raise ConfigurationError("No sealed test (test_size=0): nothing to compare.")
         candidates = self._candidates(models)
         externals = []
         for candidate in self._track(candidates, "teste externo"):
@@ -1893,7 +1892,7 @@ class AutoHybridExperiment(Parametrized):
                 rows.append(row)
             cost["seconds_total"] = time.perf_counter() - fold_started
             costs.append(cost)
-        self._event("nested_cv.finished", f"{outer_folds} dobras externas", started)
+        self._event("nested_cv.finished", f"{outer_folds} outer folds", started)
         index = ["fold_id", "series_id"] if self.is_panel else ["fold_id"]
         folds_table = pd.DataFrame(rows)
         if not self.is_panel:
@@ -1961,21 +1960,21 @@ class AutoHybridExperiment(Parametrized):
                     )
                 )
             else:
-                raise ConfigurationError(f"Modelo não reconhecido: {model!r}.")
+                raise ConfigurationError(f"Unrecognized model: {model!r}.")
         if not candidates:
-            raise ConfigurationError("Informe ao menos um modelo.")
+            raise ConfigurationError("Provide at least one model.")
         return candidates
 
     @staticmethod
     def _reference_index(candidates: Sequence[CandidateSpec], reference: int | str) -> int:
         if isinstance(reference, int):
             if not 0 <= reference < len(candidates):
-                raise ConfigurationError(f"Referência {reference} fora da lista de modelos.")
+                raise ConfigurationError(f"Reference {reference} is not in the list of models.")
             return reference
         for index, candidate in enumerate(candidates):
             if reference in (candidate.label, candidate.base.name, candidate.candidate_id):
                 return index
-        raise ConfigurationError(f"Referência {reference!r} não está entre os modelos comparados.")
+        raise ConfigurationError(f"Reference {reference!r} is not among the compared models.")
 
     # ------------------------------------------------------------------ helpers
     def _splitter_for(self, fold: int) -> TemporalSplitter:
@@ -1993,7 +1992,7 @@ class AutoHybridExperiment(Parametrized):
         if self.fold != "auto":
             if isinstance(self.fold, bool) or not isinstance(self.fold, int) or self.fold < 1:
                 raise ConfigurationError(
-                    f"fold deve ser inteiro >= 1 ou 'auto'; recebido {self.fold!r}."
+                    f"fold must be an integer >= 1 or 'auto'; got {self.fold!r}."
                 )
             return self.fold
         error: InsufficientHistoryError | None = None
@@ -2007,9 +2006,9 @@ class AutoHybridExperiment(Parametrized):
                 continue
             if fold < AUTO_FOLD:
                 warnings.warn(
-                    f"fold='auto': o histórico comporta {fold} origem(ns) por camada, menos que "
-                    f"as {AUTO_FOLD} da calibração da regra de aceite; com menos "
-                    "unidades a regra aceita estruturas espúrias com mais frequência.",
+                    f"fold='auto': the history allows {fold} origin(s) per layer, fewer than "
+                    f"the {AUTO_FOLD} of the acceptance rule calibration; with fewer "
+                    "units the rule accepts spurious structures more often.",
                     UserWarning,
                     stacklevel=3,
                 )
@@ -2072,12 +2071,12 @@ class AutoHybridExperiment(Parametrized):
 
     def _evaluate_external_panel(self, model: PanelForecaster) -> ExternalResult:
         if not self._sealed_map:
-            raise ConfigurationError("Sem teste selado (test_size=0) no painel.")
+            raise ConfigurationError("No sealed test (test_size=0) in the panel.")
         members = {model.model_id, *(member.model_id for member in model.models.values())}
         if members & self._externally_evaluated:
             raise SealedTestAccessError(
-                "Este modelo já foi avaliado no teste externo; repetir a avaliação transformaria "
-                "o teste em validação."
+                "This model was already evaluated on the external test; repeating the "
+                "evaluation would turn the test into validation."
             )
         self._externally_evaluated.update(members)
         rows, predictions = [], []
@@ -2103,15 +2102,13 @@ class AutoHybridExperiment(Parametrized):
         summary = pd.concat(
             [
                 per_series.set_index(["model", "series_id"]),
-                pd.DataFrame(
-                    [mean], index=pd.MultiIndex.from_tuples([(model.spec.label, "média")])
-                ),
+                pd.DataFrame([mean], index=pd.MultiIndex.from_tuples([(model.spec.label, "mean")])),
             ]
         )
         summary.index.names = ["model", "series_id"]
         external = ExternalResult(summary, pd.concat(predictions), model.spec.label)
         self._external[model.model_id] = external
-        self._event("model.evaluated_external", f"{len(model.models)} séries", None)
+        self._event("model.evaluated_external", f"{len(model.models)} series", None)
         return external
 
     @classmethod
@@ -2119,7 +2116,7 @@ class AutoHybridExperiment(Parametrized):
         """Rebuild an experiment with the parameters recorded in a ``CompareResult`` snapshot."""
 
         if snapshot.get("schema") != "selection-snapshot/1":
-            raise ConfigurationError("Snapshot com esquema desconhecido.")
+            raise ConfigurationError("Snapshot with unknown schema.")
         return cls(**snapshot["experiment"])
 
     def _model_result(self, candidate: CandidateSpec, kind: str) -> ModelResult:
@@ -2214,20 +2211,24 @@ class AutoHybridExperiment(Parametrized):
         unknown = set(include) - set(_INCLUDE)
         if unknown or "standalone" not in include:
             raise ConfigurationError(
-                f"include aceita {list(_INCLUDE)}, com 'standalone' obrigatório (o campeão "
-                f"inicial é individual); recebido {list(include)}."
+                f"include accepts {list(_INCLUDE)}, with 'standalone' required (the initial "
+                f"champion is individual); got {list(include)}."
             )
         if "dynamic" in include and self.variant != "B":
             raise ConfigurationError(
-                "'dynamic' só existe na variante B: use AutoHybridExperiment(variant='B')."
+                "'dynamic' exists only in variant B: use AutoHybridExperiment(variant='B')."
             )
         if "dynamic" in include and "residual" not in include:
-            raise ConfigurationError("'dynamic' parte das estruturas residuais: inclua 'residual'.")
+            raise ConfigurationError(
+                "'dynamic' builds on the residual structures: include 'residual'."
+            )
         if "multistage" in include and "residual" not in include:
-            raise ConfigurationError("'multistage' refina estruturas residuais: inclua 'residual'.")
+            raise ConfigurationError(
+                "'multistage' refines residual structures: include 'residual'."
+            )
         if "exogenous" in include and not getattr(self, "exog_sets_", ()):
             raise ConfigurationError(
-                "'exogenous' exige X em fit(y, X) e ao menos um conjunto de exógenas."
+                "'exogenous' requires X in fit(y, X) and at least one set of exogenous variables."
             )
         return include
 
@@ -2257,7 +2258,7 @@ class AutoHybridExperiment(Parametrized):
     def _public_params(self) -> dict[str, Any]:
         params = self.get_params()
         if params.pop("registry") is not None:
-            params["registry"] = "custom (não reproduzível pelo snapshot)"
+            params["registry"] = "custom (não reproduzível pelo snapshot)"  # enters run_id: keep
         for key in (
             "base_models",
             "correctors",
@@ -2287,7 +2288,7 @@ class AutoHybridExperiment(Parametrized):
 
         self._require("VALIDATED")
         if self.exog_selection_ is None:
-            raise ConfigurationError("O experimento não tem exógenas: use fit(y, X).")
+            raise ConfigurationError("The experiment has no exogenous variables: use fit(y, X).")
         return self.exog_selection_.copy()
 
     def compare_exog(self) -> ComparisonResult:
@@ -2301,13 +2302,14 @@ class AutoHybridExperiment(Parametrized):
         self._require("SELECTED")
         compare = self.compare_
         if compare is None:
-            raise ConfigurationError("Chame compare_models antes de compare_exog.")
+            raise ConfigurationError("Call compare_models before compare_exog.")
         finalists = compare.selection.finalists
         with_exog = [r for r in finalists if r.candidate.exog]
         without = [r for r in finalists if not r.candidate.exog]
         if not with_exog or not without:
             raise ConfigurationError(
-                "compare_exog precisa de finalistas com e sem exógenas (inclua 'exogenous')."
+                "compare_exog needs finalists with and without exogenous variables "
+                "(include 'exogenous')."
             )
         metric = self.evaluator_.metrics[0]
 
@@ -2318,7 +2320,7 @@ class AutoHybridExperiment(Parametrized):
             (best(without), best(with_exog)),
             metric,
             self._series(None),
-            "V_select: sem × com exógenas",
+            "V_select: without × with exogenous",
             reference=0,
             max_lag=max(0, math.ceil(self.fh / self._splitter.effective_step) - 1),
         )
@@ -2327,7 +2329,9 @@ class AutoHybridExperiment(Parametrized):
         """Covariates of one series (the experiment's own, or its panel member)."""
 
         if self.exog_ is None:
-            raise ConfigurationError("A candidata usa exógenas, mas fit não recebeu X.")
+            raise ConfigurationError(
+                "The candidate uses exogenous variables, but fit did not receive X."
+            )
         if isinstance(self.exog_, ExogPanel):
             return self.exog_.frame(series_id)
         return self.exog_
@@ -2337,7 +2341,7 @@ class AutoHybridExperiment(Parametrized):
         in a panel, one ``DataFrame`` per series."""
 
         if self.exog_ is None:
-            raise ConfigurationError("O experimento não tem exógenas.")
+            raise ConfigurationError("The experiment has no exogenous variables.")
         if isinstance(self.exog_, ExogPanel):
             return self.exog_.to_frames()
         return self.exog_.to_frame()
@@ -2349,7 +2353,7 @@ class AutoHybridExperiment(Parametrized):
         if _STATES.index(self.state_) < _STATES.index(state):
             step = "fit(y)" if state == "VALIDATED" else "compare_models()"
             raise ConfigurationError(
-                f"Operação exige o experimento em {state}; estado atual: {self.state_}. "
+                f"Operation requires the experiment in {state}; estado atual: {self.state_}. "
                 f"Chame {step} primeiro."
             )
 
@@ -2377,11 +2381,11 @@ class AutoHybridExperiment(Parametrized):
 def _as_frame(y: object) -> SeriesFrame:
     if isinstance(y, pd.DataFrame):
         raise ConfigurationError(
-            "Passe uma pd.Series indexada por data (ou um SeriesFrame); para DataFrames use "
+            "Pass a date-indexed pd.Series (or a SeriesFrame); for DataFrames use "
             "SeriesFrame.from_pandas(df, target=..., date_col=...)."
         )
     if not isinstance(y, pd.Series):
-        raise ConfigurationError(f"Esperada pd.Series ou SeriesFrame; recebido {type(y).__name__}.")
+        raise ConfigurationError(f"Expected a pd.Series or SeriesFrame; got {type(y).__name__}.")
     return SeriesFrame.from_series(y)
 
 
@@ -2406,7 +2410,9 @@ def _rolling_table(
 
     if model.exog is not None:
         if rows is None:
-            raise ConfigurationError("O modelo usa exógenas: informe as do período de teste.")
+            raise ConfigurationError(
+                "The model uses exogenous variables: provide those for the test period."
+            )
         stream = model.stream()
         for timestamp, value in zip(test.timestamps, test.values, strict=True):
             stream.predict_next(rows.loc[[timestamp]] if timestamp in rows.index else None)
@@ -2459,8 +2465,8 @@ def _as_panel(
     if isinstance(y, pd.DataFrame):
         if series_col is None or date_col is None or target is None:
             raise ConfigurationError(
-                "Para um DataFrame longo informe series_col, date_col e target; para uma série "
-                "única passe uma pd.Series indexada por data."
+                "For a long DataFrame provide series_col, date_col and target; for a single "
+                "series pass a date-indexed pd.Series."
             )
         return PanelFrame.from_long(y, series_col=series_col, date_col=date_col, target=target)
     if isinstance(y, Mapping):
@@ -2479,7 +2485,7 @@ def _as_distribution(name: str, value: object) -> Distribution:
     if isinstance(value, list) and value:
         return Distribution("categorical", choices=tuple(value))
     raise ConfigurationError(
-        f"Espaço de {name!r}: use Distribution, (mínimo, máximo) ou uma lista de opções."
+        f"Space for {name!r}: use a Distribution, (min, max) or a list of options."
     )
 
 
@@ -2499,12 +2505,12 @@ def _grids(
     if not grids:
         return {}
     if not isinstance(grids, Mapping):
-        raise ConfigurationError("As grades devem mapear nome do modelo -> lista de parâmetros.")
+        raise ConfigurationError("Grids must map model name -> list of parameters.")
     out: dict[str, tuple[dict[str, Any], ...]] = {}
     for name, grid in grids.items():
         items: list[object] = [grid] if isinstance(grid, Mapping) else list(grid)
         dicts = [dict(item) for item in items if isinstance(item, Mapping)]
         if not dicts or len(dicts) != len(items):
-            raise ConfigurationError(f"A grade de {name!r} deve ser uma lista de dicionários.")
+            raise ConfigurationError(f"The grid for {name!r} must be a list of dicts.")
         out[str(name)] = tuple(dicts)
     return out

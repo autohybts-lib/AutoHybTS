@@ -164,6 +164,12 @@ Cache e segurança
 
 * Os arquivos vão para ``~/.cache/autohybts/datasets`` (ou ``AUTOHYBTS_DATA_DIR``), uma
   pasta por provedor. Nada é baixado na instalação nem no ``import``.
+* Sem acesso ao Rdatasets, ``AUTOHYBTS_RDATASETS_DIR`` (ou ``CacheManager(rdatasets_dir=...)``)
+  aponta para uma pasta com os CSV, lida antes da rede: ``<pacote>/<nome>.csv`` (o layout
+  do repositório do Rdatasets), ``<pacote>__<nome>.csv`` ou ``<nome>.csv``. O arquivo
+  entra no cache com manifesto e SHA-256 e é conferido como um download; a origem fica
+  registrada como ``local:<arquivo>``. ``get_data("lynx")`` e os demais nomes prontos
+  passam a funcionar offline.
 * Só HTTPS, só domínios aprovados por provedor, com tempo limite, poucas tentativas e
   tamanho máximo. Redirecionamentos também precisam ficar em HTTPS e nos domínios
   aprovados.

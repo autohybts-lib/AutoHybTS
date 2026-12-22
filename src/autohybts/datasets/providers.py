@@ -64,7 +64,7 @@ def regular_index(
     """Regular timestamps of ``kind`` from ``start``; synthetic start if impossible."""
 
     if kind not in _KINDS:
-        raise ConfigurationError(f"Tipo de frequência desconhecido {kind!r}.")
+        raise ConfigurationError(f"Unknown frequency kind {kind!r}.")
     if start is not None:
         try:
             return _index(kind, start, periods), "source"
@@ -77,7 +77,7 @@ def regular_index(
         return _index(kind, first, periods), "synthetic"
     except (ValueError, OverflowError, pd.errors.OutOfBoundsDatetime) as error:
         raise DataValidationError(
-            f"Série {kind} com {periods} pontos não cabe no intervalo de datas do pandas."
+            f"{kind} series with {periods} points does not fit the pandas date range."
         ) from error
 
 
@@ -88,12 +88,12 @@ def _index(kind: str, start: pd.Timestamp, periods: int) -> pd.DatetimeIndex:
                 return pd.date_range(start.floor("h"), periods=periods, freq=alias)
             except ValueError:
                 continue
-        raise ValueError("frequência horária indisponível")
+        raise ValueError("hourly frequency unavailable")
     period = pd.period_range(start=start, periods=periods, freq=_KINDS[kind])
     index = period.to_timestamp(how="start")
     # Keep inside the nanosecond range of pandas 2 (pandas 3 accepts more, CSV does not).
     if index[0].year < 1678 or index[-1].year > 2261:
-        raise OverflowError("fora do intervalo")
+        raise OverflowError("out of range")
     return pd.DatetimeIndex(index)
 
 
@@ -177,7 +177,7 @@ class M4Provider:
         with_test: bool = True,
     ) -> BenchmarkDataset | BenchmarkSeries:
         if not isinstance(with_test, bool):
-            raise ConfigurationError("with_test deve ser booleano.")
+            raise ConfigurationError("with_test must be a boolean.")
         subset = self._subset(subset)
         info = self.info(cache)
         name = _M4_SUBSETS[subset]
@@ -187,7 +187,7 @@ class M4Provider:
         train_rows = dict(_read_wide(train_path, wanted))
         test_rows = dict(_read_wide(test_path, wanted)) if test_path is not None else {}
         if series_id is not None and series_id not in train_rows:
-            raise ConfigurationError(f"Série {series_id!r} não está no M4 {subset}.")
+            raise ConfigurationError(f"Series {series_id!r} is not in M4 {subset}.")
         frames_train, frames_test, meta = [], [], []
         for sid, train_values in train_rows.items():
             test_values = test_rows[sid] if with_test else []
@@ -232,9 +232,7 @@ class M4Provider:
     def _subset(subset: str) -> str:
         key = subset.lower()
         if key not in _M4_SUBSETS:
-            raise ConfigurationError(
-                f"Subconjunto M4 desconhecido {subset!r}; opções: {list(_M4_SUBSETS)}."
-            )
+            raise ConfigurationError(f"Unknown M4 subset {subset!r}; options: {list(_M4_SUBSETS)}.")
         return key
 
 
@@ -337,7 +335,7 @@ class M3Provider:
         train, test, info = self._frames(cache)
         ids = set(info.index[info["subset"] == subset])
         if series_id is not None and series_id not in ids:
-            raise ConfigurationError(f"Série {series_id!r} não está no M3 {subset}.")
+            raise ConfigurationError(f"Series {series_id!r} is not in M3 {subset}.")
         chosen = {series_id} if series_id is not None else ids
         meta = info.loc[sorted(chosen)]
         descriptor = DatasetDescriptor(
@@ -365,9 +363,7 @@ class M3Provider:
     def _subset(self, subset: str) -> str:
         key = subset.lower()
         if key not in self.subsets:
-            raise ConfigurationError(
-                f"Subconjunto M3 desconhecido {subset!r}; opções: {self.subsets}."
-            )
+            raise ConfigurationError(f"Unknown M3 subset {subset!r}; options: {self.subsets}.")
         return key
 
 
@@ -487,21 +483,35 @@ class RdatasetsProvider:
         return table.reset_index(drop=True)
 
     def raw(self, cache: CacheManager, package: str, name: str) -> tuple[pd.DataFrame, str]:
-        """The CSV as published (no interpretation) and its URL."""
+        """The CSV as published (no interpretation) and its URL.
+
+        With ``cache.rdatasets_dir`` set (``AUTOHYBTS_RDATASETS_DIR``), a local copy is
+        used first, without the network: ``{package}/{name}.csv`` (the layout of the
+        Rdatasets repository), ``{package}__{name}.csv`` or ``{name}.csv``. It is copied
+        into the cache with a manifest and checked like a download; the URL is then
+        ``local:<file name>``.
+        """
 
         # Both names become a cache file name: refuse paths before touching the network.
-        safe_name(package, "pacote")
+        safe_name(package, "package")
         safe_name(name, "dataset")
+        filename = f"{package}__{name}.csv"
+        local = _local_csv(cache.rdatasets_dir, package, name)
+        if local is not None:
+            path = cache.import_local(
+                self.name, filename, local, license=self.license, version=self.version
+            )
+            return pd.read_csv(path), f"local:{local.name}"
         index = self.index(cache)
         # Items of a group are listed as "fdeaths (UKLungDeaths)": the name is the first word.
         items = index["Item"].astype(str).str.split(" (", n=1, regex=False).str[0]
         rows = index[(index["Package"] == package) & (items == name)]
         if rows.empty:
-            raise ConfigurationError(f"{package}/{name} não está no índice do Rdatasets.")
+            raise ConfigurationError(f"{package}/{name} is not in the Rdatasets index.")
         url = str(rows["CSV"].iloc[0])
         path = cache.fetch(
             self.name,
-            RemoteFile(url, f"{package}__{name}.csv"),
+            RemoteFile(url, filename),
             allowed_domains=self.domains,
             license=self.license,
             version=self.version,
@@ -522,23 +532,23 @@ class RdatasetsProvider:
 
         if target is None or time_col is None or frequency is None:
             raise ConfigurationError(
-                "Rdatasets é um catálogo heterogêneo: informe target, time_col e frequency "
-                "(ex.: target='value', time_col='time', frequency='MS'). Use "
-                "raw_dataset('rdatasets', ...) para ver as colunas."
+                "Rdatasets is a heterogeneous catalogue: pass target, time_col and frequency "
+                "(e.g. target='value', time_col='time', frequency='MS'). Use "
+                "raw_dataset('rdatasets', ...) to see the columns."
             )
         table, url = self.raw(cache, package, name)
         missing = [c for c in (target, time_col) if c not in table.columns]
         if missing:
             raise ConfigurationError(
-                f"Coluna(s) {missing} não existem em {package}/{name}; disponíveis: "
+                f"Column(s) {missing} do not exist in {package}/{name}; available: "
                 f"{list(table.columns)}."
             )
         index = _rd_index(table[time_col], frequency)
         series = pd.Series(table[target].to_numpy(dtype=float), index=index, name=name)
         if not series.index.is_monotonic_increasing or series.index.has_duplicates:
             raise DataValidationError(
-                f"{time_col} de {package}/{name} não está em ordem estrita; ordene antes ou "
-                "escolha outra coluna de tempo."
+                f"{time_col} of {package}/{name} is not strictly ordered; sort it first or "
+                "choose another time column."
             )
         descriptor = DatasetDescriptor(
             provider=self.name,
@@ -557,6 +567,19 @@ class RdatasetsProvider:
         return BenchmarkSeries(series, None, descriptor)
 
 
+def _local_csv(folder: Path | None, package: str, name: str) -> Path | None:
+    if folder is None:
+        return None
+    for candidate in (
+        folder / package / f"{name}.csv",
+        folder / f"{package}__{name}.csv",
+        folder / f"{name}.csv",
+    ):
+        if candidate.is_file():
+            return candidate
+    return None
+
+
 def _rd_index(column: pd.Series, frequency: str) -> pd.DatetimeIndex:
     """Timestamps from a time column: decimal years (R ``ts``) or parseable dates."""
 
@@ -564,24 +587,22 @@ def _rd_index(column: pd.Series, frequency: str) -> pd.DatetimeIndex:
         kind = _RD_KINDS.get(frequency)
         if kind not in ("yearly", "quarterly", "monthly"):
             raise ConfigurationError(
-                "Tempo numérico (anos decimais) só é convertido para frequency 'YS', 'QS' ou "
-                f"'MS'; recebido {frequency!r}."
+                "Numeric time (decimal years) is converted only for frequency 'YS', 'QS' or "
+                f"'MS'; got {frequency!r}."
             )
         start = _decimal_year(float(column.iloc[0]), kind)
         index, _ = regular_index(kind, start, len(column))
         expected = np.array([float(_year_fraction(stamp, kind)) for stamp in index], dtype=float)
         if not np.allclose(expected, column.to_numpy(dtype=float), atol=1e-6):
             raise DataValidationError(
-                "A coluna de tempo não é uma sequência regular de anos decimais na frequência "
+                "The time column is not a regular sequence of decimal years at frequency "
                 f"{frequency!r}."
             )
         return index
     try:
         return pd.DatetimeIndex(pd.to_datetime(column))
     except (ValueError, TypeError) as error:
-        raise DataValidationError(
-            f"Coluna de tempo não interpretável como data: {error}"
-        ) from error
+        raise DataValidationError(f"Time column cannot be parsed as dates: {error}") from error
 
 
 def _year_fraction(stamp: pd.Timestamp, kind: str) -> Fraction:

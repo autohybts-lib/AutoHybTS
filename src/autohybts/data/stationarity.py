@@ -122,21 +122,19 @@ def check_differencing(
         isinstance(differencing, bool) or not isinstance(differencing, int) or differencing < 0
     ):
         raise ConfigurationError(
-            f"differencing deve ser inteiro >= 0 ou 'auto'; recebido {differencing!r}."
+            f"differencing must be an integer >= 0 or 'auto'; got {differencing!r}."
         )
     if seasonal_differencing not in (0, 1) or isinstance(seasonal_differencing, bool):
         raise ConfigurationError(
-            f"seasonal_differencing deve ser 0 ou 1; recebido {seasonal_differencing!r}."
+            f"seasonal_differencing must be 0 or 1; got {seasonal_differencing!r}."
         )
     if isinstance(season_length, bool) or not isinstance(season_length, int) or season_length < 1:
-        raise ConfigurationError(
-            f"season_length deve ser inteiro >= 1; recebido {season_length!r}."
-        )
+        raise ConfigurationError(f"season_length must be an integer >= 1; got {season_length!r}.")
     if seasonal_differencing and season_length < 2:
-        raise ConfigurationError("seasonal_differencing=1 exige season_length >= 2.")
+        raise ConfigurationError("seasonal_differencing=1 requires season_length >= 2.")
     if test not in DIFFERENCING_TESTS:
         raise ConfigurationError(
-            f"differencing_test deve ser um de {list(DIFFERENCING_TESTS)}; recebido {test!r}."
+            f"differencing_test must be one of {list(DIFFERENCING_TESTS)}; got {test!r}."
         )
 
 

@@ -75,7 +75,7 @@ def test_forecasts_are_flat_and_never_negative(name: str) -> None:
 
 @pytest.mark.parametrize("name", METHODS)
 def test_negative_values_are_not_demand(name: str) -> None:
-    with pytest.raises(UnsupportedCapabilityError, match="demanda"):
+    with pytest.raises(UnsupportedCapabilityError, match="is for demand"):
         default_registry().make_base(name).fit(np.array([1.0, -1.0, 0.0, 2.0]))
 
 

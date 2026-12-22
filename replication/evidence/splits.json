@@ -1,0 +1,142 @@
+[
+  {
+    "fold_id": "search-0",
+    "layer": "search",
+    "train_start": "1700-01-01T00:00:00",
+    "origin": "1906-01-01T00:00:00",
+    "first_target": "1907-01-01T00:00:00",
+    "last_target": "1907-01-01T00:00:00",
+    "n_train": 207,
+    "horizon": 1
+  },
+  {
+    "fold_id": "search-1",
+    "layer": "search",
+    "train_start": "1700-01-01T00:00:00",
+    "origin": "1907-01-01T00:00:00",
+    "first_target": "1908-01-01T00:00:00",
+    "last_target": "1908-01-01T00:00:00",
+    "n_train": 208,
+    "horizon": 1
+  },
+  {
+    "fold_id": "search-2",
+    "layer": "search",
+    "train_start": "1700-01-01T00:00:00",
+    "origin": "1908-01-01T00:00:00",
+    "first_target": "1909-01-01T00:00:00",
+    "last_target": "1909-01-01T00:00:00",
+    "n_train": 209,
+    "horizon": 1
+  },
+  {
+    "fold_id": "search-3",
+    "layer": "search",
+    "train_start": "1700-01-01T00:00:00",
+    "origin": "1909-01-01T00:00:00",
+    "first_target": "1910-01-01T00:00:00",
+    "last_target": "1910-01-01T00:00:00",
+    "n_train": 210,
+    "horizon": 1
+  },
+  {
+    "fold_id": "search-4",
+    "layer": "search",
+    "train_start": "1700-01-01T00:00:00",
+    "origin": "1910-01-01T00:00:00",
+    "first_target": "1911-01-01T00:00:00",
+    "last_target": "1911-01-01T00:00:00",
+    "n_train": 211,
+    "horizon": 1
+  },
+  {
+    "fold_id": "search-5",
+    "layer": "search",
+    "train_start": "1700-01-01T00:00:00",
+    "origin": "1911-01-01T00:00:00",
+    "first_target": "1912-01-01T00:00:00",
+    "last_target": "1912-01-01T00:00:00",
+    "n_train": 212,
+    "horizon": 1
+  },
+  {
+    "fold_id": "search-6",
+    "layer": "search",
+    "train_start": "1700-01-01T00:00:00",
+    "origin": "1912-01-01T00:00:00",
+    "first_target": "1913-01-01T00:00:00",
+    "last_target": "1913-01-01T00:00:00",
+    "n_train": 213,
+    "horizon": 1
+  },
+  {
+    "fold_id": "select-0",
+    "layer": "select",
+    "train_start": "1700-01-01T00:00:00",
+    "origin": "1913-01-01T00:00:00",
+    "first_target": "1914-01-01T00:00:00",
+    "last_target": "1914-01-01T00:00:00",
+    "n_train": 214,
+    "horizon": 1
+  },
+  {
+    "fold_id": "select-1",
+    "layer": "select",
+    "train_start": "1700-01-01T00:00:00",
+    "origin": "1914-01-01T00:00:00",
+    "first_target": "1915-01-01T00:00:00",
+    "last_target": "1915-01-01T00:00:00",
+    "n_train": 215,
+    "horizon": 1
+  },
+  {
+    "fold_id": "select-2",
+    "layer": "select",
+    "train_start": "1700-01-01T00:00:00",
+    "origin": "1915-01-01T00:00:00",
+    "first_target": "1916-01-01T00:00:00",
+    "last_target": "1916-01-01T00:00:00",
+    "n_train": 216,
+    "horizon": 1
+  },
+  {
+    "fold_id": "select-3",
+    "layer": "select",
+    "train_start": "1700-01-01T00:00:00",
+    "origin": "1916-01-01T00:00:00",
+    "first_target": "1917-01-01T00:00:00",
+    "last_target": "1917-01-01T00:00:00",
+    "n_train": 217,
+    "horizon": 1
+  },
+  {
+    "fold_id": "select-4",
+    "layer": "select",
+    "train_start": "1700-01-01T00:00:00",
+    "origin": "1917-01-01T00:00:00",
+    "first_target": "1918-01-01T00:00:00",
+    "last_target": "1918-01-01T00:00:00",
+    "n_train": 218,
+    "horizon": 1
+  },
+  {
+    "fold_id": "select-5",
+    "layer": "select",
+    "train_start": "1700-01-01T00:00:00",
+    "origin": "1918-01-01T00:00:00",
+    "first_target": "1919-01-01T00:00:00",
+    "last_target": "1919-01-01T00:00:00",
+    "n_train": 219,
+    "horizon": 1
+  },
+  {
+    "fold_id": "select-6",
+    "layer": "select",
+    "train_start": "1700-01-01T00:00:00",
+    "origin": "1919-01-01T00:00:00",
+    "first_target": "1920-01-01T00:00:00",
+    "last_target": "1920-01-01T00:00:00",
+    "n_train": 220,
+    "horizon": 1
+  }
+]

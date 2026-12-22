@@ -42,9 +42,9 @@ __all__ = [
 
 def _smoothing(name: str, value: object) -> float:
     if isinstance(value, bool) or not isinstance(value, int | float):
-        raise ConfigurationError(f"{name} deve ser numérico; recebido {value!r}.")
+        raise ConfigurationError(f"{name} must be numeric; got {value!r}.")
     if not 0.0 < float(value) <= 1.0:
-        raise ConfigurationError(f"{name} deve estar em (0, 1]; recebido {value!r}.")
+        raise ConfigurationError(f"{name} must be in (0, 1]; got {value!r}.")
     return float(value)
 
 
@@ -84,7 +84,8 @@ class _DemandForecaster(ForecasterBase):
     def _check_demand(self, y: FloatArray) -> None:
         if (y < 0).any():
             raise UnsupportedCapabilityError(
-                f"{type(self).__name__} é para demanda (valores >= 0); o treino tem negativos."
+                f"{type(self).__name__} is for demand (values >= 0); "
+                "the training data has negatives."
             )
         self.profile_ = demand_profile(y)
 
