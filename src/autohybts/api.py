@@ -68,4 +68,4 @@ class AutoHybridForecaster(Parametrized):
 
     def _fitted(self) -> None:
         if not hasattr(self, "model_"):
-            raise ConfigurationError("Chame fit(y) antes.")
+            raise ConfigurationError("Call fit(y) first.")

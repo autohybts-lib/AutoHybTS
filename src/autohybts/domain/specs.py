@@ -72,10 +72,10 @@ class ModelSpec:
 
     def __post_init__(self) -> None:
         if not isinstance(self.name, str) or not self.name:
-            raise ConfigurationError("ModelSpec precisa de um nome.")
+            raise ConfigurationError("ModelSpec needs a name.")
         params = json.loads(self.params_json)
         if not isinstance(params, dict):
-            raise ConfigurationError("Parâmetros de ModelSpec devem ser um objeto JSON.")
+            raise ConfigurationError("ModelSpec parameters must be a JSON object.")
         object.__setattr__(self, "params_json", canonical_json(params))
 
     @classmethod
@@ -113,9 +113,9 @@ class ExogFeature:
 
     def __post_init__(self) -> None:
         if not isinstance(self.column, str) or not self.column:
-            raise ConfigurationError("A coluna exógena deve ter um nome não vazio.")
+            raise ConfigurationError("The exogenous column must have a non-empty name.")
         if isinstance(self.lag, bool) or not isinstance(self.lag, int) or self.lag < 0:
-            raise ConfigurationError(f"lag deve ser inteiro >= 0; recebido {self.lag!r}.")
+            raise ConfigurationError(f"lag must be an integer >= 0; got {self.lag!r}.")
 
     @property
     def name(self) -> str:
@@ -186,24 +186,22 @@ class CandidateSpec:
 
     def __post_init__(self) -> None:
         if self.strategy not in STRATEGIES:
-            raise ConfigurationError(
-                f"Estratégia desconhecida {self.strategy!r}; opções: {STRATEGIES}."
-            )
+            raise ConfigurationError(f"Unknown strategy {self.strategy!r}; options: {STRATEGIES}.")
         if self.variant not in PROTOCOL_VARIANTS:
-            raise ConfigurationError(f"Variante deve ser 'A' ou 'B'; recebido {self.variant!r}.")
+            raise ConfigurationError(f"Variant must be 'A' or 'B'; got {self.variant!r}.")
         if self.strategy == "dynamic_selection" and self.variant != "B":
             raise ConfigurationError(
-                "A seleção dinâmica só existe na variante B: em A não há observação nova entre "
-                "os passos para escolher o especialista."
+                "Dynamic selection exists only in variant B: in A there is no new "
+                "observation between steps to choose the expert."
             )
         if not isinstance(self.family, str) or not self.family:
-            raise ConfigurationError("CandidateSpec precisa de uma família.")
+            raise ConfigurationError("CandidateSpec needs a family.")
         object.__setattr__(self, "members", tuple(self.members))
         if not all(isinstance(member, ModelSpec) for member in self.members):
-            raise ConfigurationError("members deve conter apenas ModelSpec.")
+            raise ConfigurationError("members must contain only ModelSpec.")
         options = json.loads(self.options_json)
         if not isinstance(options, dict):
-            raise ConfigurationError("options de CandidateSpec deve ser um objeto JSON.")
+            raise ConfigurationError("CandidateSpec options must be a JSON object.")
         if self.strategy == "ensemble" and options.get("method") in ENSEMBLE_DEFAULTS:
             options = {**ENSEMBLE_DEFAULTS[options["method"]], **options}
         object.__setattr__(self, "options_json", canonical_json(options))
@@ -217,42 +215,43 @@ class CandidateSpec:
     def _validate_exog(self) -> None:
         exog = tuple(sorted(set(self.exog)))
         if not all(isinstance(f, ExogFeature) for f in exog):
-            raise ConfigurationError("exog deve conter apenas ExogFeature.")
+            raise ConfigurationError("exog must contain only ExogFeature.")
         if exog and self.strategy not in EXOG_STRATEGIES:
             raise ConfigurationError(
-                f"A estratégia {self.strategy} não recebe exógenas; opções: {EXOG_STRATEGIES}."
+                f"Strategy {self.strategy} takes no exogenous data; options: {EXOG_STRATEGIES}."
             )
         object.__setattr__(self, "exog", exog)
 
     def _validate_components(self) -> None:
         components = tuple(self.components)
         if not all(isinstance(c, CandidateSpec) for c in components):
-            raise ConfigurationError("components deve conter apenas CandidateSpec.")
+            raise ConfigurationError("components must contain only CandidateSpec.")
         strategy = self.strategy
         if strategy not in _COMPOSITIONS:
             if components:
-                raise ConfigurationError(f"Candidata {strategy} não aceita components.")
+                raise ConfigurationError(f"Candidate {strategy} does not accept components.")
             return
         if self.base != COMPOSITE_BASE:
             raise ConfigurationError(
-                f"{strategy} usa base=COMPOSITE_BASE; os modelos ficam em components."
+                f"{strategy} uses base=COMPOSITE_BASE; the models go in components."
             )
         if any(c.variant != self.variant for c in components):
-            raise ConfigurationError("Todos os componentes devem ter a variante da composição.")
+            raise ConfigurationError("All components must have the composition's variant.")
         if strategy == "ensemble":
             if not 2 <= len(components) <= MAX_COMPONENTS:
                 raise ConfigurationError(
-                    f"Um ensemble tem de 2 a {MAX_COMPONENTS} componentes; recebidos "
-                    f"{len(components)}."
+                    f"An ensemble has 2 to {MAX_COMPONENTS} components; got {len(components)}."
                 )
             if len({c.candidate_id for c in components}) != len(components):
-                raise ConfigurationError("Componentes repetidos no ensemble.")
+                raise ConfigurationError("Repeated components in the ensemble.")
             components = tuple(sorted(components, key=lambda c: c.candidate_id))
         elif len(components) != 1:
-            raise ConfigurationError("residual_composite corrige exatamente um componente.")
+            raise ConfigurationError("residual_composite corrects exactly one component.")
         object.__setattr__(self, "components", components)
         if self.depth > MAX_DEPTH:
-            raise ConfigurationError(f"Composição com {self.depth} níveis; o máximo é {MAX_DEPTH}.")
+            raise ConfigurationError(
+                f"Composition with {self.depth} levels; the maximum is {MAX_DEPTH}."
+            )
 
     @property
     def depth(self) -> int:
@@ -287,46 +286,48 @@ class CandidateSpec:
         strategy = self.strategy
         if strategy in ("standalone", "fixed_combination", "ensemble"):
             if given:
-                raise ConfigurationError(f"Candidata {strategy} não aceita {given}.")
+                raise ConfigurationError(f"Candidate {strategy} does not accept {given}.")
         elif strategy == "decomposition":
             for name in ("corrector", "window_size"):
                 if residual[name] is None:
                     raise ConfigurationError(
-                        f"Decomposição exige {name} (modelo da parte volátil)."
+                        f"Decomposition requires {name} (model of the volatile part)."
                     )
             extra = [name for name in ("alpha", "residual_source") if residual[name] is not None]
             if extra:
-                raise ConfigurationError(f"Decomposição não usa {extra}.")
+                raise ConfigurationError(f"Decomposition does not use {extra}.")
         else:
             if missing:
-                raise ConfigurationError(f"Candidata residual exige {missing}.")
+                raise ConfigurationError(f"Residual candidate requires {missing}.")
             if self.residual_source not in RESIDUAL_SOURCES:
                 raise ConfigurationError(
-                    f"Fonte residual desconhecida {self.residual_source!r}; opções: "
+                    f"Unknown residual source {self.residual_source!r}; options: "
                     f"{RESIDUAL_SOURCES}."
                 )
         if strategy == "residual_combination":
             if not self.members:
                 raise ConfigurationError(
-                    "residual_combination exige ao menos um corretor em members."
+                    "residual_combination requires at least one corrector in members."
                 )
             names = [self.corrector, *self.members]
             if len(set(names)) != len(names):
-                raise ConfigurationError("Corretores repetidos na combinação.")
+                raise ConfigurationError("Repeated correctors in the combination.")
         elif strategy == "residual_multistage":
             if not 1 <= len(self.members) <= MAX_STAGES - 1:
                 raise ConfigurationError(
-                    f"residual_multistage tem de 2 a {MAX_STAGES} estágios: informe de 1 a "
-                    f"{MAX_STAGES - 1} corretores extras em members."
+                    f"residual_multistage has 2 to {MAX_STAGES} stages: give 1 to "
+                    f"{MAX_STAGES - 1} extra correctors in members."
                 )
         elif strategy == "fixed_combination":
             if not self.members:
-                raise ConfigurationError("fixed_combination exige ao menos um membro além da base.")
+                raise ConfigurationError(
+                    "fixed_combination requires at least one member besides the base."
+                )
             names = [self.base, *self.members]
             if len(set(names)) != len(names):
-                raise ConfigurationError("Membros repetidos na combinação.")
+                raise ConfigurationError("Repeated members in the combination.")
         elif self.members and strategy not in ("dynamic_selection", "residual_combination"):
-            raise ConfigurationError(f"Candidata {strategy} não aceita members.")
+            raise ConfigurationError(f"Candidate {strategy} does not accept members.")
         allowed = {
             "decomposition": {"method", "ma_window", "period"},
             "fixed_combination": {"weights"},
@@ -337,35 +338,35 @@ class CandidateSpec:
         }.get(strategy, set())
         unknown = set(options) - allowed
         if unknown:
-            raise ConfigurationError(f"Opções desconhecidas para {strategy}: {sorted(unknown)}.")
+            raise ConfigurationError(f"Unknown options for {strategy}: {sorted(unknown)}.")
         if strategy == "decomposition":
             method = options.get("method")
             if method not in DECOMPOSITION_METHODS:
                 raise ConfigurationError(
-                    f"Decomposição exige method em {DECOMPOSITION_METHODS}; recebido {method!r}."
+                    f"Decomposition requires method in {DECOMPOSITION_METHODS}; got {method!r}."
                 )
             if method == "stl" and self.variant != "A":
                 raise ConfigurationError(
-                    "A STL só existe na variante A: refazê-la a cada observação custaria uma "
-                    "decomposição por passo, e mantê-la fixa defasaria o componente."
+                    "STL exists only in variant A: redoing it at each observation would cost one "
+                    "decomposition per step, and keeping it fixed would make the component lag."
                 )
             period = options.get("period")
             if method == "stl" and (
                 isinstance(period, bool) or not isinstance(period, int) or period < 2
             ):
-                raise ConfigurationError("A STL exige period inteiro >= 2 nas opções.")
+                raise ConfigurationError("STL requires an integer period >= 2 in the options.")
             ma_window = options.get("ma_window")
             if ma_window is not None and (
                 isinstance(ma_window, bool) or not isinstance(ma_window, int) or ma_window < 1
             ):
-                raise ConfigurationError("ma_window deve ser inteiro >= 1 ou None.")
+                raise ConfigurationError("ma_window must be an integer >= 1 or None.")
         if strategy == "residual_multistage" and "stages" in options:
             _check_stages(options["stages"], len(self.members))
         if strategy == "dynamic_selection" and options.get("method", "dref") not in (
             "dref",
             "local",
         ):
-            raise ConfigurationError("Seleção dinâmica exige method 'dref' ou 'local'.")
+            raise ConfigurationError("Dynamic selection requires method 'dref' or 'local'.")
         if strategy == "ensemble":
             _check_ensemble_options(options, len(self.components))
         if (
@@ -373,7 +374,7 @@ class CandidateSpec:
             and options.get("weights") not in COMBINATION_WEIGHTS
         ):
             raise ConfigurationError(
-                f"fixed_combination exige weights em {COMBINATION_WEIGHTS}; recebido "
+                f"fixed_combination requires weights in {COMBINATION_WEIGHTS}; got "
                 f"{options.get('weights')!r}."
             )
 
@@ -528,13 +529,13 @@ class CandidateSpec:
             )
         if self.strategy == "fixed_combination":
             names = " | ".join(spec.label for spec in (self.base, *self.members))
-            return f"combinação[{names}; {self.options['weights']}]"
+            return f"combination[{names}; {self.options['weights']}]"
         if self.strategy == "decomposition" and self.corrector is not None:
             options = self.options
             method = options["method"]
             if method == "ma":
                 window = options.get("ma_window")
-                method = f"ma({'curtose' if window is None else window})"
+                method = f"ma({'kurtosis' if window is None else window})"
             return f"{method}: {self.base.label} | {self.corrector.label} [w={self.window_size}]"
         if self.strategy == "residual_combination" and self.corrector is not None:
             pool = " | ".join(s.label for s in (self.corrector, *self.members))
@@ -558,7 +559,7 @@ class CandidateSpec:
             extra = "; ".join(
                 ", ".join(f"{k}={v}" for k, v in sorted(stage.items())) or "=" for stage in stages
             )
-            correctors += f" {{estágios: {extra}}}"
+            correctors += f" {{stages: {extra}}}"
         return (
             f"{self.base.label} + {correctors} "
             f"[w={self.window_size}, alpha={self.alpha}, {self.residual_source}]"
@@ -568,21 +569,19 @@ class CandidateSpec:
 def _check_ensemble_options(options: dict[str, Any], n_components: int) -> None:
     method = options.get("method")
     if method not in ENSEMBLE_METHODS:
-        raise ConfigurationError(
-            f"ensemble exige method em {ENSEMBLE_METHODS}; recebido {method!r}."
-        )
+        raise ConfigurationError(f"ensemble requires method in {ENSEMBLE_METHODS}; got {method!r}.")
     if "trim" in options and method != "trimmed_mean":
-        raise ConfigurationError("trim só vale para method='trimmed_mean'.")
+        raise ConfigurationError("trim applies only to method='trimmed_mean'.")
     if "shrinkage" in options and method != "nnls":
-        raise ConfigurationError("shrinkage só vale para method='nnls'.")
+        raise ConfigurationError("shrinkage applies only to method='nnls'.")
     if method == "trimmed_mean":
         trim = options["trim"]
         if isinstance(trim, bool) or not isinstance(trim, int | float) or not 0 < trim < 0.5:
-            raise ConfigurationError("trim deve estar em (0, 0.5).")
+            raise ConfigurationError("trim must be in (0, 0.5).")
         if n_components < 3:
-            raise ConfigurationError("A média aparada precisa de ao menos 3 componentes.")
+            raise ConfigurationError("The trimmed mean needs at least 3 components.")
     if method == "median" and n_components < 3:
-        raise ConfigurationError("A mediana precisa de ao menos 3 componentes (com 2 é a média).")
+        raise ConfigurationError("The median needs at least 3 components (with 2 it is the mean).")
     if method == "nnls":
         shrinkage = options["shrinkage"]
         if (
@@ -590,7 +589,7 @@ def _check_ensemble_options(options: dict[str, Any], n_components: int) -> None:
             or not isinstance(shrinkage, int | float)
             or not 0 <= shrinkage <= 1
         ):
-            raise ConfigurationError("shrinkage deve estar em [0, 1].")
+            raise ConfigurationError("shrinkage must be in [0, 1].")
 
 
 _STAGE_KEYS: Final = frozenset({"window_size", "alpha", "residual_source"})
@@ -601,24 +600,24 @@ def _check_stages(stages: object, n_extra: int) -> None:
 
     if not isinstance(stages, list) or len(stages) != n_extra:
         raise ConfigurationError(
-            f"options['stages'] deve ter um dicionário por estágio extra ({n_extra})."
+            f"options['stages'] must have one dict per extra stage ({n_extra})."
         )
     for stage in stages:
         if not isinstance(stage, dict) or not set(stage) <= _STAGE_KEYS:
             raise ConfigurationError(
-                f"Cada estágio aceita só {sorted(_STAGE_KEYS)}; recebido {stage!r}."
+                f"Each stage accepts only {sorted(_STAGE_KEYS)}; got {stage!r}."
             )
         window = stage.get("window_size")
         if window is not None and (
             isinstance(window, bool) or not isinstance(window, int) or window < 1
         ):
-            raise ConfigurationError("window_size do estágio deve ser inteiro >= 1.")
+            raise ConfigurationError("Stage window_size must be an integer >= 1.")
         alpha = stage.get("alpha")
         if alpha is not None and (isinstance(alpha, bool) or not isinstance(alpha, int | float)):
-            raise ConfigurationError("alpha do estágio deve ser numérico.")
+            raise ConfigurationError("Stage alpha must be numeric.")
         source = stage.get("residual_source")
         if source is not None and source not in RESIDUAL_SOURCES:
-            raise ConfigurationError(f"Fonte residual desconhecida no estágio: {source!r}.")
+            raise ConfigurationError(f"Unknown residual source in stage: {source!r}.")
 
 
 def trial_key(

@@ -37,11 +37,11 @@ _FLOOR: Final = 1e-8
 def check_preprocessing(transform: object, outliers: object) -> None:
     if transform is not None and transform not in TRANSFORMS:
         raise ConfigurationError(
-            f"transform deve ser None ou um de {list(TRANSFORMS)}; recebido {transform!r}."
+            f"transform must be None or one of {list(TRANSFORMS)}; got {transform!r}."
         )
     if outliers is not None and outliers not in OUTLIER_METHODS:
         raise ConfigurationError(
-            f"outliers deve ser None ou um de {list(OUTLIER_METHODS)}; recebido {outliers!r}."
+            f"outliers must be None or one of {list(OUTLIER_METHODS)}; got {outliers!r}."
         )
 
 

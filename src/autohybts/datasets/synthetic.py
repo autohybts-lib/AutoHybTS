@@ -60,7 +60,7 @@ def _commodity_price_daily(
     """
 
     if shock_at is not None and not 0 < shock_at < 1:
-        raise ConfigurationError("shock_at deve estar entre 0 e 1 (ou ser None).")
+        raise ConfigurationError("shock_at must be between 0 and 1 (or None).")
     rng = np.random.default_rng(seed)
     t = np.arange(n)
     start = n if shock_at is None else int(n * shock_at)
@@ -94,10 +94,17 @@ def get_data(name: str, **kwargs: Any) -> pd.Series:
       with ``test_size`` equal to the benchmark horizon.
     * Well-known Rdatasets series by short name (``"ozone"``, ``"air_passengers"`` ...,
       see ``NAMED_SERIES``; case is ignored), downloaded the same way.
+    * ``"gbp_usd_weekly"``: the weekly pound/dollar rate of Zhang (2003), 1980 to 1993
+      (731 Wednesdays, in levels), rebuilt from the Federal Reserve H.10 mirror and checked
+      against a pinned SHA-256 (``datasets.exchange.load_gbp_usd_weekly``).
     """
 
     if name in SYNTHETIC:
         return SYNTHETIC[name](**kwargs)
+    if name.lower() == "gbp_usd_weekly":
+        from autohybts.datasets.exchange import load_gbp_usd_weekly
+
+        return load_gbp_usd_weekly(**kwargs)
     named = NAMED_SERIES.get(name.lower())
     if named is not None:
         from autohybts.datasets.catalog import load_dataset
@@ -123,13 +130,14 @@ def get_data(name: str, **kwargs: Any) -> pd.Series:
             match = listing[listing["series_id"] == series_id]
             subset = None if match.empty else str(match["subset"].iloc[0])
         if subset is None:
-            raise ConfigurationError(f"Série {series_id!r} não encontrada no {provider.upper()}.")
+            raise ConfigurationError(f"Series {series_id!r} not found in {provider.upper()}.")
         loaded = load_benchmark(provider, subset, series_id=series_id, **kwargs)
         return loaded.full()  # type: ignore[union-attr]
     raise ConfigurationError(
-        f"Dataset {name!r} não disponível; offline: {sorted(SYNTHETIC)}; nomes prontos: "
-        f"{sorted(NAMED_SERIES)}; benchmarks: 'm4:<id>' (ex.: 'm4:D1') ou 'm3:<id>' "
-        "(ex.: 'm3:N1402'). Outras séries do Rdatasets: load_dataset('rdatasets', ...)."
+        f"Dataset {name!r} not available; offline: {sorted(SYNTHETIC)}; named series: "
+        f"{sorted(NAMED_SERIES)}, 'gbp_usd_weekly'; benchmarks: 'm4:<id>' (e.g. 'm4:D1') "
+        "or 'm3:<id>' (e.g. 'm3:N1402'). Other Rdatasets series: "
+        "load_dataset('rdatasets', ...)."
     )
 
 

@@ -61,7 +61,7 @@ def test_from_pandas_with_datetime_index() -> None:
 
 def test_from_pandas_reports_missing_columns() -> None:
     data = pd.DataFrame({"date": pd.date_range("2024-01-01", periods=3, freq="D"), "v": 1.0})
-    with pytest.raises(ConfigurationError, match=r"'sales'.*Disponíveis"):
+    with pytest.raises(ConfigurationError, match=r"'sales'.*Available"):
         SeriesFrame.from_pandas(data, target="sales", date_col="date")
 
 
@@ -73,12 +73,12 @@ def test_period_index_is_converted() -> None:
 
 
 def test_non_temporal_index_is_rejected() -> None:
-    with pytest.raises(DataValidationError, match="índice temporal"):
+    with pytest.raises(DataValidationError, match="time index"):
         SeriesFrame.from_series(pd.Series([1.0, 2.0, 3.0]))
 
 
 def test_declared_frequency_must_match() -> None:
-    with pytest.raises(DataValidationError, match="não é regular"):
+    with pytest.raises(DataValidationError, match="not regular"):
         SeriesFrame.from_series(daily(), frequency="W")
 
 
@@ -125,5 +125,5 @@ def test_from_pandas_without_dates_needs_a_temporal_index() -> None:
 
 
 def test_two_dimensional_values_are_rejected() -> None:
-    with pytest.raises(DataValidationError, match="unidimensional"):
+    with pytest.raises(DataValidationError, match="one-dimensional"):
         SeriesFrame.from_arrays(pd.date_range("2024-01-01", periods=2), [[1.0], [2.0]])

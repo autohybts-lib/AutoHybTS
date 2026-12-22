@@ -16,16 +16,16 @@ def normalize_lags(lags: int | Sequence[int]) -> tuple[int, ...]:
     """``L`` means lags ``1..L``; a sequence is kept in the given order."""
 
     if isinstance(lags, bool):
-        raise ConfigurationError("`lags` deve ser inteiro ou sequência de inteiros.")
+        raise ConfigurationError("`lags` must be an integer or a sequence of integers.")
     if isinstance(lags, int):
         if lags <= 0:
-            raise ConfigurationError(f"Número de lags deve ser positivo; recebido {lags}.")
+            raise ConfigurationError(f"The number of lags must be positive; got {lags}.")
         return tuple(range(1, lags + 1))
     normalized = tuple(lags)
     if not normalized:
-        raise ConfigurationError("A lista de lags está vazia.")
+        raise ConfigurationError("The list of lags is empty.")
     if any(isinstance(lag, bool) or not isinstance(lag, int) or lag <= 0 for lag in normalized):
-        raise ConfigurationError(f"Lags devem ser inteiros positivos; recebido {list(normalized)}.")
+        raise ConfigurationError(f"Lags must be positive integers; got {list(normalized)}.")
     if len(set(normalized)) != len(normalized):
         raise ConfigurationError(f"Lags duplicados: {list(normalized)}.")
     return normalized
@@ -41,7 +41,7 @@ def lag_matrix(
     max_lag = max(lag_values)
     if array.size <= max_lag:
         raise InsufficientHistoryError(
-            f"Série com {array.size} pontos é curta demais para lags até {max_lag}."
+            f"Series with {array.size} points is too short for lags up to {max_lag}."
         )
     targets = np.arange(max_lag, array.size)
     features = np.column_stack([array[targets - lag] for lag in lag_values])
@@ -55,7 +55,7 @@ def latest_lags(values: npt.ArrayLike, lags: int | Sequence[int]) -> npt.NDArray
     lag_values = normalize_lags(lags)
     if array.size < max(lag_values):
         raise InsufficientHistoryError(
-            f"Histórico com {array.size} pontos é curto demais para lags até {max(lag_values)}."
+            f"History with {array.size} points is too short for lags up to {max(lag_values)}."
         )
     return np.array([array[array.size - lag] for lag in lag_values], dtype=np.float64)
 
@@ -63,5 +63,5 @@ def latest_lags(values: npt.ArrayLike, lags: int | Sequence[int]) -> npt.NDArray
 def _as_vector(values: npt.ArrayLike) -> npt.NDArray[np.float64]:
     array = np.asarray(values, dtype=np.float64)
     if array.ndim != 1:
-        raise ConfigurationError(f"Esperado vetor 1-D; recebido shape {array.shape}.")
+        raise ConfigurationError(f"Expected a 1-D vector; got shape {array.shape}.")
     return array

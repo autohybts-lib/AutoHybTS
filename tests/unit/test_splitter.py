@@ -74,7 +74,7 @@ def test_required_length_is_exact() -> None:
     # 14 (2 * horizon train) + 2 * 7 + 3 * 7 + 2
     assert splitter.required_length == 51
     assert len(splitter.plan(frame(51)).search_origins) == 2
-    with pytest.raises(InsufficientHistoryError, match="exige ao menos 51"):
+    with pytest.raises(InsufficientHistoryError, match="needs at least 51"):
         splitter.plan(frame(50))
 
 
@@ -112,7 +112,7 @@ def test_plan_accessors() -> None:
 def test_foreign_origin_is_rejected() -> None:
     splitter = TemporalSplitter(horizon=4, n_search_folds=1, n_select_folds=1)
     plan_a, plan_b = splitter.plan(frame(20)), splitter.plan(frame(25))
-    with pytest.raises(ConfigurationError, match="não pertence"):
+    with pytest.raises(ConfigurationError, match="does not belong"):
         plan_a.target_values(plan_b.select_origins[0])
 
 
@@ -172,7 +172,7 @@ def test_origins_by_layer() -> None:
     assert plan.origins("search") == plan.search_origins
     assert plan.origins("select") == plan.select_origins
     assert plan.origins() == plan.search_origins + plan.select_origins
-    with pytest.raises(ConfigurationError, match="Camada"):
+    with pytest.raises(ConfigurationError, match="Unknown layer"):
         plan.origins("test")
 
 

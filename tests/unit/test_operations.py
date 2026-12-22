@@ -65,7 +65,7 @@ def test_promote_refuses_unknown_models_and_stages(tmp_path: Path, models) -> No
     store = registered(tmp_path, models[0])
     with pytest.raises(ConfigurationError, match="stage"):
         store.promote(models[0].model_id, "staging")
-    with pytest.raises(ConfigurationError, match="não está registrado"):
+    with pytest.raises(ConfigurationError, match="is not registered"):
         store.promote("0" * 64)
 
 
@@ -88,7 +88,7 @@ def test_register_refuses_another_models_artifact(tmp_path: Path, models) -> Non
     first, second = models
     store = ExperimentStore(tmp_path / "ops.db")
     path = save_model(first, tmp_path / "first")
-    with pytest.raises(ArtifactCompatibilityError, match="não é deste modelo"):
+    with pytest.raises(ArtifactCompatibilityError, match="does not belong to this model"):
         store.register_model(second, path, name="price")
     with pytest.raises(ConfigurationError, match="name"):
         store.register_model(first, path, name="")
@@ -125,7 +125,7 @@ def test_operation_inputs_are_validated(tmp_path: Path, models) -> None:
     store = registered(tmp_path, model)
     with pytest.raises(ConfigurationError, match="y_pred"):
         store.log_forecasts(model.model_id, pd.DataFrame({"timestamp": []}))
-    with pytest.raises(ConfigurationError, match="não está registrado"):
+    with pytest.raises(ConfigurationError, match="is not registered"):
         store.log_forecasts("0" * 64, model.predict(1))
     with pytest.raises(ConfigurationError, match="DatetimeIndex"):
         store.log_actuals("s", pd.Series([1.0]))

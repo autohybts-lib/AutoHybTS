@@ -35,14 +35,15 @@ def training_rows(
         origin = int(targets[i]) - 1
         if int(np.max(available[i - window : i])) > origin:
             raise TemporalLeakageError(
-                f"Janela do alvo {int(targets[i])} usa resíduo disponível só depois da origem."
+                f"Window of target {int(targets[i])} uses a residual available only after "
+                "the origin."
             )
         rows.append(residuals[i - window : i])
         labels.append(residuals[i])
         origins.append(origin)
     if not rows:
         raise InsufficientHistoryError(
-            f"Nenhuma janela contígua de {window} resíduos entre {len(series)} resíduos."
+            f"No contiguous window of {window} residuals among {len(series)} residuals."
         )
     return np.vstack(rows), np.asarray(labels), np.asarray(origins, dtype=np.int64)
 
@@ -53,14 +54,14 @@ def latest_window(series: ResidualSeries, window: int, origin: int) -> npt.NDArr
     _check_window(window)
     if len(series) < window:
         raise InsufficientHistoryError(
-            f"Janela de {window} resíduos pedida com apenas {len(series)} disponíveis."
+            f"Window of {window} residuals requested with only {len(series)} available."
         )
     targets = series.targets[-window:]
     if int(np.max(series.available_at[-window:])) > origin:
-        raise TemporalLeakageError(f"Janela da origem {origin} contém resíduo posterior a ela.")
+        raise TemporalLeakageError(f"Window of origin {origin} contains a residual later than it.")
     if int(targets[-1]) != origin or int(targets[-1] - targets[0]) != window - 1:
         raise InsufficientHistoryError(
-            f"Os últimos {window} resíduos não formam uma janela contígua terminando na origem "
+            f"The last {window} residuals do not form a contiguous window ending at origin "
             f"{origin}."
         )
     return np.array(series.residuals[-window:], dtype=np.float64)
@@ -68,4 +69,4 @@ def latest_window(series: ResidualSeries, window: int, origin: int) -> npt.NDArr
 
 def _check_window(window: int) -> None:
     if isinstance(window, bool) or not isinstance(window, int) or window < 1:
-        raise ConfigurationError(f"window_size deve ser inteiro >= 1; recebido {window!r}.")
+        raise ConfigurationError(f"window_size must be an integer >= 1; got {window!r}.")

@@ -73,7 +73,7 @@ class SearchEngine:
         progress: Progress | None = None,
     ) -> None:
         if isinstance(max_workers, bool) or not isinstance(max_workers, int) or max_workers < 1:
-            raise ConfigurationError("max_workers deve ser inteiro >= 1.")
+            raise ConfigurationError("max_workers must be an integer >= 1.")
         self.evaluator = evaluator
         self.space = space
         self.guard = guard
@@ -105,7 +105,7 @@ class SearchEngine:
     def run(self, plan: TemporalPlan | PanelPlan) -> SearchResult:
         ensure_not_sealed(plan)
         if not isinstance(plan, TemporalPlan | PanelPlan):
-            raise ConfigurationError("A busca exige um TemporalPlan ou PanelPlan.")
+            raise ConfigurationError("The search requires a TemporalPlan or PanelPlan.")
         registry = self.evaluator.registry
         started = self.clock()
         limit = self.guard.max_wall_time_s
@@ -115,12 +115,12 @@ class SearchEngine:
         if not any(eligible(r, self.metric, self.guard.require_full_pairing) for r in bases):
             if state.stopped:
                 raise CoverageError(
-                    "O prazo max_wall_time_s acabou antes de algum modelo-base válido ser "
-                    "avaliado; aumente o prazo ou use só o orçamento por quantidade."
+                    "The max_wall_time_s deadline ran out before any valid base model was "
+                    "evaluated; raise the deadline or use only the count budget."
                 )
             raise CoverageError(
-                "Nenhum modelo-base produziu previsões válidas em todas as origens de busca; "
-                "não há candidata para selecionar."
+                "No base model produced valid forecasts at every search origin; "
+                "there is no candidate to select."
             )
         retained = retain_bases(
             bases,
@@ -265,9 +265,9 @@ class SearchEngine:
             if proposal.skip_reason is not None:
                 status, reason = "SKIPPED_CAPABILITY", proposal.skip_reason
             elif candidate.candidate_id in state.seen:
-                status, reason = "DUPLICATE", "candidate_id já avaliado"
+                status, reason = "DUPLICATE", "candidate_id already evaluated"
             elif state.stopped:
-                status, reason = "STOPPED", "max_wall_time_s atingido"
+                status, reason = "STOPPED", "max_wall_time_s reached"
             elif len(admitted) >= self.guard.max_candidates_per_stage:
                 status, reason = "PRUNED_BUDGET", "max_candidates_per_stage"
             elif state.evaluated + len(admitted) >= self.guard.max_trials_total - reserve:
@@ -291,7 +291,7 @@ class SearchEngine:
                 state.stopped = True
                 state.seen.discard(proposal.candidate.candidate_id)
                 state.ledger.append(
-                    _entry(proposal, "STOPPED", "max_wall_time_s atingido antes de iniciar")
+                    _entry(proposal, "STOPPED", "max_wall_time_s reached before starting")
                 )
                 continue
             result, cached, seconds = outcome
@@ -332,13 +332,13 @@ class SearchEngine:
         stage = proposals[0].stage
         names = {
             "S0": "S0 bases",
-            "S2": "S2 resíduos",
-            "S3": "S3 refino",
-            "SX": "SX exógenas",
-            "S4": "S4 avançadas",
+            "S2": "S2 residuals",
+            "S3": "S3 refinement",
+            "SX": "SX exogenous",
+            "S4": "S4 other structures",
         }
         outcomes: list[tuple[EvaluationResult, bool, float] | None] = []
-        with self.progress.bar(len(proposals), f"busca {names.get(stage, stage)}") as bar:
+        with self.progress.bar(len(proposals), f"search {names.get(stage, stage)}") as bar:
             if self.max_workers == 1:
                 for proposal in proposals:
                     outcomes.append(one(proposal))

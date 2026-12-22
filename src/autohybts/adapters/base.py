@@ -123,14 +123,16 @@ class ForecasterBase(Parametrized, ABC):
         values = _training_vector(y)
         exog = None if X is None else exog_matrix(X, values.size)
         if exog is not None and not self.accepts_exog:
-            raise UnsupportedCapabilityError(f"{type(self).__name__} não aceita exógenas.")
+            raise UnsupportedCapabilityError(
+                f"{type(self).__name__} does not accept exogenous variables."
+            )
         if values.size < self.min_train_size:
             raise InsufficientHistoryError(
-                f"{type(self).__name__} exige ao menos {self.min_train_size} observações de "
-                f"treino; recebidas {values.size}."
+                f"{type(self).__name__} needs at least {self.min_train_size} training "
+                f"observations; got {values.size}."
             )
         self._is_fitted = False
-        with candidate_errors(self, "ajuste"):
+        with candidate_errors(self, "fit"):
             if exog is None:
                 self._fit(values)
             else:
@@ -143,36 +145,36 @@ class ForecasterBase(Parametrized, ABC):
 
     def predict(self, horizon: int, context: TemporalContext) -> FloatArray:
         if not self._is_fitted:
-            raise ConfigurationError(f"{type(self).__name__} precisa de fit antes de predict.")
+            raise ConfigurationError(f"{type(self).__name__} needs fit before predict.")
         if isinstance(horizon, bool) or not isinstance(horizon, int | np.integer) or horizon < 1:
-            raise ConfigurationError(f"horizon deve ser inteiro >= 1; recebido {horizon!r}.")
+            raise ConfigurationError(f"horizon must be an integer >= 1; got {horizon!r}.")
         if not isinstance(context, TemporalContext):
-            raise ConfigurationError("predict exige um TemporalContext.")
+            raise ConfigurationError("predict needs a TemporalContext.")
         if context.observed.size < self.min_history:
             raise InsufficientHistoryError(
-                f"{type(self).__name__} exige ao menos {self.min_history} observações no "
-                f"contexto; recebidas {context.observed.size}."
+                f"{type(self).__name__} needs at least {self.min_history} observations in the "
+                f"context; got {context.observed.size}."
             )
         n_exog = int(getattr(self, "n_exog_", 0))
         if n_exog:
             if context.exog is None or context.exog.shape[1] != n_exog:
                 raise ConfigurationError(
-                    f"{type(self).__name__} foi ajustado com {n_exog} exógena(s); o contexto "
-                    "precisa das mesmas colunas."
+                    f"{type(self).__name__} was fitted with {n_exog} exogenous column(s); "
+                    "the context needs the same columns."
                 )
             future = context.exog_future(int(horizon))
-            with candidate_errors(self, "previsão"):
+            with candidate_errors(self, "prediction"):
                 raw = self._predict_exog(
                     int(horizon), context.observed, context.exog_history, future
                 )
         else:
-            with candidate_errors(self, "previsão"):
+            with candidate_errors(self, "prediction"):
                 raw = self._predict(int(horizon), context.observed)
         forecast = np.asarray(raw, dtype=np.float64)
         if forecast.shape != (horizon,) or not np.isfinite(forecast).all():
             raise CandidateFitError(
-                f"{type(self).__name__} produziu previsão inválida (shape {forecast.shape}, "
-                "ou valores não finitos)."
+                f"{type(self).__name__} produced an invalid forecast (shape {forecast.shape}, "
+                "or non-finite values)."
             )
         return forecast
 
@@ -187,14 +189,18 @@ class ForecasterBase(Parametrized, ABC):
     def _fit_exog(self, y: FloatArray, X: FloatArray) -> None:
         """Learn from ``y`` and the exogenous rows ``X`` (one per value of ``y``)."""
 
-        raise UnsupportedCapabilityError(f"{type(self).__name__} não aceita exógenas.")
+        raise UnsupportedCapabilityError(
+            f"{type(self).__name__} does not accept exogenous variables."
+        )
 
     def _predict_exog(
         self, horizon: int, history: FloatArray, exog_history: FloatArray, exog_future: FloatArray
     ) -> FloatArray:
         """Forecast with the exogenous rows of ``history`` and of the next ``horizon`` dates."""
 
-        raise UnsupportedCapabilityError(f"{type(self).__name__} não aceita exógenas.")
+        raise UnsupportedCapabilityError(
+            f"{type(self).__name__} does not accept exogenous variables."
+        )
 
 
 def exog_matrix(X: npt.ArrayLike, rows: int) -> FloatArray:
@@ -203,15 +209,16 @@ def exog_matrix(X: npt.ArrayLike, rows: int) -> FloatArray:
     try:
         values = np.array(X, dtype=np.float64)
     except (TypeError, ValueError) as error:
-        raise DataValidationError("As exógenas devem ser numéricas.") from error
+        raise DataValidationError("Exogenous variables must be numeric.") from error
     if values.ndim == 1:
         values = values.reshape(-1, 1)
     if values.ndim != 2 or values.shape[0] != rows or values.shape[1] == 0:
         raise DataValidationError(
-            f"As exógenas devem ter {rows} linhas e ao menos uma coluna; recebido {values.shape}."
+            f"Exogenous variables must have {rows} rows and at least one "
+            f"column; got {values.shape}."
         )
     if not np.isfinite(values).all():
-        raise DataValidationError("As exógenas contêm valores ausentes ou não finitos.")
+        raise DataValidationError("Exogenous variables contain missing or non-finite values.")
     return values
 
 
@@ -219,11 +226,11 @@ def _training_vector(y: npt.ArrayLike) -> FloatArray:
     try:
         values = np.array(y, dtype=np.float64)
     except (TypeError, ValueError) as error:
-        raise DataValidationError("O treino deve ser numérico.") from error
+        raise DataValidationError("Training data must be numeric.") from error
     if values.ndim != 1:
-        raise DataValidationError(f"O treino deve ser 1-D; recebido shape {values.shape}.")
+        raise DataValidationError(f"Training data must be 1-D; got shape {values.shape}.")
     if not np.isfinite(values).all():
-        raise DataValidationError("O treino contém valores ausentes ou não finitos.")
+        raise DataValidationError("Training data contains missing or non-finite values.")
     return values
 
 
@@ -237,5 +244,5 @@ def candidate_errors(model: object, stage: str) -> Iterator[None]:
         raise
     except Exception as error:
         raise CandidateFitError(
-            f"{type(model).__name__} falhou na {stage}: {type(error).__name__}: {error}"
+            f"{type(model).__name__} failed during {stage}: {type(error).__name__}: {error}"
         ) from error

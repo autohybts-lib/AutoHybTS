@@ -101,11 +101,11 @@ class ModelRegistry:
         ]
         if missing or not isinstance(probe, BaseForecaster):
             raise ConfigurationError(
-                f"O modelo {name!r} não cumpre o contrato BaseForecaster; faltam: {missing}."
+                f"Model {name!r} does not satisfy the BaseForecaster contract; missing: {missing}."
             )
         if capabilities.in_sample_fitted and not callable(getattr(probe, "fitted_values", None)):
             raise ConfigurationError(
-                f"{name!r} declara in_sample_fitted mas não implementa fitted_values()."
+                f"{name!r} declares in_sample_fitted but does not implement fitted_values()."
             )
         self._add(
             ModelEntry(
@@ -148,7 +148,7 @@ class ModelRegistry:
         probe = self._probe(name, factory, params)
         if not isinstance(probe, ResidualCorrector):
             raise ConfigurationError(
-                f"O corretor {name!r} não cumpre o contrato ResidualCorrector "
+                f"Corrector {name!r} does not satisfy the ResidualCorrector contract "
                 "(fit, predict_next, clone, get_params)."
             )
         self._add(
@@ -176,7 +176,7 @@ class ModelRegistry:
         require(entry.requires)
         corrector = entry.factory({**entry.default_params, **dict(params or {})})
         if not isinstance(corrector, ResidualCorrector):
-            raise ConfigurationError(f"A fábrica de {name!r} não devolveu um ResidualCorrector.")
+            raise ConfigurationError(f"The factory of {name!r} did not return a ResidualCorrector.")
         return corrector
 
     def make_base(self, name: str, params: Mapping[str, Any] | None = None) -> BaseForecaster:
@@ -186,16 +186,16 @@ class ModelRegistry:
         require(entry.requires)
         model = entry.factory({**entry.default_params, **dict(params or {})})
         if not isinstance(model, BaseForecaster):
-            raise ConfigurationError(f"A fábrica de {name!r} não devolveu um BaseForecaster.")
+            raise ConfigurationError(f"The factory of {name!r} did not return a BaseForecaster.")
         return model
 
     def entry(self, name: str, kind: ModelKind = "base") -> ModelEntry:
         try:
             return self._entries[(kind, name)]
         except KeyError:
-            available = ", ".join(self.names(kind)) or "nenhum"
+            available = ", ".join(self.names(kind)) or "none"
             raise ConfigurationError(
-                f"Modelo {name!r} ({kind}) não registrado. Disponíveis: {available}."
+                f"Model {name!r} ({kind}) is not registered. Available: {available}."
             ) from None
 
     def names(self, kind: ModelKind = "base", family: str | None = None) -> tuple[str, ...]:
@@ -254,7 +254,7 @@ class ModelRegistry:
         key = (entry.kind, entry.name)
         if key in self._entries and not replace:
             raise ConfigurationError(
-                f"{entry.name!r} já está registrado; use replace=True para substituir."
+                f"{entry.name!r} is already registered; use replace=True to replace it."
             )
         self._entries[key] = entry
 
@@ -262,10 +262,10 @@ class ModelRegistry:
     def _probe(name: str, factory: Factory, params: Mapping[str, Any]) -> Any:
         if not isinstance(name, str) or not _NAME.match(name):
             raise ConfigurationError(
-                f"Nome de modelo inválido {name!r}: use minúsculas, dígitos e '_'."
+                f"Invalid model name {name!r}: use lowercase letters, digits and '_'."
             )
         if not callable(factory):
-            raise ConfigurationError(f"A fábrica de {name!r} não é chamável.")
+            raise ConfigurationError(f"The factory of {name!r} is not callable.")
         return factory(params)
 
 
@@ -296,46 +296,46 @@ def default_registry() -> ModelRegistry:
         "naive",
         lambda p: NaiveForecaster(**p),
         family="statistical",
-        description="Repete o último valor observado.",
+        description="Repeats the last observed value.",
     )
     registry.register_base(
         "seasonal_naive",
         lambda p: SeasonalNaiveForecaster(**p),
         family="statistical",
-        description="Repete a última temporada (season_length).",
+        description="Repeats the last season (season_length).",
     )
     # Extra baselines (plano de ensembles F1a); not in the default search space.
     registry.register_base(
         "historic_average",
         lambda p: HistoricAverageForecaster(**p),
         family="statistical",
-        description="Média do treino (parâmetro congelado).",
+        description="Training mean (frozen parameter).",
     )
     registry.register_base(
         "window_average",
         lambda p: WindowAverageForecaster(**p),
         family="statistical",
-        description="Média das últimas window observações.",
+        description="Mean of the last window observations.",
     )
     registry.register_base(
         "seasonal_window_average",
         lambda p: SeasonalWindowAverageForecaster(**p),
         family="statistical",
-        description="Média de cada posição sazonal nas últimas window temporadas.",
+        description="Mean of each seasonal position over the last window seasons.",
     )
     registry.register_base(
         "random_walk_drift",
         lambda p: RandomWalkWithDriftForecaster(**p),
         family="statistical",
-        description="Passeio aleatório com drift: último valor + h · variação média do treino.",
+        description="Random walk with drift: last value + h · mean training change.",
     )
     # Intermittent demand (L08): their own family, out of the default search space; the
     # family enters the selection chain only when one of them is a base of the search.
     for name, factory, description in (
-        ("croston_sba", CrostonSBAForecaster, "Croston-SBA: tamanho / intervalo entre demandas."),
-        ("tsb", TSBForecaster, "TSB: probabilidade de demanda × tamanho."),
-        ("adida", AdidaForecaster, "ADIDA: suavização em blocos de k períodos."),
-        ("imapa", ImapaForecaster, "IMAPA: média do ADIDA nos níveis 1..k."),
+        ("croston_sba", CrostonSBAForecaster, "Croston-SBA: size / interval between demands."),
+        ("tsb", TSBForecaster, "TSB: demand probability × size."),
+        ("adida", AdidaForecaster, "ADIDA: smoothing on buckets of k periods."),
+        ("imapa", ImapaForecaster, "IMAPA: mean of ADIDA over levels 1..k."),
     ):
         registry.register_base(
             name,
@@ -348,20 +348,20 @@ def default_registry() -> ModelRegistry:
         lambda p: ExponentialSmoothingForecaster(**p),
         family="statistical",
         capabilities=Capabilities(requires_extra="stats"),
-        description="Suavização exponencial aditiva (Holt, Holt-Winters, amortecida; statsmodels).",
+        description="Additive exponential smoothing (Holt, Holt-Winters, damped; statsmodels).",
     )
     registry.register_base(
         "harmonic_regression",
         lambda p: HarmonicRegressionForecaster(**p),
         family="statistical",
-        description="Regressão harmônica dinâmica: tendência + Fourier de vários períodos + AR.",
+        description="Dynamic harmonic regression: trend + multi-period Fourier + AR.",
     )
     # Nixtla StatsForecast (F1d): extra `nixtla-stats`, out of the default search space.
     for name, description in (
-        ("sf_auto_arima", "AutoARIMA do StatsForecast (ordem automática, sazonal)."),
-        ("sf_auto_ets", "AutoETS do StatsForecast (erro, tendência e sazonalidade automáticos)."),
-        ("sf_auto_theta", "AutoTheta do StatsForecast (variantes do método Theta)."),
-        ("sf_auto_ces", "AutoCES do StatsForecast (suavização exponencial complexa)."),
+        ("sf_auto_arima", "StatsForecast AutoARIMA (automatic order, seasonal)."),
+        ("sf_auto_ets", "StatsForecast AutoETS (automatic error, trend and seasonality)."),
+        ("sf_auto_theta", "StatsForecast AutoTheta (Theta method variants)."),
+        ("sf_auto_ces", "StatsForecast AutoCES (complex exponential smoothing)."),
     ):
         registry.register_base(
             name,
@@ -375,7 +375,7 @@ def default_registry() -> ModelRegistry:
         lambda p: ArimaForecaster(**p),
         family="statistical",
         capabilities=Capabilities(in_sample_fitted=True, requires_extra="stats", accepts_exog=True),
-        description="ARIMA (statsmodels); ordem automática por KPSS e AIC; ARIMAX com exógenas.",
+        description="ARIMA (statsmodels); automatic order via KPSS and AIC; ARIMAX with exogenous.",
     )
     # Opt-in (DS1): out of the default search space until measured on M3/M4.
     registry.register_base(
@@ -384,31 +384,31 @@ def default_registry() -> ModelRegistry:
         family="statistical",
         capabilities=Capabilities(in_sample_fitted=True, requires_extra="stats", accepts_exog=True),
         description=(
-            "ARIMA sazonal (statsmodels); D pela força sazonal, d por KPSS, "
-            "(p, q, P, Q) por AICc em busca stepwise; SARIMAX com exógenas."
+            "Seasonal ARIMA (statsmodels); D from seasonal strength, d via KPSS, "
+            "(p, q, P, Q) by AICc in a stepwise search; SARIMAX with exogenous."
         ),
     )
     lag_models = {
-        "linear": ("linear", True, "Regressão linear sobre lags."),
-        "knn": ("kernel", True, "k vizinhos mais próximos sobre lags."),
-        "svm": ("kernel", True, "SVR sobre lags."),
-        "tree": ("tree", True, "Árvore de decisão sobre lags."),
-        "random_forest": ("tree", False, "Floresta aleatória sobre lags."),
-        "mlp": ("neural", False, "Perceptron multicamadas sobre lags."),
+        "linear": ("linear", True, "Linear regression on lags."),
+        "knn": ("kernel", True, "k nearest neighbours on lags."),
+        "svm": ("kernel", True, "SVR on lags."),
+        "tree": ("tree", True, "Decision tree on lags."),
+        "random_forest": ("tree", False, "Random forest on lags."),
+        "mlp": ("neural", False, "Multilayer perceptron on lags."),
         # Opt-in additions of the ensemble plan (L07, F1c); not in the default search space.
-        "ridge_regression": ("linear", True, "Regressão Ridge sobre lags."),
-        "lasso_regression": ("linear", True, "Regressão Lasso sobre lags."),
-        "elastic_net_regression": ("linear", True, "Elastic Net sobre lags."),
-        "extra_trees_regressor": ("tree", False, "Árvores extremamente aleatórias sobre lags."),
+        "ridge_regression": ("linear", True, "Ridge regression on lags."),
+        "lasso_regression": ("linear", True, "Lasso regression on lags."),
+        "elastic_net_regression": ("linear", True, "Elastic Net on lags."),
+        "extra_trees_regressor": ("tree", False, "Extremely randomized trees on lags."),
         "hist_gradient_boosting": (
             "tree",
             False,
-            "HistGradientBoosting (scikit-learn) sobre lags.",
+            "HistGradientBoosting (scikit-learn) on lags.",
         ),
-        "adaboost_r2": ("tree", False, "AdaBoost.R2 (scikit-learn) sobre lags."),
-        "lightgbm_regressor": ("tree", False, "LightGBM sobre lags (extra boosting)."),
-        "xgboost_regressor": ("tree", False, "XGBoost sobre lags (extra boosting)."),
-        "catboost_regressor": ("tree", False, "CatBoost sobre lags (extra boosting)."),
+        "adaboost_r2": ("tree", False, "AdaBoost.R2 (scikit-learn) on lags."),
+        "lightgbm_regressor": ("tree", False, "LightGBM on lags (boosting extra)."),
+        "xgboost_regressor": ("tree", False, "XGBoost on lags (boosting extra)."),
+        "catboost_regressor": ("tree", False, "CatBoost on lags (boosting extra)."),
     }
     for name, (family, deterministic, description) in lag_models.items():
         registry.register_base(
@@ -423,17 +423,17 @@ def default_registry() -> ModelRegistry:
             description=description,
         )
     for name, (deterministic, description) in {
-        "linear": (True, "Regressão linear sobre janelas de resíduos."),
-        "knn": (True, "k vizinhos mais próximos sobre janelas de resíduos."),
-        "mlp": (False, "Perceptron multicamadas sobre janelas de resíduos."),
-        "svm": (True, "SVR sobre janelas de resíduos."),
-        "tree": (True, "Árvore de decisão sobre janelas de resíduos."),
-        "random_forest": (False, "Floresta aleatória sobre janelas de resíduos."),
-        "hist_gradient_boosting": (False, "HistGradientBoosting sobre janelas de resíduos."),
-        "adaboost_r2": (False, "AdaBoost.R2 sobre janelas de resíduos."),
-        "lightgbm_regressor": (False, "LightGBM sobre janelas de resíduos (extra boosting)."),
-        "xgboost_regressor": (False, "XGBoost sobre janelas de resíduos (extra boosting)."),
-        "catboost_regressor": (False, "CatBoost sobre janelas de resíduos (extra boosting)."),
+        "linear": (True, "Linear regression on residual windows."),
+        "knn": (True, "k nearest neighbours on residual windows."),
+        "mlp": (False, "Multilayer perceptron on residual windows."),
+        "svm": (True, "SVR on residual windows."),
+        "tree": (True, "Decision tree on residual windows."),
+        "random_forest": (False, "Random forest on residual windows."),
+        "hist_gradient_boosting": (False, "HistGradientBoosting on residual windows."),
+        "adaboost_r2": (False, "AdaBoost.R2 on residual windows."),
+        "lightgbm_regressor": (False, "LightGBM on residual windows (extra boosting)."),
+        "xgboost_regressor": (False, "XGBoost on residual windows (extra boosting)."),
+        "catboost_regressor": (False, "CatBoost on residual windows (extra boosting)."),
     }.items():
         registry.register_corrector(
             name,
@@ -449,11 +449,11 @@ def default_registry() -> ModelRegistry:
     # Residual sequence correctors (F1e): a time-series model of the residual series that
     # forecasts the whole horizon; only the additive hybrid (and its stages) can use them.
     for name, model, description in (
-        ("arima_sequence", "arima", "ARIMA sobre a série de resíduos (horizonte inteiro)."),
+        ("arima_sequence", "arima", "ARIMA on the residual series (whole horizon)."),
         (
             "exponential_smoothing_sequence",
             "exponential_smoothing",
-            "Suavização exponencial sobre a série de resíduos (horizonte inteiro).",
+            "Exponential smoothing on the residual series (whole horizon).",
         ),
     ):
         registry.register_corrector(
@@ -474,7 +474,7 @@ def _statsforecast_factory(model: str) -> Factory:
 
     def factory(params: Mapping[str, Any]) -> StatsForecastForecaster:
         if params.get("model", model) != model:
-            raise ConfigurationError(f"O modelo {model!r} não aceita model={params['model']!r}.")
+            raise ConfigurationError(f"Model {model!r} does not accept model={params['model']!r}.")
         return StatsForecastForecaster(**{**params, "model": model})
 
     return factory
@@ -486,7 +486,7 @@ def _sequence_factory(model: str) -> Factory:
     def factory(params: Mapping[str, Any]) -> SequenceCorrector:
         if params.get("model", model) != model:
             raise ConfigurationError(
-                f"O corretor de {model!r} não aceita model={params['model']!r}."
+                f"The corrector of {model!r} does not accept model={params['model']!r}."
             )
         return SequenceCorrector(**{**params, "model": model})
 
@@ -504,7 +504,7 @@ def _corrector_factory(estimator: str) -> Factory:
     def factory(params: Mapping[str, Any]) -> SklearnCorrector:
         if params.get("estimator", estimator) != estimator:
             raise ConfigurationError(
-                f"O corretor {estimator!r} não aceita estimator={params['estimator']!r}."
+                f"Corrector {estimator!r} does not accept estimator={params['estimator']!r}."
             )
         return SklearnCorrector(**{**params, "estimator": estimator})
 
@@ -518,7 +518,7 @@ def _lag_factory(estimator: str) -> Factory:
         # get_params() includes `estimator`, so it may come back in params.
         if params.get("estimator", estimator) != estimator:
             raise ConfigurationError(
-                f"O modelo {estimator!r} não aceita estimator={params['estimator']!r}."
+                f"Model {estimator!r} does not accept estimator={params['estimator']!r}."
             )
         return LagRegressionForecaster(**{**params, "estimator": estimator})
 

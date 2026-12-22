@@ -38,12 +38,12 @@ def test_correctors_are_deterministic_and_clonable(estimator: str) -> None:
 def test_window_shape_must_match() -> None:
     X, y = ar_windows()
     corrector = SklearnCorrector().fit(X, y)
-    with pytest.raises(ConfigurationError, match="Janela"):
+    with pytest.raises(ConfigurationError, match="Window with shape"):
         corrector.predict_next([1.0, 2.0])
 
 
 def test_predict_before_fit() -> None:
-    with pytest.raises(ConfigurationError, match="fit antes"):
+    with pytest.raises(ConfigurationError, match="needs fit before"):
         SklearnCorrector().predict_next([1.0])
 
 
@@ -76,7 +76,7 @@ def test_fit_warnings_are_recorded_not_emitted() -> None:
 
 
 def test_unknown_corrector() -> None:
-    with pytest.raises(ConfigurationError, match="Corretor desconhecido"):
+    with pytest.raises(ConfigurationError, match="Unknown corrector"):
         SklearnCorrector("arima")
 
 

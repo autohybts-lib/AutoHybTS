@@ -154,17 +154,17 @@ def benchmark_cases(
 
     if development_only:
         if name != "m4" or subset != "daily":
-            raise ConfigurationError("development_only está disponível somente para M4 diário.")
+            raise ConfigurationError("development_only is available only for M4 daily.")
         yield from _m4_development_cases(subset, n_series, seed, series_ids, development_tail)
         return
     if development_tail is not None:
-        raise ConfigurationError("development_tail exige development_only=True.")
+        raise ConfigurationError("development_tail requires development_only=True.")
     bench = load_benchmark(name, subset)
     if not isinstance(bench, BenchmarkDataset):  # pragma: no cover - guaranteed without series_id
-        raise ConfigurationError("load_benchmark devolveu uma série; esperado um conjunto.")
+        raise ConfigurationError("load_benchmark returned one series; expected a dataset.")
     ids = list(bench.series_ids)
     if series_ids is None and n_series > len(ids):
-        raise ConfigurationError("Mais séries solicitadas do que disponíveis no benchmark.")
+        raise ConfigurationError("More series requested than available in the benchmark.")
     rng = np.random.default_rng(seed)
     chosen = (
         list(series_ids)
@@ -172,7 +172,7 @@ def benchmark_cases(
         else rng.choice(ids, size=min(n_series, len(ids)), replace=False).tolist()
     )
     if len(set(chosen)) != len(chosen) or any(sid not in ids for sid in chosen):
-        raise ConfigurationError("IDs de séries duplicados ou ausentes no benchmark.")
+        raise ConfigurationError("Duplicate series IDs or IDs missing from the benchmark.")
     for sid in chosen:
         series = bench.series(str(sid))
         assert series.test is not None
@@ -196,28 +196,28 @@ def _m4_development_cases(
 ) -> Iterator[AblationCase]:
     """Cost pilot: fetch only official training data and reserve a development tail."""
     if tail is not None and (isinstance(tail, bool) or not isinstance(tail, int) or tail < 1):
-        raise ConfigurationError("development_tail deve ser inteiro positivo.")
+        raise ConfigurationError("development_tail must be a positive integer.")
     provider = M4Provider()
     cache = CacheManager()
     available = provider.list(cache, subset)["series_id"].tolist()
     if series_ids is None and n_series > len(available):
-        raise ConfigurationError("Mais séries solicitadas do que disponíveis no benchmark.")
+        raise ConfigurationError("More series requested than available in the benchmark.")
     chosen = (
         list(series_ids)
         if series_ids is not None
         else np.random.default_rng(seed).choice(available, size=n_series, replace=False).tolist()
     )
     if not chosen or len(set(chosen)) != len(chosen) or any(sid not in available for sid in chosen):
-        raise ConfigurationError("IDs de séries duplicados ou ausentes no benchmark.")
+        raise ConfigurationError("Duplicate series IDs or IDs missing from the benchmark.")
     for sid in chosen:
         series = provider.load(cache, subset, series_id=sid, with_test=False)
         if isinstance(series, BenchmarkDataset):
-            raise ConfigurationError("Esperada uma série de treinamento do M4.")
+            raise ConfigurationError("Expected an M4 training series.")
         original_length = len(series.train)
         values = series.train if tail is None else series.train.iloc[-tail:]
         horizon = series.descriptor.horizon
         if horizon is None or len(values) <= horizon:
-            raise DataValidationError("Treino insuficiente para o bloco de desenvolvimento.")
+            raise DataValidationError("Not enough training data for the development block.")
         audit = _development_audit(values)
         source = {
             **series.descriptor.to_dict(),
@@ -267,7 +267,7 @@ def _development_audit(values: pd.Series) -> dict[str, Any]:
         or not regular
         or not audit["chronological"]
     ):
-        raise DataValidationError(f"Auditoria dos dados de desenvolvimento bloqueada: {audit}.")
+        raise DataValidationError(f"Development data audit blocked: {audit}.")
     if audit["constant"]:
         audit["status"] = "READY_WITH_WARNINGS"
     return audit
@@ -503,20 +503,22 @@ def run_ablation(
     cases = list(cases)
     seeds = tuple(seeds)
     if any(isinstance(seed, bool) or not isinstance(seed, int) for seed in seeds):
-        raise ConfigurationError("Sementes devem ser inteiros.")
+        raise ConfigurationError("Seeds must be integers.")
     if isinstance(outer_folds, bool) or not isinstance(outer_folds, int) or outer_folds < 1:
-        raise ConfigurationError("outer_folds deve ser inteiro positivo.")
+        raise ConfigurationError("outer_folds must be a positive integer.")
     if not cases or not seeds:
-        raise ConfigurationError("Informe ao menos uma série e uma semente.")
+        raise ConfigurationError("Pass at least one series and one seed.")
     if len({case.series_id for case in cases}) != len(cases) or len(set(seeds)) != len(seeds):
-        raise ConfigurationError("Séries e sementes não podem conter duplicatas.")
+        raise ConfigurationError("Series and seeds cannot contain duplicates.")
     if on_error not in ("raise", "record"):
-        raise ConfigurationError("on_error deve ser 'raise' ou 'record'.")
+        raise ConfigurationError("on_error must be 'raise' or 'record'.")
     if (resume and checkpoint is None) or (retry_failed and not resume):
-        raise ConfigurationError("Retomada exige checkpoint; retry_failed exige resume=True.")
+        raise ConfigurationError(
+            "Resuming requires a checkpoint; retry_failed requires resume=True."
+        )
     if space and space.get("registry") is not None and checkpoint is not None:
         raise ConfigurationError(
-            "Checkpoint não admite registry customizado sem identidade de código."
+            "Checkpoint does not accept a custom registry without a code identity."
         )
     protocol = json_safe(ablation_protocol(cases, seeds, budget, space, outer_folds))
     if configuration is not None:
@@ -537,7 +539,7 @@ def run_ablation(
             for seed in seeds
         }
         if set(states) - set(plan.values()):
-            raise ConfigurationError("Checkpoint contém casos fora do plano.")
+            raise ConfigurationError("Checkpoint contains cases outside the plan.")
         for (sid, seed), key in plan.items():
             if key not in states:
                 states[key] = {
@@ -558,13 +560,13 @@ def run_ablation(
                 or state["status"]
                 not in ("PENDING", "RUNNING", "SUCCEEDED", "FAILED", "SKIPPED", "INTERRUPTED")
             ):
-                raise ConfigurationError("Identidade ou estado de caso inválido no checkpoint.")
+                raise ConfigurationError("Invalid case identity or state in the checkpoint.")
             if state["status"] == "SUCCEEDED" and (
                 len(state["rows"]) != len(PROCEDURES)
                 or {row["procedure"] for row in state["rows"]} != set(PROCEDURES)
                 or any(row["series_id"] != sid or row["seed"] != seed for row in state["rows"])
             ):
-                raise ConfigurationError("Resultado concluído incompleto no checkpoint.")
+                raise ConfigurationError("Incomplete finished result in the checkpoint.")
         for case in cases:
             for seed in seeds:
                 key = plan[case.series_id, seed]
@@ -598,7 +600,7 @@ def run_ablation(
                         case, seed, budget, space, outer_folds, snapshot_callback=collect
                     )
                     if {row["procedure"] for row in rows} != set(PROCEDURES) or len(rows) != 4:
-                        raise ConfigurationError("Caso não produziu os quatro procedimentos.")
+                        raise ConfigurationError("Case did not produce the four procedures.")
                     state.update(status="SUCCEEDED", rows=json_safe(rows), columns=list(rows[0]))
                 except BaseException as error:
                     interrupted = isinstance(error, (KeyboardInterrupt, SystemExit))
@@ -727,7 +729,7 @@ def ablation_protocol(
     """
 
     if budget not in PRESETS:
-        raise ConfigurationError(f"Preset desconhecido {budget!r}; opções: {sorted(PRESETS)}.")
+        raise ConfigurationError(f"Unknown preset {budget!r}; options: {sorted(PRESETS)}.")
     settings = {**DEFAULT_SPACE, **(space or {}), "budget": budget}
     experiment = AutoHybridExperiment(**settings)
     metrics = [metric.name for metric in resolve_metrics(experiment.metrics)]
@@ -795,7 +797,7 @@ def ablation_report(table: pd.DataFrame, by: str | None = None) -> pd.DataFrame:
 
     if by is not None:
         if by not in table.columns:
-            raise ConfigurationError(f"Coluna {by!r} ausente na tabela da ablação.")
+            raise ConfigurationError(f"Column {by!r} missing from the ablation table.")
         blocks = {key: ablation_report(group) for key, group in table.groupby(by, sort=True)}
         return pd.concat(blocks, names=[by])
     table = table.copy()
@@ -841,9 +843,9 @@ def ablation_uncertainty(
     """
 
     if isinstance(n_boot, bool) or not isinstance(n_boot, int) or n_boot < 1:
-        raise ConfigurationError("n_boot deve ser inteiro positivo.")
+        raise ConfigurationError("n_boot must be a positive integer.")
     if not 0 < level < 1:
-        raise ConfigurationError("level deve estar em (0, 1).")
+        raise ConfigurationError("level must be in (0, 1).")
     table = table.copy()
     table["gain_vs_base"] = _finite_gains(table["gain_vs_base"])
     per_series = table.groupby(["procedure", "series_id"])["gain_vs_base"].median()
@@ -910,17 +912,15 @@ def _study_config(raw: dict[str, Any]) -> dict[str, Any]:
         "development_tail",
     }
     if set(raw) - allowed:
-        raise ConfigurationError(
-            f"Campos desconhecidos no protocolo: {sorted(set(raw) - allowed)}."
-        )
+        raise ConfigurationError(f"Unknown fields in the protocol: {sorted(set(raw) - allowed)}.")
     if raw.get("schema", CONFIG_SCHEMA) != CONFIG_SCHEMA:
-        raise ConfigurationError("Esquema de configuração de ablação desconhecido.")
+        raise ConfigurationError("Unknown ablation configuration schema.")
     preset = raw.get("preset", "demo")
     if preset not in ("demo", "research"):
-        raise ConfigurationError("preset deve ser 'demo' ou 'research'.")
+        raise ConfigurationError("preset must be 'demo' or 'research'.")
     space = raw.get("space", {})
     if not isinstance(space, dict):
-        raise ConfigurationError("space deve ser um objeto JSON.")
+        raise ConfigurationError("space must be a JSON object.")
     reserved = {
         "fh",
         "test_size",
@@ -932,7 +932,7 @@ def _study_config(raw: dict[str, Any]) -> dict[str, Any]:
     }
     accepted = set(inspect.signature(AutoHybridExperiment).parameters) - reserved
     if set(space) - accepted:
-        raise ConfigurationError(f"Parâmetros inválidos em space: {sorted(set(space) - accepted)}.")
+        raise ConfigurationError(f"Invalid parameters in space: {sorted(set(space) - accepted)}.")
     AutoHybridExperiment(**space)._selection_policy()
     config = {
         "schema": CONFIG_SCHEMA,
@@ -948,11 +948,11 @@ def _study_config(raw: dict[str, Any]) -> dict[str, Any]:
     }
     fold = config["space"]["fold"]
     if not (fold == "auto" or (isinstance(fold, int) and not isinstance(fold, bool) and fold > 0)):
-        raise ConfigurationError("fold deve ser auto ou inteiro positivo.")
+        raise ConfigurationError("fold must be auto or a positive integer.")
     if config["dataset"] not in ("synthetic", "m4-daily", "m3-monthly"):
-        raise ConfigurationError("dataset deve ser synthetic, m4-daily ou m3-monthly.")
+        raise ConfigurationError("dataset must be synthetic, m4-daily or m3-monthly.")
     if "development_only" in config and not isinstance(config["development_only"], bool):
-        raise ConfigurationError("development_only deve ser booleano.")
+        raise ConfigurationError("development_only must be a boolean.")
     if config.get("development_only") and config["dataset"] != "m4-daily":
         raise ConfigurationError("O piloto development_only requer dataset m4-daily.")
     if "development_tail" in config:
@@ -963,11 +963,13 @@ def _study_config(raw: dict[str, Any]) -> dict[str, Any]:
             or not isinstance(tail, int)
             or tail < 1
         ):
-            raise ConfigurationError("development_tail exige development_only e inteiro positivo.")
+            raise ConfigurationError(
+                "development_tail requires development_only and a positive integer."
+            )
     for name in ("series", "outer_folds"):
         value = config[name]
         if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-            raise ConfigurationError(f"{name} deve ser inteiro positivo.")
+            raise ConfigurationError(f"{name} must be a positive integer.")
     seeds = config["seeds"]
     if (
         not isinstance(seeds, list)
@@ -975,15 +977,15 @@ def _study_config(raw: dict[str, Any]) -> dict[str, Any]:
         or any(isinstance(seed, bool) or not isinstance(seed, int) for seed in seeds)
         or len(set(seeds)) != len(seeds)
     ):
-        raise ConfigurationError("seeds deve conter inteiros distintos.")
+        raise ConfigurationError("seeds must contain distinct integers.")
     sample_seed = config["sampling_seed"]
     if isinstance(sample_seed, bool) or not isinstance(sample_seed, int) or sample_seed < 0:
-        raise ConfigurationError("sampling_seed deve ser inteiro não negativo.")
+        raise ConfigurationError("sampling_seed must be a non-negative integer.")
     ids = config.get("series_ids")
     if ids is not None:
         if config["dataset"] == "synthetic" or "series" in raw:
             raise ConfigurationError(
-                "series_ids requer benchmark e não pode ser combinado com series."
+                "series_ids requires benchmark and cannot be combined with series."
             )
         if (
             not isinstance(ids, list)
@@ -991,14 +993,14 @@ def _study_config(raw: dict[str, Any]) -> dict[str, Any]:
             or any(not isinstance(sid, str) for sid in ids)
             or len(set(ids)) != len(ids)
         ):
-            raise ConfigurationError("series_ids deve conter IDs distintos.")
+            raise ConfigurationError("series_ids must contain distinct IDs.")
         config["series"] = len(ids)
     if "seasonal_period" in config:
         period = config["seasonal_period"]
         if period is not None and (
             isinstance(period, bool) or not isinstance(period, int) or period < 1
         ):
-            raise ConfigurationError("seasonal_period deve ser positivo ou null para inferir.")
+            raise ConfigurationError("seasonal_period must be positive, or null to infer it.")
     ablation_protocol([], seeds, config["budget"], config["space"], config["outer_folds"])
     return config
 
@@ -1025,7 +1027,7 @@ def _configured_cases(config: dict[str, Any]) -> list[AblationCase]:
 
 
 def main(argv: Sequence[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="Ablação do procedimento de seleção.")
+    parser = argparse.ArgumentParser(description="Ablation of the selection procedure.")
     parser.add_argument("--config", type=Path, help="Protocolo JSON versionado")
     parser.add_argument("--preset", choices=("demo", "research"))
     parser.add_argument("--dataset", help="synthetic, m4-daily, m3-monthly")
@@ -1035,7 +1037,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--seeds", type=int, nargs="+")
     parser.add_argument("--budget")
     parser.add_argument("--outer-folds", type=int)
-    parser.add_argument("--fold", help="auto ou número de origens por camada")
+    parser.add_argument("--fold", help="auto or number of origins per layer")
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--retry-failed", action="store_true")
@@ -1043,12 +1045,14 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument(
         "--out",
         default=None,
-        help="CSV com uma linha por série, semente e procedimento; o protocolo vai em "
+        help="CSV with one row per series, seed and procedure; the protocol goes to "
         "<out>.protocol.json",
     )
     args = parser.parse_args(argv)
     if (args.resume and args.checkpoint is None) or (args.retry_failed and not args.resume):
-        raise ConfigurationError("--resume exige --checkpoint; --retry-failed exige --resume.")
+        raise ConfigurationError(
+            "--resume requires --checkpoint; --retry-failed requires --resume."
+        )
     names = (
         "preset",
         "dataset",
@@ -1062,23 +1066,22 @@ def main(argv: Sequence[str] | None = None) -> None:
     raw = {name: getattr(args, name) for name in names if getattr(args, name) is not None}
     if args.config is not None:
         if raw or args.fold is not None:
-            raise ConfigurationError("Não combine --config com alterações de protocolo na CLI.")
+            raise ConfigurationError("Do not combine --config with protocol changes on the CLI.")
         raw = json.loads(args.config.read_text(encoding="utf-8"))
         if not isinstance(raw, dict):
-            raise ConfigurationError("O protocolo deve ser um objeto JSON.")
+            raise ConfigurationError("The protocol must be a JSON object.")
     else:
         if args.fold is not None:
             try:
                 fold = "auto" if args.fold == "auto" else int(args.fold)
             except ValueError as error:
-                raise ConfigurationError("--fold deve ser auto ou inteiro.") from error
+                raise ConfigurationError("--fold must be auto or an integer.") from error
             raw["space"] = {"fold": fold}
     config = _study_config(raw)
     cases = _configured_cases(config)
     if config.get("development_only"):
         print(
-            "Piloto de desenvolvimento: teste oficial não carregado; "
-            "métricas não são benchmark oficial.",
+            "Development pilot: official test not loaded; metrics are not an official benchmark.",
             flush=True,
         )
         audits = pd.DataFrame(

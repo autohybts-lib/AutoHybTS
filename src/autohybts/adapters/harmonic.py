@@ -39,19 +39,19 @@ class HarmonicRegressionForecaster(ForecasterBase):
         periods = tuple(float(p) for p in periods)
         harmonics = tuple(harmonics)
         if not periods or len(periods) != len(harmonics):
-            raise ConfigurationError("periods e harmonics devem ter o mesmo tamanho (>= 1).")
+            raise ConfigurationError("periods and harmonics must have the same length (>= 1).")
         for period, count in zip(periods, harmonics, strict=True):
             if isinstance(count, bool) or not isinstance(count, int) or count < 1:
-                raise ConfigurationError(f"harmonics deve ter inteiros >= 1; recebido {count!r}.")
+                raise ConfigurationError(f"harmonics must contain integers >= 1; got {count!r}.")
             if period <= 2 or 2 * count > period:
                 raise ConfigurationError(
-                    f"Período {period} com {count} harmônicos: exige período > 2 e "
-                    "2·harmônicos <= período."
+                    f"Period {period} with {count} harmonics: requires period > 2 and "
+                    "2·harmonics <= period."
                 )
         if isinstance(ar_lags, bool) or not isinstance(ar_lags, int) or ar_lags < 0:
-            raise ConfigurationError(f"ar_lags deve ser inteiro >= 0; recebido {ar_lags!r}.")
+            raise ConfigurationError(f"ar_lags must be an integer >= 0; got {ar_lags!r}.")
         if ridge < 0:
-            raise ConfigurationError("ridge deve ser >= 0.")
+            raise ConfigurationError("ridge must be >= 0.")
         self.periods = periods
         self.harmonics = harmonics
         self.trend = trend

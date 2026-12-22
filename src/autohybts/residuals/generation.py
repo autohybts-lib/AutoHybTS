@@ -61,19 +61,19 @@ class ResidualSettings:
 
     def __post_init__(self) -> None:
         if not 0.0 < self.tail_fraction < 1.0:
-            raise ConfigurationError("tail_fraction deve estar em (0, 1).")
+            raise ConfigurationError("tail_fraction must be in (0, 1).")
         for name in ("max_tail", "block_size"):
             value = getattr(self, name)
             if value is not None and (
                 isinstance(value, bool) or not isinstance(value, int) or value < 1
             ):
-                raise ConfigurationError(f"{name} deve ser inteiro >= 1 ou None.")
+                raise ConfigurationError(f"{name} must be an integer >= 1 or None.")
         for name in ("min_burn_in", "min_corrector_rows"):
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-                raise ConfigurationError(f"{name} deve ser inteiro >= 0.")
+                raise ConfigurationError(f"{name} must be an integer >= 0.")
         if self.on_failure not in ON_FAILURE:
-            raise ConfigurationError(f"on_failure deve ser um de {ON_FAILURE}.")
+            raise ConfigurationError(f"on_failure must be one of {ON_FAILURE}.")
 
     def tail_length(self, n: int) -> int:
         tail = int(n * self.tail_fraction)
@@ -106,20 +106,20 @@ def build_residuals(
     """
 
     if source not in RESIDUAL_SOURCES:
-        raise ConfigurationError(f"Fonte residual desconhecida {source!r}.")
+        raise ConfigurationError(f"Unknown residual source {source!r}.")
     if source == "in_sample":
         return _in_sample(fitted, y, settings)
     if X is not None and source != "historical_oof_1step":
         raise UnsupportedCapabilityError(
-            f"A fonte {source} faz previsões de vários passos dentro do treino; com exógenas "
-            "use historical_oof_1step."
+            f"Source {source} makes multi-step forecasts inside the training data; with "
+            "exogenous data use historical_oof_1step."
         )
     tail = settings.tail_length(y.size)
     start = y.size - tail
     if tail < 1 or start < _min_train(template):
         raise InsufficientHistoryError(
-            f"Treino com {y.size} pontos não comporta uma cauda de resíduos ({tail}) e um "
-            f"prefixo com o mínimo de treino da base ({_min_train(template)})."
+            f"Training data with {y.size} points cannot hold a residual tail ({tail}) and a "
+            f"prefix with the base's minimum training size ({_min_train(template)})."
         )
     if source == "historical_oof_1step":
         prefix_model = template.clone().fit(y[:start], None if X is None else X[:start])
@@ -156,7 +156,7 @@ def one_step_residuals(
     if callable(fast):
         path = np.asarray(fast(y, start), dtype=np.float64)
         if path.shape != (y.size - start,) or not np.isfinite(path).all():
-            raise ConfigurationError(f"one_step_path de {type(model).__name__} inválido.")
+            raise ConfigurationError(f"Invalid one_step_path of {type(model).__name__}.")
         return tuple(
             _record(target - 1, target, y, float(path[target - start]), source)
             for target in range(start, y.size)
@@ -192,13 +192,14 @@ def _in_sample(fitted: BaseForecaster, y: FloatArray, settings: ResidualSettings
     fitted_values = getattr(fitted, "fitted_values", None)
     if not callable(fitted_values):
         raise UnsupportedCapabilityError(
-            f"{type(fitted).__name__} não expõe valores ajustados; a fonte in_sample não se aplica."
+            f"{type(fitted).__name__} exposes no fitted values; the in_sample source "
+            "does not apply."
         )
     values = np.asarray(fitted_values(), dtype=np.float64)
     memory = int(getattr(fitted, "min_history", 1))
     burn_in = max(settings.min_burn_in, memory)
     if values.shape != y.shape or burn_in >= y.size:
-        raise InsufficientHistoryError("Valores ajustados insuficientes após o burn-in.")
+        raise InsufficientHistoryError("Not enough fitted values after the burn-in.")
     tail = settings.tail_length(y.size)
     start = max(burn_in, y.size - tail)
     return ResidualSeries(

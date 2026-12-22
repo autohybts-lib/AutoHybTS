@@ -53,11 +53,11 @@ class Distribution:
     def __post_init__(self) -> None:
         if self.kind == "categorical":
             if not self.choices:
-                raise ConfigurationError("Distribuição categórica sem opções.")
+                raise ConfigurationError("Categorical distribution without options.")
         elif not self.low <= self.high:
-            raise ConfigurationError(f"Intervalo inválido [{self.low}, {self.high}].")
+            raise ConfigurationError(f"Invalid interval [{self.low}, {self.high}].")
         if self.kind == "log_float" and self.low <= 0:
-            raise ConfigurationError("Escala log exige limites positivos.")
+            raise ConfigurationError("Log scale requires positive bounds.")
 
     def sample(self, rng: np.random.Generator) -> Any:
         if self.kind == "int":
@@ -185,8 +185,8 @@ def default_space(name: str, seasonal_period: int) -> dict[str, Distribution]:
 
     if name not in TUNING_SPACES:
         raise UnsupportedCapabilityError(
-            f"{name} não tem espaço de ajuste embutido; passe search_space={{...}} ou escolha "
-            f"um de {sorted(TUNING_SPACES)}."
+            f"{name} has no built-in tuning space; pass search_space={{...}} or choose "
+            f"one of {sorted(TUNING_SPACES)}."
         )
     if name in LAG_SPACES:
         return {"lags": _lags(seasonal_period), **LAG_SPACES[name]}
@@ -225,10 +225,10 @@ class Tuner:
         session_seed: int = 0,
     ) -> None:
         if isinstance(n_trials, bool) or not isinstance(n_trials, int) or n_trials < 1:
-            raise ConfigurationError("n_trials deve ser inteiro >= 1.")
+            raise ConfigurationError("n_trials must be an integer >= 1.")
         if sampler not in ("auto", "optuna", "random"):
             raise ConfigurationError(
-                f"sampler deve ser 'auto', 'optuna' ou 'random'; recebido {sampler!r}."
+                f"sampler must be 'auto', 'optuna' or 'random'; got {sampler!r}."
             )
         self.evaluator = evaluator
         self.n_trials = n_trials
@@ -249,7 +249,7 @@ class Tuner:
 
         ensure_not_sealed(candidate, plan)
         if not space:
-            raise ConfigurationError("Espaço de ajuste vazio.")
+            raise ConfigurationError("Empty tuning space.")
         seed = derive_seed(self.session_seed, "tune", candidate.candidate_id)
         rows: list[dict[str, Any]] = []
         scored: dict[str, tuple[float, CandidateSpec]] = {}
@@ -310,7 +310,7 @@ def _with_base_params(candidate: CandidateSpec, params: Mapping[str, Any]) -> Ca
             if child is None:
                 child = target[parent] = {}
             if not isinstance(child, dict):
-                raise ConfigurationError(f"{parent} não é um dicionário de parâmetros.")
+                raise ConfigurationError(f"{parent} is not a parameter dictionary.")
             target = child
         target[leaf] = _decode(leaf, value)
     return replace(candidate, base=ModelSpec.of(candidate.base.name, merged))

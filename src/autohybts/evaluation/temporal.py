@@ -83,7 +83,7 @@ class TemporalEvaluator:
             or self.seasonal_period < 1
         ):
             raise ConfigurationError(
-                f"seasonal_period deve ser inteiro >= 1; recebido {self.seasonal_period!r}."
+                f"seasonal_period must be an integer >= 1; got {self.seasonal_period!r}."
             )
 
     def evaluate(
@@ -98,7 +98,7 @@ class TemporalEvaluator:
             return self.evaluate_structure(dict.fromkeys(plan.series_ids, candidate), plan, layer)
         ensure_not_sealed(candidate, plan, layer)
         if not isinstance(plan, TemporalPlan | CrossValidationPlan):
-            raise ConfigurationError("evaluate exige um plano temporal.")
+            raise ConfigurationError("evaluate requires a temporal plan.")
         self._check_models(candidate)
         trials = tuple(self._trial(candidate, plan, origin) for origin in plan.origins(layer))
         return EvaluationResult(
@@ -124,7 +124,7 @@ class TemporalEvaluator:
 
         ensure_not_sealed(plan, layer)
         if set(per_series) != set(plan.series_ids):
-            raise ConfigurationError("Informe uma configuração para cada série do painel.")
+            raise ConfigurationError("Provide one configuration for each panel series.")
         parts = [self.evaluate(per_series[sid], plan[sid], layer) for sid in plan.series_ids]
         chosen = representative or per_series[plan.series_ids[0]]
         return combine_results(parts, chosen, plan.fingerprint)
@@ -258,14 +258,16 @@ class TemporalEvaluator:
         """
 
         if self.exog is None:
-            raise ConfigurationError("A candidata usa exógenas, mas o experimento não tem X.")
+            raise ConfigurationError(
+                "The candidate uses exogenous variables, but the experiment has no X."
+            )
         step = minimum_lag(candidate.variant, origin.horizon)
         frame = self.exog.frame(origin.series_id) if isinstance(self.exog, ExogPanel) else self.exog
         design = frame.design(candidate.exog, plan.history.timestamps, step)
         first = design.first_complete(origin.train_start)
         end = origin.origin_index + 1
         if first >= end:
-            raise InsufficientHistoryError("Nenhuma linha de treino com todas as exógenas.")
+            raise InsufficientHistoryError("No training row has all exogenous variables.")
         train = plan.history.values[first:end]
         rows = design.rows(first, end + origin.horizon)
         model.fit(train, rows[: train.size])
@@ -302,7 +304,7 @@ class TemporalEvaluator:
         for name in _base_names(candidate):
             if not self.registry.entry(name).capabilities.online_state_update:
                 raise UnsupportedCapabilityError(
-                    f"{name} não incorpora observações sem reajuste; incompatível com a variante B."
+                    f"{name} needs a refit for new observations; incompatible with variant B."
                 )
 
     def _check_capabilities(self, candidate: CandidateSpec, horizon: int) -> None:
@@ -318,22 +320,22 @@ class TemporalEvaluator:
             capabilities = self.registry.entry(name, kind).capabilities
             if capabilities.training_scope == "global":
                 raise UnsupportedCapabilityError(
-                    f"{name} treina globalmente num painel; a busca avalia modelos locais."
+                    f"{name} trains globally on a panel; the search evaluates local models."
                 )
             if capabilities.target_mode != "univariate":
                 raise UnsupportedCapabilityError(
-                    f"{name} é {capabilities.target_mode}; a busca é univariada, sem covariáveis."
+                    f"{name} is {capabilities.target_mode}; the search is univariate."
                 )
             if candidate.exog and kind == "base" and not capabilities.accepts_exog:
-                raise UnsupportedCapabilityError(f"{name} não aceita exógenas.")
+                raise UnsupportedCapabilityError(f"{name} does not accept exogenous variables.")
             if capabilities.output_type != "point":
                 raise UnsupportedCapabilityError(
-                    f"{name} produz {capabilities.output_type}; a busca compara previsões pontuais."
+                    f"{name} produces {capabilities.output_type}; the search needs point forecasts."
                 )
             step = 1 if candidate.variant == "B" else horizon
             if capabilities.max_horizon is not None and step > capabilities.max_horizon:
                 raise UnsupportedCapabilityError(
-                    f"{name} prevê no máximo {capabilities.max_horizon} passos; pedido {step}."
+                    f"{name} forecasts at most {capabilities.max_horizon} steps; requested {step}."
                 )
 
     def protocol(self) -> dict[str, Any]:

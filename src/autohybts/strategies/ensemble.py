@@ -51,11 +51,11 @@ class EnsembleForecaster(ForecasterBase):
     ) -> None:
         super().__init__()
         if len(components) < 2:
-            raise ConfigurationError("Um ensemble precisa de ao menos dois componentes.")
+            raise ConfigurationError("An ensemble needs at least two components.")
         if not all(isinstance(c, BaseForecaster) for c in components):
-            raise ConfigurationError("Componentes devem cumprir o contrato BaseForecaster.")
+            raise ConfigurationError("Components must satisfy the BaseForecaster contract.")
         if method not in _METHODS:
-            raise ConfigurationError(f"method deve ser um de {_METHODS}; recebido {method!r}.")
+            raise ConfigurationError(f"method must be one of {_METHODS}; got {method!r}.")
         self.components = tuple(components)
         self.method = method
         self.trim = trim
@@ -106,7 +106,7 @@ class EnsembleForecaster(ForecasterBase):
         ]
         targets = series[0].targets
         if any(not np.array_equal(s.targets, targets) for s in series[1:]):
-            raise CandidateFitError("Componentes com caudas fora da amostra desalinhadas.")
+            raise CandidateFitError("Components have misaligned out-of-sample tails.")
         actual = y[targets]
         predictions = np.column_stack([actual - s.residuals for s in series])
         return predictions, actual

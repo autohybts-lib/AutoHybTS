@@ -35,16 +35,16 @@ def test_from_dict_and_from_long_agree() -> None:
 
 def test_panel_rejects_mixed_frequencies_and_reserved_id() -> None:
     weekly = pd.Series(range(30), index=pd.date_range("2024-01-07", periods=30, freq="W"))
-    with pytest.raises(DataValidationError, match="frequências"):
+    with pytest.raises(DataValidationError, match="different frequencies"):
         PanelFrame.from_dict({"a": daily(60, 0), "b": weekly.astype(float)})
-    with pytest.raises(DataValidationError, match="vazio"):
+    with pytest.raises(DataValidationError, match="panel is empty"):
         PanelFrame({})
     single = SeriesFrame.from_series(daily(60, 0))
-    with pytest.raises(DataValidationError, match="reservado"):
+    with pytest.raises(DataValidationError, match="is reserved"):
         PanelFrame(
             {single.series_id: single, "b": SeriesFrame.from_series(daily(60, 1), series_id="b")}
         )
-    with pytest.raises(ConfigurationError, match="disponíveis"):
+    with pytest.raises(ConfigurationError, match="available"):
         PanelFrame.from_dict({"a": daily(60, 0)})["z"]
 
 

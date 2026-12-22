@@ -41,9 +41,7 @@ def causal_moving_average(y: FloatArray, window: int) -> FloatArray:
     """``out[t] = mean(y[max(0, t - window + 1) : t + 1])``: no value after ``t`` is used."""
 
     if isinstance(window, bool) or not isinstance(window, int | np.integer) or window < 1:
-        raise ConfigurationError(
-            f"Janela da média móvel deve ser inteiro >= 1; recebido {window!r}."
-        )
+        raise ConfigurationError(f"Moving average window must be an integer >= 1; got {window!r}.")
     cumulative = np.concatenate(([0.0], np.cumsum(y, dtype=np.float64)))
     index = np.arange(1, y.size + 1)
     start = np.maximum(index - int(window), 0)
@@ -69,7 +67,7 @@ def stl_smooth(y: FloatArray, period: int) -> FloatArray:
         from statsmodels.tsa.seasonal import STL
     except ModuleNotFoundError as error:
         raise UnsupportedCapabilityError(
-            'A decomposição STL requer o extra `stats`: pip install "autohybts[stats]".'
+            'STL decomposition requires the `stats` extra: pip install "autohybts[stats]".'
         ) from error
     result = STL(y, period=int(period), robust=True).fit()
     record_fit()
@@ -92,11 +90,11 @@ class DecompositionForecaster(ForecasterBase):
     ) -> None:
         super().__init__()
         if not isinstance(smooth, BaseForecaster):
-            raise ConfigurationError("smooth deve cumprir o contrato BaseForecaster.")
+            raise ConfigurationError("smooth must satisfy the BaseForecaster contract.")
         if not isinstance(volatile, ResidualCorrector):
-            raise ConfigurationError("volatile deve cumprir o contrato ResidualCorrector.")
+            raise ConfigurationError("volatile must satisfy the ResidualCorrector contract.")
         if method not in ("ma", "stl"):
-            raise ConfigurationError(f"method deve ser 'ma' ou 'stl'; recebido {method!r}.")
+            raise ConfigurationError(f"method must be 'ma' or 'stl'; got {method!r}.")
         for name, value, minimum in (
             ("window_size", window_size, 1),
             ("max_window", max_window, 2),
@@ -104,13 +102,11 @@ class DecompositionForecaster(ForecasterBase):
             ("min_corrector_rows", min_corrector_rows, 1),
         ):
             if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
-                raise ConfigurationError(
-                    f"{name} deve ser inteiro >= {minimum}; recebido {value!r}."
-                )
+                raise ConfigurationError(f"{name} must be an integer >= {minimum}; got {value!r}.")
         if ma_window is not None and (
             isinstance(ma_window, bool) or not isinstance(ma_window, int) or ma_window < 1
         ):
-            raise ConfigurationError("ma_window deve ser inteiro >= 1 ou None.")
+            raise ConfigurationError("ma_window must be an integer >= 1 or None.")
         self.smooth = smooth
         self.volatile = volatile
         self.window_size = window_size
@@ -141,7 +137,7 @@ class DecompositionForecaster(ForecasterBase):
         rows = sliding_window_view(volatile, self.window_size + 1)
         if rows.shape[0] < self.min_corrector_rows:
             raise InsufficientHistoryError(
-                f"Apenas {rows.shape[0]} linhas para o modelo da parte volátil (mínimo "
+                f"Only {rows.shape[0]} rows for the volatile-part model (minimum "
                 f"{self.min_corrector_rows})."
             )
         windows, targets = rows[:, :-1], rows[:, -1]
@@ -168,8 +164,8 @@ class DecompositionForecaster(ForecasterBase):
         n = self.train_.size
         if history.size < n or not np.array_equal(history[-n:], self.train_):
             raise UnsupportedCapabilityError(
-                "A STL foi ajustada só no treino e não incorpora observações novas: prevê "
-                "apenas a partir do fim do treino (variante A)."
+                "STL was fitted on the training data only and takes no new observations: "
+                "it forecasts only from the end of training (variant A)."
             )
         return self.smooth_train_, self.train_ - self.smooth_train_
 

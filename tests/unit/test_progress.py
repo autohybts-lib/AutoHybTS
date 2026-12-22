@@ -76,8 +76,8 @@ def test_bars_never_change_the_results(capsys: pytest.CaptureFixture[str]) -> No
         quiet.compare_models().leaderboard.drop(columns=timing),
     )
     errors = capsys.readouterr().err
-    assert "busca S0 bases" in errors
-    assert "seleção V_select" in errors
+    assert "search S0 bases" in errors
+    assert "selection V_select" in errors
 
 
 def test_quiet_experiments_print_no_bars(capsys: pytest.CaptureFixture[str]) -> None:

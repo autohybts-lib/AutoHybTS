@@ -1,0 +1,66 @@
+{
+  "schema": "autohybts-evidence/2",
+  "experiment_id": "3cd0d053de190b8cc8eafde7d605a937ff7ee21535f1ffb50474ffcdc5e9573a",
+  "protocol_hash": "3cd0d053de190b8cc8eafde7d605a937ff7ee21535f1ffb50474ffcdc5e9573a",
+  "run_id": "205e33f5efda4a5b9ac43b60a5919dea",
+  "export_id": "b0615a1a701044569dc918be7b986b91",
+  "created_utc": "2026-12-22T01:25:44+00:00",
+  "environment": {
+    "autohybts": "1.0.0rc5",
+    "python": "3.12.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "dependencies": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scikit-learn": "1.10.0",
+      "statsmodels": "0.15.0",
+      "scipy": "1.18.1",
+      "statsforecast": null,
+      "optuna": null,
+      "torch": null,
+      "tensorflow": null,
+      "keras": null,
+      "lightgbm": null,
+      "xgboost": null,
+      "catboost": null
+    },
+    "git_commit": "8592296e4b8de020367ee0637f3397f67572d915"
+  },
+  "files": [
+    "audit.json",
+    "decision_units.csv",
+    "decisions.csv",
+    "external_0_metrics.csv",
+    "external_1_metrics.csv",
+    "external_results.json",
+    "leaderboard.csv",
+    "metrics.csv",
+    "selection_history.json",
+    "selection_leaderboard.csv",
+    "snapshot.json",
+    "splits.json",
+    "trials.csv"
+  ],
+  "source_fingerprint": "71c7063ac1577c7f938b5b0e447638564955c5ffaec82c1aaad214346c0f8e08",
+  "sha256": {
+    "audit.json": "c0f85c2ecdcf1fdafd3d476ff6d8d8365cf513f224f3778067378542d470dfcf",
+    "decision_units.csv": "651d185d8b13e06f99cbd68b5424bc64d60efa764c5d28edcfd768e98887ca97",
+    "decisions.csv": "59e5b9332d641420fbe8991340ba76f03001ba1a3c7986ba187fad02526645ec",
+    "external_0_metrics.csv": "73b3e7a166c6e33929a544e61aa73e56f3ecd9366677fe27418665519370f5e2",
+    "external_1_metrics.csv": "db9017ee3006d9029f2b758a62d8450fc9cef2ffd4f31a00fe2b18b97caa186b",
+    "external_results.json": "c0ea3c61d27445e2b23a72cafc9dfefcac7825301a2a09f2d86dcfe0f38025a4",
+    "leaderboard.csv": "76d22cc6c37549eac58572edec7efa461898a8aeb590380de40c4b86814b90b3",
+    "metrics.csv": "3bdb7895b926a8fba93b1d3a45fb1d45cb9b3173d87b861a03ef34a9f9458798",
+    "selection_history.json": "aa6a7902c5fbb57a61d79e3e085cbdddaf95506f5595d45c86e4a1605438bbdf",
+    "selection_leaderboard.csv": "51aa1869d3a9fd277569a15b45c69e3e2394d0841fcca31f6b7dcd5ed335fcb5",
+    "snapshot.json": "cb449684f821b917e7cc5410419b8e127fe7e6c15ab4a16a199871bd52a79aa1",
+    "splits.json": "6cd44e96d57e4922b4cf67ddfca6b9b2ef7310e41feeeda1b40678389094cb57",
+    "trials.csv": "29eee8f6aadf7d88378ac3fcbd7573324249ec429f616eb59ee1323718ad5f61"
+  },
+  "raw_series_values_included": false,
+  "external_predictions_included": false,
+  "figure_kinds": [],
+  "warnings": [
+    "o vencedor piorou da busca para a seleção (gap +0.618)"
+  ]
+}

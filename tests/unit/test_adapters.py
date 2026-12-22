@@ -91,11 +91,11 @@ def test_estimator_params_and_seed_reach_the_estimator() -> None:
 
 
 def test_unknown_estimator_and_bad_params() -> None:
-    with pytest.raises(ConfigurationError, match="Estimador desconhecido"):
+    with pytest.raises(ConfigurationError, match="Unknown estimator"):
         LagRegressionForecaster("xgboost")
     with pytest.raises(ConfigurationError, match="differencing"):
         LagRegressionForecaster("linear", differencing=-1)
-    with pytest.raises(ConfigurationError, match="Parâmetro inválido"):
+    with pytest.raises(ConfigurationError, match="Invalid parameter"):
         LagRegressionForecaster("linear", estimator_params={"banana": 1}).fit(np.arange(20.0))
 
 
@@ -103,12 +103,12 @@ def test_estimator_failure_becomes_a_candidate_error() -> None:
     # 5 neighbours requested, only 3 training rows available.
     y = np.arange(5.0)
     model = LagRegressionForecaster("knn", lags=2, estimator_params={"n_neighbors": 5}).fit(y)
-    with pytest.raises(CandidateFitError, match="LagRegressionForecaster falhou na previsão"):
+    with pytest.raises(CandidateFitError, match="LagRegressionForecaster failed during prediction"):
         model.predict(2, context(y))
 
 
 def test_training_with_missing_values_is_rejected() -> None:
-    with pytest.raises(DataValidationError, match="ausentes"):
+    with pytest.raises(DataValidationError, match="missing or non-finite"):
         NaiveForecaster().fit([1.0, np.nan, 3.0])
 
 
@@ -175,7 +175,7 @@ class BrokenForecaster(ForecasterBase):
 @pytest.mark.parametrize("output", ["nan", "wrong-length"])
 def test_invalid_forecasts_are_candidate_errors(output: str) -> None:
     model = BrokenForecaster(output).fit([1.0, 2.0])
-    with pytest.raises(CandidateFitError, match="previsão inválida"):
+    with pytest.raises(CandidateFitError, match="invalid forecast"):
         model.predict(3, context(np.arange(3.0)))
 
 
@@ -187,11 +187,11 @@ def test_predict_needs_a_temporal_context() -> None:
 
 def test_context_shorter_than_the_lags_is_reported() -> None:
     model = LagRegressionForecaster("linear", lags=5).fit(np.arange(30.0))
-    with pytest.raises(InsufficientHistoryError, match="contexto"):
+    with pytest.raises(InsufficientHistoryError, match="in the context"):
         model.predict(2, context(np.arange(4.0)))
 
 
-@pytest.mark.parametrize(("train", "message"), [(["a", "b"], "numérico"), ([[1.0, 2.0]], "1-D")])
+@pytest.mark.parametrize(("train", "message"), [(["a", "b"], "numeric"), ([[1.0, 2.0]], "1-D")])
 def test_invalid_training_vectors(train: object, message: str) -> None:
     with pytest.raises(DataValidationError, match=message):
         NaiveForecaster().fit(train)
@@ -206,7 +206,7 @@ def test_arima_rejects_invalid_search_bounds(kwargs: dict[str, object]) -> None:
 def test_arima_requires_fit_before_fitted_values() -> None:
     model = ArimaForecaster(order=(1, 0, 0))
     assert model.min_history == 1
-    with pytest.raises(ConfigurationError, match="fit antes"):
+    with pytest.raises(ConfigurationError, match="needs fit before"):
         model.fitted_values()
 
 
@@ -217,7 +217,7 @@ def test_arima_reports_when_no_order_can_be_fitted(monkeypatch: pytest.MonkeyPat
         raise np.linalg.LinAlgError("singular")
 
     monkeypatch.setattr(ArimaForecaster, "_fit_one", failing)
-    with pytest.raises(CandidateFitError, match="Nenhuma ordem ARIMA"):
+    with pytest.raises(CandidateFitError, match="No ARIMA order"):
         ArimaForecaster(order=(1, 0, 0)).fit(np.arange(30.0))
 
 

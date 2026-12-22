@@ -38,7 +38,7 @@ def test_presets_are_reproducible_budgets_by_count() -> None:
 
 
 def test_test_feedback_to_search_is_refused() -> None:
-    with pytest.raises(ConfigurationError, match="teste selado"):
+    with pytest.raises(ConfigurationError, match="sealed test"):
         SearchGuardConfig(allow_test_feedback_to_search=True)
 
 
@@ -58,7 +58,7 @@ def test_invalid_guards(kwargs: dict[str, object]) -> None:
 
 
 def test_unknown_preset() -> None:
-    with pytest.raises(ConfigurationError, match="Preset"):
+    with pytest.raises(ConfigurationError, match="Unknown preset"):
         SearchGuardConfig.preset("huge")
 
 

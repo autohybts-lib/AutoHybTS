@@ -105,6 +105,6 @@ def test_search_skips_sarima_without_seasonality_and_passes_the_period() -> None
     registry = default_registry()
     plain = SearchSpace(base_models=("naive", "sarima"), seasonal_period=1)
     skipped = {p.candidate.name: p.skip_reason for p in plain.base_proposals(registry)}
-    assert skipped["sarima"] == "sem sazonalidade declarada: equivale ao arima"
+    assert skipped["sarima"] == "no seasonality declared: equivalent to arima"
     seasonal = SearchSpace(base_models=("sarima",), seasonal_period=12)
     assert seasonal.default_params("sarima") == {"season_length": 12}

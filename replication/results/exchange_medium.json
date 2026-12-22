@@ -1,0 +1,212 @@
+{
+ "series": "exchange",
+ "budget": "medium",
+ "best": "arima",
+ "best_strategy": "standalone",
+ "search_s": 734.6,
+ "ledger": [
+  {
+   "strategy": "decomposition",
+   "status": "EVALUATED",
+   "n": 22
+  },
+  {
+   "strategy": "decomposition",
+   "status": "PRUNED_BUDGET",
+   "n": 8
+  },
+  {
+   "strategy": "dynamic_selection",
+   "status": "EVALUATED",
+   "n": 22
+  },
+  {
+   "strategy": "dynamic_selection",
+   "status": "PRUNED_BUDGET",
+   "n": 14
+  },
+  {
+   "strategy": "ensemble",
+   "status": "EVALUATED",
+   "n": 7
+  },
+  {
+   "strategy": "fixed_combination",
+   "status": "EVALUATED",
+   "n": 2
+  },
+  {
+   "strategy": "residual_additive",
+   "status": "EVALUATED",
+   "n": 38
+  },
+  {
+   "strategy": "residual_additive",
+   "status": "PRUNED_BUDGET",
+   "n": 24
+  },
+  {
+   "strategy": "residual_additive",
+   "status": "SKIPPED_CAPABILITY",
+   "n": 2
+  },
+  {
+   "strategy": "residual_combination",
+   "status": "EVALUATED",
+   "n": 4
+  },
+  {
+   "strategy": "residual_composite",
+   "status": "EVALUATED",
+   "n": 3
+  },
+  {
+   "strategy": "residual_multistage",
+   "status": "EVALUATED",
+   "n": 2
+  },
+  {
+   "strategy": "residual_multistage",
+   "status": "PRUNED_BUDGET",
+   "n": 2
+  },
+  {
+   "strategy": "standalone",
+   "status": "EVALUATED",
+   "n": 5
+  }
+ ],
+ "finalists": [
+  {
+   "family": "ensemble",
+   "label": "ensemble[equal: mlp(lags=7) + knn [w=4, alpha=1.0, historical_oof_1step] | knn(lags=7) + knn [w=4, alpha=1.0, historical_oof_1step]]",
+   "strategy": "ensemble",
+   "select_MAE": null,
+   "MSE": 5.5261602355140605e-05,
+   "MAE": 0.005597624981461205,
+   "n": 52
+  },
+  {
+   "family": "residual",
+   "label": "knn(lags=7) + knn [w=4, alpha=1.0, historical_oof_1step]",
+   "strategy": "residual_additive",
+   "select_MAE": null,
+   "MSE": 6.49759958408749e-05,
+   "MAE": 0.00636982748025311,
+   "n": 52
+  },
+  {
+   "family": "dynamic",
+   "label": "dref: knn(lags=7) + {knn | linear | mlp} [w=4, k=5, historical_oof_1step]",
+   "strategy": "dynamic_selection",
+   "select_MAE": null,
+   "MSE": 6.074787979183718e-05,
+   "MAE": 0.006070383941365748,
+   "n": 52
+  },
+  {
+   "family": "combination",
+   "label": "knn(lags=7) + comb[knn | linear | mlp; inverse_mse] [w=4, alpha=1.0, historical_oof_1step]",
+   "strategy": "residual_combination",
+   "select_MAE": null,
+   "MSE": 5.0357170748847345e-05,
+   "MAE": 0.005629949564101316,
+   "n": 52
+  },
+  {
+   "family": "statistical",
+   "label": "arima",
+   "strategy": "standalone",
+   "select_MAE": null,
+   "MSE": 4.210899446269293e-05,
+   "MAE": 0.005022087824744433,
+   "n": 52
+  },
+  {
+   "family": "linear",
+   "label": "linear(lags=7)",
+   "strategy": "standalone",
+   "select_MAE": null,
+   "MSE": 4.19776120687552e-05,
+   "MAE": 0.0050229753371537605,
+   "n": 52
+  },
+  {
+   "family": "decomposition",
+   "label": "ma(curtose): linear(lags=7) | linear [w=7]",
+   "strategy": "decomposition",
+   "select_MAE": null,
+   "MSE": 4.263617139023224e-05,
+   "MAE": 0.005045716709262261,
+   "n": 52
+  },
+  {
+   "family": "kernel",
+   "label": "knn(lags=7)",
+   "strategy": "standalone",
+   "select_MAE": null,
+   "MSE": 6.546982301982862e-05,
+   "MAE": 0.006236730586642549,
+   "n": 52
+  },
+  {
+   "family": "neural",
+   "label": "mlp(lags=7)",
+   "strategy": "standalone",
+   "select_MAE": null,
+   "MSE": 8.518122599577844e-05,
+   "MAE": 0.00670066336251977,
+   "n": 52
+  }
+ ],
+ "decisions": [
+  {
+   "challenger": "linear",
+   "accepted": false,
+   "median_gain": -0.04805525817989257,
+   "win_rate": 0.2857142857142857
+  },
+  {
+   "challenger": "knn",
+   "accepted": false,
+   "median_gain": -1.3171445428721757,
+   "win_rate": 0.14285714285714285
+  },
+  {
+   "challenger": "mlp",
+   "accepted": false,
+   "median_gain": -1.0624058498319273,
+   "win_rate": 0.14285714285714285
+  },
+  {
+   "challenger": "knn-knn",
+   "accepted": false,
+   "median_gain": -1.2849637348036582,
+   "win_rate": 0.0
+  },
+  {
+   "challenger": "ma(linear-linear)",
+   "accepted": false,
+   "median_gain": -0.024614292592933677,
+   "win_rate": 0.42857142857142855
+  },
+  {
+   "challenger": "knn-comb(knn,linear,mlp)",
+   "accepted": false,
+   "median_gain": -1.2052853859841088,
+   "win_rate": 0.2857142857142857
+  },
+  {
+   "challenger": "equal[knn-knn,mlp-knn]",
+   "accepted": false,
+   "median_gain": -2.8176654557277945,
+   "win_rate": 0.0
+  },
+  {
+   "challenger": "dref(knn-knn,linear,mlp)",
+   "accepted": false,
+   "median_gain": -1.2856586073717884,
+   "win_rate": 0.2857142857142857
+  }
+ ]
+}

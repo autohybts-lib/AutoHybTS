@@ -40,8 +40,8 @@ _DISTRIBUTIONS: Final = {
     "sklearn": ("scikit-learn",),
 }
 _NEEDS_PACKAGING: Final = (
-    "Verificar requisitos de versão exige o pacote 'packaging': pip install packaging "
-    '(já incluído em pip install "autohybts[torch]" e "autohybts[tensorflow]").'
+    "Checking version requirements needs the 'packaging' package: pip install packaging "
+    '(already included in pip install "autohybts[torch]" and "autohybts[tensorflow]").'
 )
 
 
@@ -65,8 +65,8 @@ def _specifier_set(specifier: str) -> Any:
         return SpecifierSet(specifier)
     except InvalidSpecifier as error:
         raise ConfigurationError(
-            f"Especificação de versão inválida {specifier!r} (PEP 440); use por exemplo "
-            "'>=2.2,<3', '~=2.2' ou '!=2.3.*'."
+            f"Invalid version specifier {specifier!r} (PEP 440); use for example "
+            "'>=2.2,<3', '~=2.2' or '!=2.3.*'."
         ) from error
 
 
@@ -85,7 +85,7 @@ def check_specifier(version: str, specifier: str) -> bool:
         parsed = Version(version)
     except InvalidVersion as error:
         raise UnsupportedCapabilityError(
-            f"A versão instalada {version!r} não segue a PEP 440; não dá para verificar "
+            f"The installed version {version!r} does not follow PEP 440; cannot check "
             f"{specifier!r}."
         ) from error
     return bool(specifiers.contains(parsed, prereleases=True))
@@ -101,8 +101,7 @@ def validate_requirements(requirements: Mapping[str, str] | None) -> None:
     for package, specifier in (requirements or {}).items():
         if not isinstance(package, str) or not package or not isinstance(specifier, str):
             raise ConfigurationError(
-                f"requires espera {{'pacote': 'especificação'}}; recebido {package!r}: "
-                f"{specifier!r}."
+                f"requires expects {{'package': 'specifier'}}; got {package!r}: {specifier!r}."
             )
         if not specifier:
             continue
@@ -120,11 +119,11 @@ def require(requirements: Mapping[str, str] | None) -> None:
         install = f'pip install "{_DISTRIBUTIONS.get(package, (package,))[0]}{specifier}"'
         if version is None:
             raise UnsupportedCapabilityError(
-                f"O modelo exige {package}{specifier}, que não está instalado: {install}."
+                f"The model requires {package}{specifier}, which is not installed: {install}."
             )
         if specifier and not check_specifier(version, specifier):
             raise UnsupportedCapabilityError(
-                f"O modelo exige {package}{specifier}; instalado {version}: {install}."
+                f"The model requires {package}{specifier}; installed {version}: {install}."
             )
 
 

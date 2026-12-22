@@ -35,7 +35,7 @@ def test_auto_uses_seven_origins_when_they_fit() -> None:
 
 
 def test_auto_falls_back_with_a_warning_on_short_series() -> None:
-    with pytest.warns(UserWarning, match="calibração da regra de aceite"):
+    with pytest.warns(UserWarning, match="acceptance rule calibration"):
         exp = AutoHybridExperiment(fh=12).fit(series(144, "MS"))
     assert exp.fold_ == 4
     assert len(exp.plan_.select_origins) == 4
@@ -71,7 +71,7 @@ def test_search_grids_reach_the_search_and_the_snapshot() -> None:
     snapshot = result.snapshot["experiment"]
     assert snapshot["base_params"] == {"knn": [{"lags": 7}, {"lags": 14}]}
     assert snapshot["corrector_params"] == {"linear": [{"scale": "columns"}]}
-    with pytest.raises(ConfigurationError, match="grade"):
+    with pytest.raises(ConfigurationError, match="must be a list of dicts"):
         AutoHybridExperiment(fh=7, fold=2, base_params={"knn": [3]}).fit(
             series(300)
         ).compare_models()

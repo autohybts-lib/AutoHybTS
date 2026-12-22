@@ -1,0 +1,117 @@
+
+### n
+288 14
+
+### leaderboard
+      name          strategy  window  alpha  MASE  coverage
+knn-linear residual_additive     4.0    1.0 0.410       1.0
+mlp-linear residual_additive     4.0    0.5 0.423       1.0
+knn-linear residual_additive     4.0    0.5 0.448       1.0
+       mlp        standalone     NaN    NaN 0.452       1.0
+
+### decisions
+   challenger  accepted  median_gain  win_rate
+0       naive     False       -0.908     0.143
+1      linear     False        0.434     0.571
+2         knn     False       -0.256     0.429
+3  knn-linear     False        0.403     0.571
+
+### ledger
+PRUNED_BUDGET         49
+EVALUATED             18
+SKIPPED_CAPABILITY     2
+Name: count, dtype: int64
+
+### ext metrics
+ MASE    MAE   RMSE  sMAPE
+0.797 12.873 17.688  0.267
+
+### ext predictions
+               origin  y_pred  y_true
+timestamp                            
+1921-01-01 1920-01-01   25.64    26.1
+1922-01-01 1921-01-01   22.06    14.2
+1923-01-01 1922-01-01   11.87     5.8
+
+### mse
+312.9
+
+### zhang mse
+314.7
+
+### files
+('audit.json', 'decision_units.csv', 'decisions.csv',
+ 'external_0_metrics.csv', 'external_1_metrics.csv', 'external_results.json',
+ 'leaderboard.csv', 'manifest.json', 'metrics.csv', 'selection_history.json',
+ 'selection_leaderboard.csv', 'snapshot.json', 'splits.json', 'trials.csv')
+
+### units
+ unit_id  champion_error  challenger_error   gain
+select-0           0.387             0.231  0.403
+select-1           1.249             1.757 -0.407
+select-2           1.864             1.067  0.428
+select-3           2.177             2.916 -0.339
+select-4           0.683             1.841 -1.697
+select-5           0.512             0.306  0.404
+select-6           0.615             0.046  0.925
+
+### manifest
+'mlp(lags=7)'
+
+### loaded
+[25.64]
+
+### time sunspot
+29.1
+
+### register
+AutoHybridExperiment(fh=1, session_id=42, state=SELECTED)
+
+### gbr
+                                                     MASE    RMSE
+gbr                                                 0.751  12.002
+gbr + huber [w=4, alpha=0.5, historical_oof_1step]  0.741  11.844
+
+### lynx decisions
+   challenger  accepted  median_gain  win_rate  variability_value
+0       arima     False        0.061     0.571                NaN
+1         knn      True        0.268     0.714                NaN
+2         mlp     False       -0.289     0.286                NaN
+3  knn-linear     False       -0.068     0.429              0.795
+
+### lynx mse
+[0.0588, 0.0238]
+
+### time lynx
+8.1
+
+### diagnostics
+accepted linear knn 0.2682906397227697 0.7142857142857143
+champion [0.2809, 0.8334, 1.3402, 1.8031, 1.6198, 0.4456, 0.5599]
+challenger [0.1929, 1.0941, 0.9806, 0.9251, 1.4327, 1.437, 0.3625]
+gains [31.35, -31.28, 26.83, 48.69, 11.55, -222.48, 35.25]
+reasons [('arima', 'linear', ('win_rate_below_threshold',)), ('knn', 'linear', ('accepted',)), ('mlp', 'knn', ('median_gain_below_threshold', 'win_rate_below_threshold')), ('knn-linear', 'knn', ('median_gain_below_threshold', 'win_rate_below_threshold'))]
+finalists ['knn(lags=7) + linear [w=4, alpha=1.0, historical_oof_1step]', 'linear(lags=7)', 'mlp(lags=7)', 'arima', 'knn(lags=7)']
+incumbent external linear(lags=7) 0.0245 0.1308
+sel external [{'MASE': 0.6299, 'MAE': 0.1901, 'RMSE': 0.2424, 'sMAPE': 0.0673}]
+ar external [{'MASE': 0.3926, 'MAE': 0.1185, 'RMSE': 0.1544, 'sMAPE': 0.0402}]
+
+### all decisions
+                             challenger  accepted  median_gain  win_rate
+0                                 arima     False        0.061     0.571
+1                                   knn      True        0.268     0.714
+2                                   mlp     False       -0.289     0.286
+3                            knn-linear     False       -0.068     0.429
+4                     ma(linear-linear)     False        0.067     0.571
+5              knn-comb(linear,knn,mlp)     False       -0.026     0.429
+6  inverse_mse[knn-linear,naive-linear]      True        0.324     0.714
+7              dref(knn-linear,knn,mlp)     False       -0.354     0.286
+
+### all best
+ensemble 0.0404
+
+### all ledger
+45 9
+
+### time all
+34.1

@@ -40,7 +40,7 @@ def canonical_frequency(frequency: str) -> str:
     try:
         return str(to_offset(frequency).freqstr)
     except (TypeError, ValueError) as error:
-        raise ConfigurationError(f"Frequência inválida: {frequency!r}.") from error
+        raise ConfigurationError(f"Invalid frequency: {frequency!r}.") from error
 
 
 def epoch_ns(timestamps: pd.DatetimeIndex) -> npt.NDArray[np.int64]:
@@ -59,13 +59,13 @@ def resolve_frequency(timestamps: pd.DatetimeIndex, frequency: str | None) -> st
         return canonical_frequency(str(timestamps.freqstr))
     if len(timestamps) < 3:
         raise DataValidationError(
-            "São necessárias ao menos 3 observações para inferir a frequência; informe `frequency`."
+            "At least 3 observations are needed to infer the frequency; pass `frequency`."
         )
     inferred = pd.infer_freq(timestamps)
     if inferred is None:
         raise DataValidationError(
-            "Não foi possível inferir uma frequência regular. Informe `frequency` ou corrija "
-            "lacunas e irregularidades nas datas."
+            "Could not infer a regular frequency. Pass `frequency` or fix "
+            "gaps and irregularities in the dates."
         )
     return canonical_frequency(inferred)
 
@@ -74,25 +74,25 @@ def check_timestamps(timestamps: pd.DatetimeIndex, frequency: str) -> None:
     """Require non-empty, strictly increasing timestamps on a regular grid of ``frequency``."""
 
     if len(timestamps) == 0:
-        raise DataValidationError("A série está vazia.")
+        raise DataValidationError("The series is empty.")
     if timestamps.hasnans:
         position = int(np.flatnonzero(timestamps.isna())[0])
-        raise DataValidationError(f"Data ausente (NaT) na posição {position}.")
+        raise DataValidationError(f"Missing date (NaT) at position {position}.")
 
     stamps = epoch_ns(timestamps)
     steps = np.diff(stamps)
     if (steps == 0).any():
         position = int(np.flatnonzero(steps == 0)[0]) + 1
         raise DataValidationError(
-            f"Data duplicada {timestamps[position]} (posições {position - 1} e {position}). "
-            "Duplicatas não são agregadas nem descartadas automaticamente."
+            f"Duplicate date {timestamps[position]} (positions {position - 1} and {position}). "
+            "Duplicates are neither aggregated nor dropped automatically."
         )
     if (steps < 0).any():
         position = int(np.flatnonzero(steps < 0)[0]) + 1
         raise DataValidationError(
-            f"Datas fora de ordem: {timestamps[position]} aparece depois de "
-            f"{timestamps[position - 1]} (posição {position}). Ordene a série antes; "
-            "a AutoHybTS não reordena dados."
+            f"Dates out of order: {timestamps[position]} appears after "
+            f"{timestamps[position - 1]} (position {position}). Sort the series first; "
+            "AutoHybTS does not reorder data."
         )
 
     expected = pd.date_range(start=timestamps[0], periods=len(timestamps), freq=frequency)
@@ -100,9 +100,9 @@ def check_timestamps(timestamps: pd.DatetimeIndex, frequency: str) -> None:
     if mismatch.size:
         position = int(mismatch[0])
         raise DataValidationError(
-            f"A série não é regular na frequência {frequency!r}: esperado {expected[position]}, "
-            f"encontrado {timestamps[position]} (posição {position}). Lacunas não são "
-            "preenchidas automaticamente."
+            f"The series is not regular at frequency {frequency!r}: expected {expected[position]}, "
+            f"found {timestamps[position]} (position {position}). Gaps are not "
+            "filled automatically."
         )
 
 
@@ -111,26 +111,26 @@ def coerce_values(values: object, *, expected_length: int, missing: str) -> npt.
 
     if missing not in MISSING_POLICIES:
         raise UnsupportedCapabilityError(
-            f"Política de faltantes {missing!r} ainda não implementada; use 'reject'."
+            f"Missing-value policy {missing!r} not implemented yet; use 'reject'."
         )
     if isinstance(values, pd.Series | pd.Index):
         values = values.to_numpy(dtype="float64", na_value=np.nan)
     try:
         array = np.array(values, dtype=np.float64)
     except (TypeError, ValueError) as error:
-        raise DataValidationError("Os valores do alvo devem ser numéricos.") from error
+        raise DataValidationError("Target values must be numeric.") from error
     if array.ndim != 1:
-        raise DataValidationError(f"O alvo deve ser unidimensional; recebido shape {array.shape}.")
+        raise DataValidationError(f"The target must be one-dimensional; got shape {array.shape}.")
     if array.size != expected_length:
         raise DataValidationError(
-            f"{array.size} valores para {expected_length} datas; os tamanhos devem coincidir."
+            f"{array.size} values for {expected_length} dates; the lengths must match."
         )
     invalid = ~np.isfinite(array)
     if invalid.any():
         position = int(np.flatnonzero(invalid)[0])
         raise DataValidationError(
-            f"{int(invalid.sum())} valor(es) ausente(s) ou não finito(s); o primeiro na posição "
-            f"{position}. Com missing='reject', trate os faltantes antes de entregar a série."
+            f"{int(invalid.sum())} missing or non-finite value(s); the first at position "
+            f"{position}. With missing='reject', handle missing values before passing the series."
         )
     array.flags.writeable = False
     return array

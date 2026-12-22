@@ -60,16 +60,16 @@ def spec(variant: str = "B", **options: object) -> CandidateSpec:
 
 def test_dynamic_selection_exists_only_in_variant_b() -> None:
     # T16: a configuration error in variant A, at every entry point.
-    with pytest.raises(ConfigurationError, match="variante B"):
+    with pytest.raises(ConfigurationError, match="variant B"):
         spec("A")
-    with pytest.raises(ConfigurationError, match="variante B"):
+    with pytest.raises(ConfigurationError, match="variant B"):
         SearchSpace(dynamic_methods=("dref",), variant="A")
     exp = AutoHybridExperiment(fh=7, fold=1, budget="smoke").fit(get_data("synthetic_daily", n=200))
-    with pytest.raises(ConfigurationError, match="variante B"):
+    with pytest.raises(ConfigurationError, match="variant B"):
         exp.compare_models(include=("standalone", "residual", "dynamic"))
     y = values()
     fitted = model().fit(y)
-    with pytest.raises(UnsupportedCapabilityError, match="um passo"):
+    with pytest.raises(UnsupportedCapabilityError, match="one step at a time"):
         fitted.predict(2, local_context(y, y.size))
 
 
@@ -79,7 +79,7 @@ def test_spec_names_and_options() -> None:
     assert dynamic.label.startswith("dref: seasonal_naive(season_length=7) + {linear | knn}")
     with pytest.raises(ConfigurationError, match="dref"):
         spec(method="vote")
-    with pytest.raises(ConfigurationError, match="Opções"):
+    with pytest.raises(ConfigurationError, match="Unknown options"):
         spec(gate=True)
 
 

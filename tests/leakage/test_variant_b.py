@@ -163,7 +163,7 @@ def test_dynamic_selection_is_refused_in_variant_a() -> None:
         1.0,
         "historical_oof_1step",
     )
-    with pytest.raises(ConfigurationError, match="variante B"):
+    with pytest.raises(ConfigurationError, match="variant B"):
         CandidateSpec(*fields, variant="A")
     candidate = CandidateSpec(*fields, variant="B")
     # Implemented in I13: in variant B it is an ordinary candidate.
@@ -195,9 +195,9 @@ def test_update_state_extends_history_without_refit() -> None:
     assert updated.training_cutoff == final.training_cutoff
     assert updated.last_observation == later.index[-1]
     assert updated.predict(1)["y_pred"].iloc[0] == data[154]
-    with pytest.raises(ConfigurationError, match="nunca reajusta"):
+    with pytest.raises(ConfigurationError, match="never refits"):
         final.update_state(later, refit=True)
-    with pytest.raises(ConfigurationError, match="devem começar"):
+    with pytest.raises(ConfigurationError, match="must start at"):
         final.update_state(later.iloc[1:])
 
 

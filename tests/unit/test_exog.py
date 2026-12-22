@@ -51,13 +51,13 @@ def test_frame_validates_its_input() -> None:
         ExogFrame.from_frame(X.reset_index(drop=True))
     holes = X.copy()
     holes.iloc[3, 0] = np.nan
-    with pytest.raises(DataValidationError, match="ausentes"):
+    with pytest.raises(DataValidationError, match="missing"):
         ExogFrame.from_frame(holes)
-    with pytest.raises(DataValidationError, match="numéricas"):
+    with pytest.raises(DataValidationError, match="must be numeric"):
         ExogFrame.from_frame(X.assign(x="a"))
-    with pytest.raises(ConfigurationError, match="inexistentes"):
+    with pytest.raises(ConfigurationError, match="not found in X"):
         ExogFrame.from_frame(X, future=["temperature"])
-    with pytest.raises(DataValidationError, match="crescentes"):
+    with pytest.raises(DataValidationError, match="must be increasing"):
         ExogFrame.from_frame(X.iloc[::-1])
     flags = ExogFrame.from_frame(X.assign(flag=X.holiday > 0))
     assert flags.kind("flag") == "past"
@@ -89,7 +89,7 @@ def test_design_shifts_each_feature_by_its_lag() -> None:
     assert design.max_ahead == 2
     assert design.first_complete() == 2
     assert design.names == ("x_lag2", "holiday")
-    with pytest.raises(DataValidationError, match="ausentes"):
+    with pytest.raises(DataValidationError, match="missing"):
         design.rows(0, 5)
     beyond = exog.design([ExogFeature("holiday", 0)], pd.date_range(timeline[0], periods=N + 20), 1)
     assert beyond.max_ahead is None
@@ -135,7 +135,7 @@ def test_exog_enters_the_candidate_id_only_when_present() -> None:
     assert swapped.candidate_id == reordered.candidate_id
     assert swapped.name == "arima+exog"
     assert swapped.label.endswith("| exog: holiday, x_lag5")
-    with pytest.raises(ConfigurationError, match="não recebe exógenas"):
+    with pytest.raises(ConfigurationError, match="takes no exogenous"):
         CandidateSpec(
             "decomposition",
             "decomposition",
@@ -150,9 +150,9 @@ def test_exog_enters_the_candidate_id_only_when_present() -> None:
 # ---------------------------------------------------------------- contract
 def test_models_without_the_capability_refuse_covariates() -> None:
     y = np.arange(30.0)
-    with pytest.raises(UnsupportedCapabilityError, match="não aceita"):
+    with pytest.raises(UnsupportedCapabilityError, match="does not accept"):
         NaiveForecaster().fit(y, np.ones((30, 1)))
-    with pytest.raises(DataValidationError, match="30 linhas"):
+    with pytest.raises(DataValidationError, match="30 rows"):
         LagRegressionForecaster().fit(y, np.ones((29, 1)))
 
 
@@ -160,9 +160,9 @@ def test_a_model_fitted_with_covariates_needs_them_to_forecast() -> None:
     y, X = data()
     values, rows = y.to_numpy()[:N], X[["holiday"]].to_numpy()
     model = LagRegressionForecaster().fit(values, rows[:N])
-    with pytest.raises(ConfigurationError, match="mesmas colunas"):
+    with pytest.raises(ConfigurationError, match="same columns"):
         model.predict(H, local_context(values, N))
-    with pytest.raises(ConfigurationError, match="só 2"):
+    with pytest.raises(ConfigurationError, match="for only 2"):
         model.predict(H, local_context(values, N, rows, ahead=2))
     assert model.predict(H, local_context(values, N, rows, ahead=H)).shape == (H,)
 
@@ -170,13 +170,13 @@ def test_a_model_fitted_with_covariates_needs_them_to_forecast() -> None:
 def test_context_checks_rows_and_the_lag_limit() -> None:
     values = np.arange(10.0)
     common = {"series_id": "s", "frequency": "D", "origin_index": 9, "origin_time": None}
-    with pytest.raises(ConfigurationError, match="12 linhas"):
+    with pytest.raises(ConfigurationError, match="12 rows"):
         TemporalContext(observed=values, exog=np.ones((10, 1)), exog_ahead=2, **common)
     with pytest.raises(TemporalLeakageError, match="past"):
         TemporalContext(
             observed=values, exog=np.ones((13, 1)), exog_ahead=3, exog_max_ahead=2, **common
         )
-    with pytest.raises(ConfigurationError, match="ausentes"):
+    with pytest.raises(ConfigurationError, match="missing"):
         TemporalContext(observed=values, exog=np.full((10, 1), np.nan), **common)
 
 
@@ -221,7 +221,7 @@ def test_hybrid_needs_contexts_that_extend_its_training_covariates() -> None:
     assert extended.shape == (1,)
     changed = rows.copy()
     changed[0] += 1
-    with pytest.raises(UnsupportedCapabilityError, match="estendem"):
+    with pytest.raises(UnsupportedCapabilityError, match="does not extend"):
         hybrid.predict(1, local_context(values[: N + 2], N + 2, changed, ahead=1))
 
 
@@ -266,7 +266,7 @@ def test_evaluator_skips_bases_without_the_capability_and_refuses_missing_covari
     plan, evaluator = plan_and_evaluator()
     skipped = evaluator.evaluate(spec("naive"), plan)
     assert {t.status for t in skipped.trials} == {"SKIPPED"}
-    with pytest.raises(ConfigurationError, match="não tem X"):
+    with pytest.raises(ConfigurationError, match="has no X"):
         TemporalEvaluator(default_registry()).evaluate(spec(), plan)
 
 
@@ -325,5 +325,5 @@ def test_state_extension_appends_new_dates_and_replaces_known_ones() -> None:
     replaced = state.extended(pd.DataFrame({"x": [9.0]}, index=index[1:2]))
     assert replaced.loc[index[1], "x"] == 9.0
     assert replaced.loc[index[1], "feriado"] == 1.0  # a gap in the new row keeps what was known
-    with pytest.raises(ConfigurationError, match="desconhecidas"):
+    with pytest.raises(ConfigurationError, match="Unknown exogenous columns"):
         state.extended({"chuva": 1.0}, later)

@@ -27,20 +27,20 @@ def record(target: int, origin: int | None = None, residual: float = 1.0) -> Res
 
 def test_record_invariants() -> None:
     assert record(5).available_at == 5
-    with pytest.raises(ConfigurationError, match="incoerente"):
+    with pytest.raises(ConfigurationError, match="Inconsistent residual"):
         ResidualRecord(4, 5, 2, 1.0, 0.0, 1.0, 5, "in_sample")
     with pytest.raises(ConfigurationError, match="available_at"):
         ResidualRecord(4, 5, 1, 1.0, 0.0, 1.0, 4, "in_sample")
     with pytest.raises(ConfigurationError, match="y_true - y_base"):
         ResidualRecord(4, 5, 1, 1.0, 0.0, 2.0, 5, "in_sample")
-    with pytest.raises(ConfigurationError, match="Fonte"):
+    with pytest.raises(ConfigurationError, match="Unknown residual source"):
         ResidualRecord(4, 5, 1, 1.0, 0.0, 1.0, 5, "future")
 
 
 def test_series_rejects_unordered_or_duplicate_targets() -> None:
-    with pytest.raises(ConfigurationError, match="ordem"):
+    with pytest.raises(ConfigurationError, match="out of order"):
         ResidualSeries((record(5), record(4)))
-    with pytest.raises(ConfigurationError, match="repetido"):
+    with pytest.raises(ConfigurationError, match="repeated target"):
         ResidualSeries((record(5), record(5, origin=3)))
 
 
@@ -122,7 +122,7 @@ def test_in_sample_drops_the_burn_in() -> None:
 def test_prefix_must_fit_the_base() -> None:
     template = SeasonalNaiveForecaster(season_length=30)
     y = Y[:50]
-    with pytest.raises(InsufficientHistoryError, match="prefixo"):
+    with pytest.raises(InsufficientHistoryError, match="prefix"):
         build_residuals(
             template,
             template.clone().fit(y),

@@ -259,7 +259,7 @@ def test_wall_time_stops_new_candidates_inside_a_stage() -> None:
     assert evaluator.starts == [0.0, 4.0, 8.0]
     assert result.trial_count == 3
     stopped = [e for e in result.ledger if e.status == "STOPPED"]
-    assert any(e.reason == "max_wall_time_s atingido antes de iniciar" for e in stopped)
+    assert any(e.reason == "max_wall_time_s reached before starting" for e in stopped)
     assert all(e.stage == "S0" for e in result.ledger if e.status == "EVALUATED")
     # Timings come from the injected clock; the running candidate finished all origins.
     assert all(e.seconds == 4.0 for e in result.ledger if e.status == "EVALUATED")
@@ -332,7 +332,7 @@ def test_total_failure_is_explicit() -> None:
     registry = ModelRegistry()
     registry.register_base("failing", lambda p: Failing(), family="statistical")
     space = SearchSpace(base_models=("failing",), correctors=())
-    with pytest.raises(CoverageError, match="Nenhum modelo-base"):
+    with pytest.raises(CoverageError, match="No base model"):
         engine(SearchGuardConfig(), registry, space=space).run(make_plan())
 
 

@@ -43,15 +43,15 @@ def write_evidence(
 ) -> EvidenceBundle:
     formats = tuple(figure_formats)
     if not formats or len(set(formats)) != len(formats) or set(formats) - {"png", "pdf", "svg"}:
-        raise ConfigurationError("figure_formats deve conter formatos únicos: png, pdf ou svg.")
+        raise ConfigurationError("figure_formats must contain unique formats: png, pdf or svg.")
     names = [*tables, *documents, *(f"plot_{a.kind}" for a in figures)]
     if any(
         not name or Path(name).name != name or "\\" in name or name in {".", ".."} for name in names
     ):
-        raise ConfigurationError("Nomes de evidências devem ser nomes de arquivos locais.")
+        raise ConfigurationError("Evidence names must be local file names.")
     target = Path(path)
     if target.exists() and any(target.iterdir()):
-        raise ConfigurationError("Use uma pasta vazia para cada exportação de evidências.")
+        raise ConfigurationError("Use an empty folder for each evidence export.")
     target.mkdir(parents=True, exist_ok=True)
     files: list[str] = []
     for name, table in tables.items():

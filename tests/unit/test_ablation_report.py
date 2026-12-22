@@ -74,7 +74,7 @@ def test_protocol_records_the_resolved_settings() -> None:
     assert protocol["selection_policy"]["win_rate_threshold"] == 0.6
     assert "cache" in protocol
     json.dumps(protocol, default=str)  # serializable
-    with pytest.raises(ConfigurationError, match="Preset"):
+    with pytest.raises(ConfigurationError, match="Unknown preset"):
         ablation_protocol(cases, seeds=(0,), budget="huge")  # type: ignore[arg-type]
 
 
@@ -84,7 +84,7 @@ def test_report_by_stratum_and_series_level_uncertainty() -> None:
     stratified = ablation_report(frame, by="stratum")
     assert stratified.index.names == ["stratum", "procedure"]
     assert set(stratified.index.get_level_values("stratum")) == {"phi=0.0", "phi=0.8"}
-    with pytest.raises(ConfigurationError, match="ausente"):
+    with pytest.raises(ConfigurationError, match="missing from"):
         ablation_report(frame, by="nothing")
 
     uncertainty = ablation_uncertainty(frame, n_boot=500)

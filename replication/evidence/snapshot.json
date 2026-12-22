@@ -1,0 +1,189 @@
+{
+  "schema": "selection-snapshot/1",
+  "experiment": {
+    "fh": 1,
+    "session_id": 42,
+    "fold": "auto",
+    "fold_strategy": "expanding",
+    "window_size": null,
+    "seasonal_period": 1,
+    "test_size": 67,
+    "profile": "standard",
+    "variant": "B",
+    "budget": "small",
+    "max_trials": null,
+    "max_wall_time_s": null,
+    "base_models": [
+      "naive",
+      "arima",
+      "linear",
+      "knn",
+      "mlp"
+    ],
+    "correctors": [
+      "linear",
+      "knn",
+      "mlp"
+    ],
+    "residual_windows": [
+      4,
+      7
+    ],
+    "alphas": [
+      0.5,
+      1.0
+    ],
+    "residual_sources": null,
+    "base_params": null,
+    "corrector_params": null,
+    "max_stages": 2,
+    "decomposition_methods": null,
+    "combination_weights": [
+      "equal",
+      "inverse_mse"
+    ],
+    "ensemble_methods": [
+      "equal",
+      "median",
+      "inverse_mse",
+      "nnls"
+    ],
+    "stage_params": "shared",
+    "significance_alpha": null,
+    "differencing": null,
+    "differencing_test": "kpss",
+    "seasonality_test": "friedman",
+    "transform": null,
+    "outliers": null,
+    "missing": "reject",
+    "exog_future": [],
+    "exog_lags": null,
+    "exog_selection": null,
+    "progress": false,
+    "metrics": [
+      "MASE",
+      "MAE",
+      "RMSE",
+      "sMAPE"
+    ],
+    "n_jobs": 1,
+    "median_gain_threshold": 0.05,
+    "win_rate_threshold": 0.6,
+    "variability_threshold": null,
+    "min_coverage": 1.0,
+    "epsilon": 1e-12
+  },
+  "history_fingerprint": "6554381f02955c3fc51b6c243b155049a00420b53418dea9843ff685bb5e350a",
+  "series": [
+    "__single__"
+  ],
+  "plan_fingerprint": "24e9292618f88cb2645b3cf3f9c23ba2d05937568adfa4dcbeeda95fcffd869b",
+  "splits": {
+    "horizon": 1,
+    "n_search_folds": 7,
+    "n_select_folds": 7,
+    "step": 1,
+    "fold_strategy": "expanding",
+    "min_train_size": 2,
+    "window_size": null,
+    "embargo": 0
+  },
+  "space": {
+    "base_models": [
+      "naive",
+      "arima",
+      "linear",
+      "knn",
+      "mlp"
+    ],
+    "base_params": {},
+    "correctors": [
+      "linear",
+      "knn",
+      "mlp"
+    ],
+    "corrector_params": {},
+    "residual_windows": [
+      4,
+      7
+    ],
+    "alphas": [
+      0.5,
+      1.0
+    ],
+    "residual_sources": [
+      "historical_oof_1step"
+    ],
+    "refine_sources": [
+      "historical_oof_multistep",
+      "in_sample"
+    ],
+    "seasonal_period": 1,
+    "variant": "B"
+  },
+  "guard": {
+    "mode": "standard",
+    "max_trials_total": 50,
+    "max_trials_per_family": 15,
+    "max_candidates_per_stage": 25,
+    "max_refinements": 2,
+    "max_wall_time_s": null,
+    "top_k_per_family": 2,
+    "top_k_residual_structures": 2,
+    "require_full_pairing": true,
+    "prefer_simpler_on_tie": true,
+    "allow_test_feedback_to_search": false
+  },
+  "policy": {
+    "profile": "standard",
+    "median_gain_threshold": 0.05,
+    "win_rate_threshold": 0.6,
+    "variability": {
+      "name": "correction_std_ratio",
+      "version": 2,
+      "threshold": 0.05,
+      "direction": "gte",
+      "aggregation": "median"
+    },
+    "min_coverage": 1.0,
+    "epsilon": 1e-12,
+    "family_order": [
+      "statistical",
+      "linear",
+      "kernel",
+      "tree",
+      "neural",
+      "residual",
+      "decomposition",
+      "combination",
+      "dynamic"
+    ]
+  },
+  "evaluator": {
+    "metrics": [
+      "MASE",
+      "MAE",
+      "RMSE",
+      "sMAPE"
+    ],
+    "seasonal_period": 1,
+    "residuals": {
+      "tail_fraction": 0.5,
+      "max_tail": null,
+      "block_size": null,
+      "min_burn_in": 10,
+      "min_corrector_rows": 10,
+      "on_failure": "raise"
+    }
+  },
+  "search_protocol_hash": "54d2343cdb9ad4daa05ce89477f32eac27ed919a7810db5bf0401b30fc11e36b",
+  "champion": {
+    "candidate_id": "c51a658f4db43de6316044da15702a7d11e9e319df05363c4688b9ba00547929",
+    "label": "mlp(lags=7)"
+  },
+  "autohybts_version": "1.0.0rc5",
+  "include": [
+    "standalone",
+    "residual"
+  ]
+}

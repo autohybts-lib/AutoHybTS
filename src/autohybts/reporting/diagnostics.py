@@ -100,8 +100,8 @@ def residual_provenance(model: object) -> pd.DataFrame:
 
     residuals = getattr(model, "residuals_", None)
     if residuals is None:
-        raise ConfigurationError("O modelo não é um híbrido residual ajustado.")
+        raise ConfigurationError("The model is not a fitted residual hybrid.")
     table: pd.DataFrame = residuals.to_frame()
     if not table.empty and not np.all(table["available_at"] == table["target"]):
-        raise ConfigurationError("Resíduo com disponibilidade incoerente.")
+        raise ConfigurationError("Residual with inconsistent availability.")
     return table

@@ -116,8 +116,8 @@ class SealedTest:
 
 def _refuse() -> NoReturn:
     raise SealedTestAccessError(
-        "O teste selado não pode ser lido durante busca, seleção ou diagnóstico; ele só é "
-        "usado na avaliação externa de um modelo já finalizado."
+        "The sealed test cannot be read during search, selection or diagnostics; it is only "
+        "used in the external evaluation of an already finalized model."
     )
 
 
@@ -144,7 +144,7 @@ def split_sealed_test(frame: SeriesFrame, test_size: int) -> tuple[SeriesFrame, 
         return frame, None
     if test_size >= len(frame):
         raise InsufficientHistoryError(
-            f"test_size={test_size} não deixa histórico de desenvolvimento em {len(frame)} pontos."
+            f"test_size={test_size} leaves no development history in {len(frame)} points."
         )
     cutoff = len(frame) - test_size
     return frame.head(cutoff), SealedTest(frame.tail(test_size), cutoff)
@@ -228,17 +228,17 @@ class TemporalSplitter:
             _require_int("min_train_size", self.min_train_size, minimum=1)
         if self.fold_strategy not in FOLD_STRATEGIES:
             raise ConfigurationError(
-                f"fold_strategy deve ser um de {FOLD_STRATEGIES}; recebido {self.fold_strategy!r}."
+                f"fold_strategy must be one of {FOLD_STRATEGIES}; got {self.fold_strategy!r}."
             )
         if self.fold_strategy == "expanding" and self.window_size is not None:
-            raise ConfigurationError("window_size só vale para fold_strategy='rolling'.")
+            raise ConfigurationError("window_size only applies to fold_strategy='rolling'.")
         if self.fold_strategy == "rolling":
             if self.window_size is None:
-                raise ConfigurationError("fold_strategy='rolling' exige window_size.")
+                raise ConfigurationError("fold_strategy='rolling' needs window_size.")
             _require_int("window_size", self.window_size, minimum=1)
             if self.window_size < self.effective_min_train_size:
                 raise ConfigurationError(
-                    f"window_size={self.window_size} é menor que min_train_size="
+                    f"window_size={self.window_size} is smaller than min_train_size="
                     f"{self.effective_min_train_size}."
                 )
 
@@ -289,16 +289,14 @@ class TemporalSplitter:
 
         ensure_not_sealed(history)
         if not isinstance(history, SeriesFrame):
-            raise ConfigurationError(
-                f"O plano exige um SeriesFrame; recebido {type(history).__name__}."
-            )
+            raise ConfigurationError(f"The plan needs a SeriesFrame; got {type(history).__name__}.")
         if len(history) < self.required_length:
             raise InsufficientHistoryError(
-                f"Histórico de desenvolvimento com {len(history)} pontos; este plano exige ao "
-                f"menos {self.required_length} (treino mínimo {self.train_length_required}, "
-                f"{self.n_search_folds} origem(ns) de busca e {self.n_select_folds} de seleção, "
-                f"horizonte {self.horizon}, passo {self.effective_step}, embargo {self.embargo}). "
-                "Reduza dobras, passo ou horizonte, ou forneça mais histórico."
+                f"Development history with {len(history)} points; this plan needs at "
+                f"least {self.required_length} (minimum training {self.train_length_required}, "
+                f"{self.n_search_folds} search origin(s) and {self.n_select_folds} selection, "
+                f"horizon {self.horizon}, step {self.effective_step}, embargo {self.embargo}). "
+                "Reduce folds, step or horizon, or provide more history."
             )
         step = self.effective_step
         last_select = len(history) - 1 - self.horizon
@@ -373,7 +371,7 @@ class TemporalPlan:
             return self.search_origins
         if layer == "select":
             return self.select_origins
-        raise ConfigurationError(f"Camada desconhecida: {layer!r}.")
+        raise ConfigurationError(f"Unknown layer: {layer!r}.")
 
     def __iter__(self) -> Iterator[Origin]:
         return iter(self.origins())
@@ -424,42 +422,44 @@ class TemporalPlan:
 
     def _own(self, origin: Origin) -> None:
         if origin not in self.origins():
-            raise ConfigurationError(f"A origem {origin.origin_id} não pertence a este plano.")
+            raise ConfigurationError(f"Origin {origin.origin_id} does not belong to this plan.")
 
 
 def _check_invariants(plan: TemporalPlan) -> None:
     if not plan.search_origins or not plan.select_origins:
-        raise ConfigurationError("O plano precisa de origens de busca e de seleção.")
+        raise ConfigurationError("The plan needs search and selection origins.")
     for layer, origins in (("search", plan.search_origins), ("select", plan.select_origins)):
         indices = [origin.origin_index for origin in origins]
         if indices != sorted(set(indices)):
-            raise ConfigurationError(f"Origens de {layer} fora de ordem ou repetidas.")
+            raise ConfigurationError(f"{layer} origins out of order or repeated.")
         for fold, origin in enumerate(origins):
             if origin.layer != layer or origin.fold != fold:
-                raise ConfigurationError(f"Origem {origin.origin_id} rotulada incorretamente.")
+                raise ConfigurationError(f"Origin {origin.origin_id} is mislabelled.")
             if origin.series_id != plan.history.series_id:
-                raise ConfigurationError(f"Origem {origin.origin_id} de outra série.")
+                raise ConfigurationError(f"Origin {origin.origin_id} belongs to another series.")
             if origin.origin_time != plan.history.timestamps[origin.origin_index]:
-                raise ConfigurationError(f"Origem {origin.origin_id} com data inconsistente.")
+                raise ConfigurationError(f"Origin {origin.origin_id} has an inconsistent date.")
             if not 0 <= origin.train_start <= origin.origin_index:
-                raise TemporalLeakageError(f"Treino de {origin.origin_id} começa depois da origem.")
+                raise TemporalLeakageError(
+                    f"Training of {origin.origin_id} starts after the origin."
+                )
             if origin.last_target_index > plan.dev_end:
                 raise TemporalLeakageError(
-                    f"Alvos de {origin.origin_id} passam do fim do desenvolvimento "
+                    f"Targets of {origin.origin_id} go past the end of development "
                     f"({plan.dev_end})."
                 )
     first_select = plan.select_origins[0].origin_index
     last_search_target = max(origin.last_target_index for origin in plan.search_origins)
     if last_search_target + plan.splitter.embargo > first_select:
         raise TemporalLeakageError(
-            f"Alvo de busca na posição {last_search_target} invade a seleção, que começa na "
-            f"origem {first_select} (embargo {plan.splitter.embargo})."
+            f"Search target at position {last_search_target} overlaps selection, which starts at "
+            f"origin {first_select} (embargo {plan.splitter.embargo})."
         )
 
 
 def _require_int(name: str, value: object, *, minimum: int) -> None:
     if isinstance(value, bool) or not isinstance(value, int | np.integer) or value < minimum:
-        raise ConfigurationError(f"{name} deve ser inteiro >= {minimum}; recebido {value!r}.")
+        raise ConfigurationError(f"{name} must be an integer >= {minimum}; got {value!r}.")
 
 
 @dataclass(frozen=True, slots=True)
@@ -519,12 +519,12 @@ class TemporalCrossValidation:
         ensure_not_sealed(history)
         if not isinstance(history, SeriesFrame):
             raise ConfigurationError(
-                f"A validação cruzada exige um SeriesFrame; recebido {type(history).__name__}."
+                f"Cross-validation needs a SeriesFrame; got {type(history).__name__}."
             )
         if len(history) < self.required_length:
             raise InsufficientHistoryError(
-                f"Histórico com {len(history)} pontos; {self.n_folds} dobras de horizonte "
-                f"{self.horizon} e passo {self.effective_step} exigem ao menos "
+                f"History with {len(history)} points; {self.n_folds} folds of horizon "
+                f"{self.horizon} and step {self.effective_step} need at least "
                 f"{self.required_length}."
             )
         last = len(history) - 1 - self.horizon
@@ -558,14 +558,14 @@ class CrossValidationPlan:
         ensure_not_sealed(self.history)
         indices = [o.origin_index for o in self.cv_origins]
         if not indices or indices != sorted(set(indices)):
-            raise ConfigurationError(
-                "Dobras da validação cruzada vazias, fora de ordem ou repetidas."
-            )
+            raise ConfigurationError("Cross-validation folds empty, out of order or repeated.")
         for origin in self.cv_origins:
             if not 0 <= origin.train_start <= origin.origin_index:
-                raise TemporalLeakageError(f"Treino de {origin.origin_id} começa depois da origem.")
+                raise TemporalLeakageError(
+                    f"Training of {origin.origin_id} starts after the origin."
+                )
             if origin.last_target_index > len(self.history) - 1:
-                raise TemporalLeakageError(f"Alvos de {origin.origin_id} passam do histórico.")
+                raise TemporalLeakageError(f"Targets of {origin.origin_id} go past the history.")
         object.__setattr__(
             self,
             "fingerprint",
@@ -581,7 +581,9 @@ class CrossValidationPlan:
 
     def origins(self, layer: Layer | None = None) -> tuple[Origin, ...]:
         if layer not in (None, "cv"):
-            raise ConfigurationError(f"A validação cruzada só tem a camada 'cv'; pedido {layer!r}.")
+            raise ConfigurationError(
+                f"Cross-validation only has the 'cv' layer; requested {layer!r}."
+            )
         return self.cv_origins
 
     def __iter__(self) -> Iterator[Origin]:
@@ -626,4 +628,4 @@ class CrossValidationPlan:
 
     def _own(self, origin: Origin) -> None:
         if origin not in self.cv_origins:
-            raise ConfigurationError(f"A origem {origin.origin_id} não pertence a este plano.")
+            raise ConfigurationError(f"Origin {origin.origin_id} does not belong to this plan.")

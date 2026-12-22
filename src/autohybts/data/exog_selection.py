@@ -79,7 +79,7 @@ def select_exog(
 
     if method not in SELECTION_METHODS:
         raise ConfigurationError(
-            f"Método de seleção desconhecido {method!r}; opções: {SELECTION_METHODS}."
+            f"Unknown selection method {method!r}; options: {SELECTION_METHODS}."
         )
     if method == "vote":
         parts = [
@@ -123,10 +123,10 @@ class _Prepared:
         max_lag: int | None,
     ) -> _Prepared:
         if covariates.shape[0] != y.size:
-            raise ConfigurationError("As exógenas devem ter uma linha por valor do treino.")
+            raise ConfigurationError("The exogenous data must have one row per training value.")
         top = step + 6 if max_lag is None else max_lag
         if top < step:
-            raise ConfigurationError(f"max_lag deve ser >= {step}; recebido {top}.")
+            raise ConfigurationError(f"max_lag must be >= {step}; got {top}.")
         d = _differences(y)
         series = np.diff(y, n=d) if d else y.copy()
         columns = {
@@ -146,7 +146,7 @@ class _Prepared:
         rows = series.size - first
         if rows < 20 + len(features):
             raise InsufficientHistoryError(
-                f"Treino curto demais para escolher exógenas: {rows} linhas para "
+                f"Training too short to select exogenous features: {rows} rows for "
                 f"{len(features)} features."
             )
         target = series[first:]

@@ -176,9 +176,9 @@ class ExperimentStore:
         """
 
         if getattr(experiment, "state_", "CREATED") == "CREATED":
-            raise ConfigurationError("Chame fit antes de registrar o experimento.")
+            raise ConfigurationError("Call fit before logging the experiment.")
         if not isinstance(name, str) or not name.strip():
-            raise ConfigurationError("name deve ser um texto não vazio.")
+            raise ConfigurationError("name must be a non-empty string.")
         exp = experiment
         params = exp._public_params()
         panel = exp.panel_
@@ -253,13 +253,13 @@ class ExperimentStore:
         from autohybts.persistence.model_store import read_manifest
 
         if not isinstance(model, FinalizedForecaster):
-            raise ConfigurationError("register_model espera um FinalizedForecaster.")
+            raise ConfigurationError("register_model expects a FinalizedForecaster.")
         if not isinstance(name, str) or not name.strip():
-            raise ConfigurationError("name deve ser um texto não vazio.")
+            raise ConfigurationError("name must be a non-empty string.")
         manifest = read_manifest(path)
         if manifest.get("model_id") != model.model_id:
             raise ArtifactCompatibilityError(
-                f"O artefato em {path} não é deste modelo (model_id diferente)."
+                f"The artifact at {path} does not belong to this model (different model_id)."
             )
         now = datetime.now(UTC).isoformat()
         with closing(self._connect()) as con, con:
@@ -296,21 +296,21 @@ class ExperimentStore:
         """
 
         if stage not in STAGES:
-            raise ConfigurationError(f"stage deve ser um de {STAGES}; recebido {stage!r}.")
+            raise ConfigurationError(f"stage must be one of {STAGES}; got {stage!r}.")
         now = datetime.now(UTC).isoformat()
         with closing(self._connect()) as con, con:
             found = con.execute(
                 "SELECT name, stage FROM registry WHERE model_id = ?", (model_id,)
             ).fetchone()
             if found is None:
-                raise ConfigurationError(f"Modelo {model_id[:12]} não está registrado.")
+                raise ConfigurationError(f"Model {model_id[:12]} is not registered.")
             name, current = found
             if current == stage:
                 return
             changes = [(model_id, stage, reason)]
             if stage == "production":
                 changes += [
-                    (old, "archived", f"substituído por {model_id[:12]}")
+                    (old, "archived", f"replaced by {model_id[:12]}")
                     for (old,) in con.execute(
                         "SELECT model_id FROM registry WHERE name = ? AND stage = 'production'",
                         (name,),
@@ -359,12 +359,12 @@ class ExperimentStore:
             (name, stage),
         )
         if found.empty:
-            raise ConfigurationError(f"Nenhum modelo {name!r} no estágio {stage!r}.")
+            raise ConfigurationError(f"No model {name!r} in stage {stage!r}.")
         model = load_model(
             found.path[0], trusted=trusted, sha256=found.sha256[0], signing_key=signing_key
         )
         if not isinstance(model, FinalizedForecaster):
-            raise ArtifactCompatibilityError("O registro só carrega modelos de uma série.")
+            raise ArtifactCompatibilityError("The registry loads only single-series models.")
         return model
 
     def log_forecasts(self, model_id: str, forecasts: pd.DataFrame) -> int:
@@ -380,7 +380,7 @@ class ExperimentStore:
         if "timestamp" not in table and isinstance(table.index, pd.DatetimeIndex):
             table = table.rename_axis("timestamp").reset_index()
         if "y_pred" not in table or "timestamp" not in table:
-            raise ConfigurationError("forecasts precisa das colunas timestamp e y_pred.")
+            raise ConfigurationError("forecasts needs the columns timestamp and y_pred.")
         now = datetime.now(UTC).isoformat()
         rows = [
             {
@@ -405,7 +405,7 @@ class ExperimentStore:
         """
 
         if not isinstance(actuals, pd.Series) or not isinstance(actuals.index, pd.DatetimeIndex):
-            raise ConfigurationError("actuals deve ser uma pd.Series com DatetimeIndex.")
+            raise ConfigurationError("actuals must be a pd.Series with a DatetimeIndex.")
         now = datetime.now(UTC).isoformat()
         rows = [
             {"series_id": series_id, "timestamp": timestamp, "y_true": value, "logged_utc": now}
@@ -426,7 +426,7 @@ class ExperimentStore:
         if not isinstance(covariates, pd.DataFrame) or not isinstance(
             covariates.index, pd.DatetimeIndex
         ):
-            raise ConfigurationError("covariates deve ser um DataFrame com DatetimeIndex.")
+            raise ConfigurationError("covariates must be a DataFrame with a DatetimeIndex.")
         now = datetime.now(UTC).isoformat()
         rows = [
             {
@@ -484,9 +484,9 @@ class ExperimentStore:
         """
 
         if isinstance(window, bool) or not isinstance(window, int) or window < 1:
-            raise ConfigurationError("window deve ser um inteiro positivo.")
+            raise ConfigurationError("window must be a positive integer.")
         if not np.isfinite(threshold) or threshold <= 0:
-            raise ConfigurationError("threshold deve ser finito e positivo.")
+            raise ConfigurationError("threshold must be finite and positive.")
         self._registered_series(model_id)
         frame = self.query(
             f"""
@@ -511,7 +511,7 @@ class ExperimentStore:
     def _registered_series(self, model_id: str) -> str:
         found = self.query("SELECT series_id FROM registry WHERE model_id = ?", (model_id,))
         if found.empty:
-            raise ConfigurationError(f"Modelo {model_id[:12]} não está registrado.")
+            raise ConfigurationError(f"Model {model_id[:12]} is not registered.")
         return str(found.series_id[0])
 
     # ------------------------------------------------------------------ internals
@@ -520,7 +520,9 @@ class ExperimentStore:
 
         if read_only:
             if not self.path.is_file():
-                raise ConfigurationError(f"O banco {self.path} ainda não existe; use log antes.")
+                raise ConfigurationError(
+                    f"The database {self.path} does not exist yet; call log first."
+                )
             con = sqlite3.connect(f"{self.path.resolve().as_uri()}?mode=ro", uri=True)
             _check_schema(con)
             return con
@@ -550,11 +552,11 @@ def _check_schema(con: sqlite3.Connection) -> None:
     try:
         found = con.execute("SELECT value FROM meta WHERE key = 'schema'").fetchone()
     except sqlite3.DatabaseError as error:
-        raise ArtifactCompatibilityError("O arquivo não é um banco do AutoHybTS.") from error
+        raise ArtifactCompatibilityError("The file is not an AutoHybTS database.") from error
     if found is None or found[0] != STORE_SCHEMA:
         raise ArtifactCompatibilityError(
-            f"Esquema {None if found is None else found[0]!r} não suportado; "
-            f"esperado {STORE_SCHEMA!r}."
+            f"Schema {None if found is None else found[0]!r} not supported; "
+            f"expected {STORE_SCHEMA!r}."
         )
 
 
@@ -791,7 +793,7 @@ def _model_rows(
     model_rows = []
     for model in models:
         if not isinstance(model, FinalizedForecaster | PanelForecaster):
-            raise ConfigurationError("models deve conter modelos finalizados.")
+            raise ConfigurationError("models must contain finalized models.")
         manifest = dict(model.manifest)
         single = model if isinstance(model, FinalizedForecaster) else None
         model_rows.append(

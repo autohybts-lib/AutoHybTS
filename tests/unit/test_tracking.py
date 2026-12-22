@@ -125,7 +125,7 @@ def test_undefined_values_become_null() -> None:
 
 def test_queries_are_read_only(tmp_path: Path, finished) -> None:
     store = ExperimentStore(tmp_path / "runs.db")
-    with pytest.raises(ConfigurationError, match="ainda não existe"):
+    with pytest.raises(ConfigurationError, match="does not exist yet"):
         store.runs()
     store.log(finished[0])
     with pytest.raises(pd.errors.DatabaseError, match="readonly"):
@@ -143,7 +143,7 @@ def test_foreign_files_and_schemas_are_refused(tmp_path: Path) -> None:
         ExperimentStore(other).runs()
     text = tmp_path / "notes.db"
     text.write_text("not a database " * 100, encoding="utf-8")
-    with pytest.raises(ArtifactCompatibilityError, match="não é um banco"):
+    with pytest.raises(ArtifactCompatibilityError, match="not an AutoHybTS database"):
         ExperimentStore(text).runs()
 
 
@@ -153,7 +153,7 @@ def test_log_needs_a_fitted_experiment_and_a_name(tmp_path: Path, finished) -> N
         store.log(AutoHybridExperiment(**SETTINGS))  # type: ignore[arg-type]
     with pytest.raises(ConfigurationError, match="name"):
         store.log(finished[0], name=" ")
-    with pytest.raises(ConfigurationError, match="finalizados"):
+    with pytest.raises(ConfigurationError, match="finalized models"):
         store.log(finished[0], models=["model"])  # type: ignore[list-item]
 
 

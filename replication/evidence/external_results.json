@@ -1,0 +1,12 @@
+[
+  {
+    "index": 0,
+    "model_label": "mlp(lags=7)",
+    "source": "caller_supplied"
+  },
+  {
+    "index": 1,
+    "model_label": "arima(order=[9, 0, 0]) + mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 0}) [w=4, alpha=1.0, in_sample]",
+    "source": "caller_supplied"
+  }
+]

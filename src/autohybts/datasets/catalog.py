@@ -30,9 +30,10 @@ _BENCHMARKS = ("m4", "m3")
 # M5 is hierarchical, with calendar and prices, and its official score (WRMSSE) needs the
 # aggregation levels; a univariate loader would be a partial benchmark (§32.4, D09).
 M5_UNSUPPORTED = (
-    "O M5 está fora do escopo desta versão: é hierárquico (vendas, calendário, preços), "
-    "exige arquivos com aceite de termos e o score oficial WRMSSE não está implementado. "
-    "Nenhum resultado desta biblioteca deve ser apresentado como benchmark M5 oficial."
+    "M5 is out of scope for this version: it is hierarchical (sales, calendar, prices), "
+    "needs files behind a terms acceptance and the official WRMSSE score is not "
+    "implemented. "
+    "No result of this library may be presented as an official M5 benchmark."
 )
 
 
@@ -60,8 +61,8 @@ def list_datasets(
     if provider is None:
         return pd.DataFrame(
             [
-                {"provider": "synthetic", "kind": "séries sintéticas offline", "license": "MIT"},
-                {"provider": "m5", "kind": "não suportado (sem WRMSSE oficial)", "license": None},
+                {"provider": "synthetic", "kind": "offline synthetic series", "license": "MIT"},
+                {"provider": "m5", "kind": "not supported (no official WRMSSE)", "license": None},
                 *(
                     {"provider": name, "kind": _kind(item), "license": item.license}
                     for name, item in PROVIDERS.items()
@@ -72,10 +73,10 @@ def list_datasets(
     manager = _cache(cache, cache_dir, offline)
     if isinstance(item, RdatasetsProvider):
         if subset is not None:
-            raise ConfigurationError("Rdatasets não tem subconjuntos; use search=.")
+            raise ConfigurationError("Rdatasets has no subsets; use search=.")
         return item.list(manager, search)
     if search is not None:
-        raise ConfigurationError(f"search= vale para rdatasets; para {provider} use subset=.")
+        raise ConfigurationError(f"search= applies to rdatasets; for {provider} use subset=.")
     return item.list(manager, subset)
 
 
@@ -92,10 +93,10 @@ def describe_dataset(
     item = _provider(provider)
     if not isinstance(item, M4Provider | M3Provider):
         raise ConfigurationError(
-            "describe_dataset vale para m4 e m3; no Rdatasets use list_datasets."
+            "describe_dataset applies to m4 and m3; for Rdatasets use list_datasets."
         )
     if subset is None:
-        raise ConfigurationError(f"Informe subset: {list(item.subsets)}.")
+        raise ConfigurationError(f"Pass subset: {list(item.subsets)}.")
     table = item.list(_cache(cache, cache_dir, offline), subset)
     return DatasetDescriptor(
         provider=item.name,
@@ -133,9 +134,9 @@ def load_benchmark(
     if name == "m5":
         raise UnsupportedCapabilityError(M5_UNSUPPORTED)
     if name not in _BENCHMARKS:
-        raise ConfigurationError(f"Benchmark desconhecido {name!r}; opções: {_BENCHMARKS}.")
+        raise ConfigurationError(f"Unknown benchmark {name!r}; options: {_BENCHMARKS}.")
     if split != "official":
-        raise UnsupportedCapabilityError("Só o split oficial dos benchmarks é oferecido.")
+        raise UnsupportedCapabilityError("Only the official benchmark split is offered.")
     item = PROVIDERS[name]
     assert isinstance(item, M4Provider | M3Provider)
     return item.load(_cache(cache, cache_dir, offline), subset, series_id)
@@ -160,7 +161,7 @@ def load_dataset(
     manager = _cache(cache, cache_dir, offline)
     if isinstance(item, RdatasetsProvider):
         if package is None or name is None:
-            raise ConfigurationError("Informe package e name (ex.: 'datasets', 'AirPassengers').")
+            raise ConfigurationError("Pass package and name (e.g. 'datasets', 'AirPassengers').")
         return item.load(
             manager,
             package=package,
@@ -185,7 +186,7 @@ def raw_dataset(
 
     item = _provider(provider)
     if not isinstance(item, RdatasetsProvider):
-        raise ConfigurationError("raw_dataset vale para rdatasets.")
+        raise ConfigurationError("raw_dataset applies to rdatasets.")
     table, _ = item.raw(_cache(cache, cache_dir, offline), package, name)
     return table
 
@@ -197,13 +198,13 @@ def _provider(name: str) -> M4Provider | M3Provider | RdatasetsProvider:
         return PROVIDERS[name.lower()]
     except KeyError:
         raise ConfigurationError(
-            f"Provedor desconhecido {name!r}; opções: {sorted(PROVIDERS)}."
+            f"Unknown provider {name!r}; options: {sorted(PROVIDERS)}."
         ) from None
 
 
 def _kind(item: object) -> str:
     if isinstance(item, M4Provider):
-        return "benchmark M4 (treino/teste oficiais)"
+        return "M4 benchmark (official train/test)"
     if isinstance(item, M3Provider):
-        return "benchmark M3 (treino/teste oficiais)"
-    return "catálogo Rdatasets (colunas e tempo explícitos)"
+        return "M3 benchmark (official train/test)"
+    return "Rdatasets catalogue (explicit columns and time)"

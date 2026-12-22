@@ -78,7 +78,7 @@ class BenchmarkSeries:
         test = 0 if self.test is None else len(self.test)
         return (
             f"BenchmarkSeries({self.descriptor.provider}:{self.series_id}, "
-            f"treino={len(self.train)}, teste={test}, freq={self.descriptor.frequency})"
+            f"train={len(self.train)}, test={test}, freq={self.descriptor.frequency})"
         )
 
 
@@ -98,7 +98,7 @@ class BenchmarkDataset:
     def series(self, series_id: str) -> BenchmarkSeries:
         if series_id not in set(self.series_ids):
             raise ConfigurationError(
-                f"Série {series_id!r} não está em {self.descriptor.dataset_id}."
+                f"Series {series_id!r} is not in {self.descriptor.dataset_id}."
             )
         train = _one(self.train, series_id)
         test = None if self.test is None else _one(self.test, series_id)
@@ -130,8 +130,8 @@ class BenchmarkDataset:
 
     def __repr__(self) -> str:
         return (
-            f"BenchmarkDataset({self.descriptor.dataset_id}, séries={len(self.series_ids)}, "
-            f"freq={self.descriptor.frequency}, horizonte={self.descriptor.horizon})"
+            f"BenchmarkDataset({self.descriptor.dataset_id}, series={len(self.series_ids)}, "
+            f"freq={self.descriptor.frequency}, horizon={self.descriptor.horizon})"
         )
 
 

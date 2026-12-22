@@ -80,11 +80,11 @@ def test_advanced_settings_are_validated_and_described_only_when_used() -> None:
     described = advanced_space().describe()
     assert described["max_stages"] == 2
     assert described["decomposition_methods"] == ["ma"]
-    with pytest.raises(ConfigurationError, match="variante A"):
+    with pytest.raises(ConfigurationError, match="variant A"):
         advanced_space(decomposition_methods=("stl",), variant="B")
     with pytest.raises(ConfigurationError, match="max_stages"):
         advanced_space(max_stages=4)
-    with pytest.raises(ConfigurationError, match="Pesos"):
+    with pytest.raises(ConfigurationError, match="Unknown combination weights"):
         advanced_space(combination_weights=("median",))
 
 
@@ -95,7 +95,7 @@ def test_stl_without_seasonality_is_skipped_with_a_reason() -> None:
     proposals = space.advanced_proposals(bases, registry)
     stl = [p for p in proposals if p.candidate.strategy == "decomposition"]
     assert stl
-    assert all("sazonalidade" in (p.skip_reason or "") for p in stl)
+    assert all("no seasonality declared" in (p.skip_reason or "") for p in stl)
 
 
 def test_combination_joins_the_two_best_bases_of_different_families() -> None:
@@ -121,7 +121,7 @@ def test_compare_models_with_every_family(experiment: AutoHybridExperiment) -> N
     assert {"decomposition", "combination"} <= families
     strategies = {e.strategy for e in result.search.ledger if e.status == "EVALUATED"}
     assert {"residual_multistage", "decomposition", "fixed_combination"} <= strategies
-    with pytest.raises(ConfigurationError, match="inclua 'residual'"):
+    with pytest.raises(ConfigurationError, match="'residual'"):
         experiment.compare_models(include=("standalone", "multistage"))
     with pytest.raises(ConfigurationError, match="include"):
         experiment.compare_models(include=("standalone", "bagging"))
@@ -207,7 +207,7 @@ def test_tune_model_api(experiment: AutoHybridExperiment) -> None:
     assert tuned.candidate == tuner.best
     assert len(tuner.trials) <= 4
     assert {t.layer for t in tuned.evaluation.trials} == {"search", "select"}
-    with pytest.raises(UnsupportedCapabilityError, match="espaço de ajuste"):
+    with pytest.raises(UnsupportedCapabilityError, match="no built-in tuning space"):
         experiment.tune_model("naive")
     with pytest.raises(ConfigurationError, match="Distribution"):
         experiment.tune_model("knn", search_space={"lags": 7})  # type: ignore[dict-item]
@@ -241,7 +241,7 @@ def test_corrector_combination_and_stage_settings_through_the_api() -> None:
     assert staged.candidate.options == {"stages": [{"window_size": 5}]}
     for result in (combined, staged):
         assert result.evaluation.coverage("MASE") == 1.0
-    with pytest.raises(ConfigurationError, match="não os dois"):
+    with pytest.raises(ConfigurationError, match="not both"):
         exp.create_hybrid("naive", "linear", extra_stages=["linear"], combine_correctors=["knn"])
     with pytest.raises(ConfigurationError, match="stage_params"):
         exp.create_hybrid("naive", "linear", stage_params=[{"alpha": 0.5}])

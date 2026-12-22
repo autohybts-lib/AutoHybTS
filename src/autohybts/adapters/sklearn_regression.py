@@ -148,7 +148,7 @@ class LagRegressionForecaster(ForecasterBase):
         super().__init__()
         if estimator not in ESTIMATORS:
             raise ConfigurationError(
-                f"Estimador desconhecido {estimator!r}; opções: {sorted(ESTIMATORS)}."
+                f"Unknown estimator {estimator!r}; options: {sorted(ESTIMATORS)}."
             )
         check_differencing(differencing, seasonal_differencing, season_length, differencing_test)
         check_preprocessing(transform, outliers)
@@ -291,9 +291,7 @@ def check_scale(scale: object) -> bool | str:
         return scale
     if scale in PER_COLUMN:
         return str(scale)
-    raise ConfigurationError(
-        f"scale deve ser True, False, 'columns' ou 'minmax'; recebido {scale!r}."
-    )
+    raise ConfigurationError(f"scale must be True, False, 'columns' or 'minmax'; got {scale!r}.")
 
 
 def column_scale(
@@ -351,7 +349,7 @@ def build_estimator(
     """Unfitted scikit-learn estimator; seeded estimators get ``random_state`` unless overridden."""
 
     if name not in ESTIMATORS:
-        raise ConfigurationError(f"Estimador desconhecido {name!r}; opções: {sorted(ESTIMATORS)}.")
+        raise ConfigurationError(f"Unknown estimator {name!r}; options: {sorted(ESTIMATORS)}.")
     module_name, class_name = ESTIMATORS[name]
     try:
         module = importlib.import_module(module_name)
@@ -359,7 +357,7 @@ def build_estimator(
         extra, distribution = EXTRA_ESTIMATORS.get(name, ("", module_name))
         hint = f'pip install "autohybts[{extra}]"' if extra else f"pip install {distribution}"
         raise UnsupportedCapabilityError(
-            f"O estimador {name!r} requer {distribution}, que não está instalado: {hint}."
+            f"Estimator {name!r} requires {distribution}, which is not installed: {hint}."
         ) from error
     cls = getattr(module, class_name)
     params = {
@@ -371,7 +369,7 @@ def build_estimator(
     try:
         return cls(**params)
     except TypeError as error:
-        raise ConfigurationError(f"Parâmetro inválido para {name}: {error}") from error
+        raise ConfigurationError(f"Invalid parameter for {name}: {error}") from error
 
 
 def single_threaded(name: str) -> AbstractContextManager[Any]:

@@ -237,7 +237,7 @@ def test_panel_external_evaluation_is_per_series_and_once(
     exp, _, model = fitted
     external = exp.evaluate_external(model)
     table = external.metrics
-    assert list(table.index.get_level_values("series_id")) == ["a", "b", "média"]
+    assert list(table.index.get_level_values("series_id")) == ["a", "b", "mean"]
     assert table["MASE"].iloc[-1] == pytest.approx(table["MASE"].iloc[:2].mean())
     with pytest.raises(SealedTestAccessError):
         exp.evaluate_external(model)

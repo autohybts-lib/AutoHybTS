@@ -241,7 +241,7 @@ def test_residual_candidates_are_evaluated(registry: ModelRegistry) -> None:
     )
     result = TemporalEvaluator(registry).evaluate(candidate, make_plan(synthetic()))
     assert {t.status for t in result.trials} == {"SUCCEEDED"}
-    with pytest.raises(ConfigurationError, match="não registrado"):
+    with pytest.raises(ConfigurationError, match="is not registered"):
         TemporalEvaluator(registry).evaluate(
             CandidateSpec(
                 "residual",
@@ -274,7 +274,7 @@ def test_protocol_settings_change_trial_keys(registry: ModelRegistry) -> None:
 
 
 def test_unknown_model_and_invalid_settings(registry: ModelRegistry) -> None:
-    with pytest.raises(ConfigurationError, match="não registrado"):
+    with pytest.raises(ConfigurationError, match="is not registered"):
         TemporalEvaluator(registry).evaluate(
             CandidateSpec.standalone("prophet", family="x"), make_plan(synthetic())
         )
@@ -282,7 +282,7 @@ def test_unknown_model_and_invalid_settings(registry: ModelRegistry) -> None:
         TemporalEvaluator(registry, seasonal_period=0)
     with pytest.raises(ConfigurationError):
         TemporalEvaluator(registry, metrics=("MSLE",))
-    with pytest.raises(ConfigurationError, match="plano temporal"):
+    with pytest.raises(ConfigurationError, match="requires a temporal plan"):
         TemporalEvaluator(registry).evaluate(spec(registry, "naive"), "plan")
 
 
@@ -293,11 +293,11 @@ def test_leaderboard_refuses_incomparable_results(registry: ModelRegistry) -> No
     c = TemporalEvaluator(registry, metrics=("MAE",)).evaluate(
         spec(registry, "naive"), make_plan(synthetic())
     )
-    with pytest.raises(ConfigurationError, match="planos"):
+    with pytest.raises(ConfigurationError, match="different temporal plans"):
         leaderboard([a, b])
-    with pytest.raises(ConfigurationError, match="métricas"):
+    with pytest.raises(ConfigurationError, match="different metrics"):
         leaderboard([a, c])
-    with pytest.raises(ConfigurationError, match="ordenação"):
+    with pytest.raises(ConfigurationError, match="Sort metric"):
         leaderboard([a], sort="WAPE")
     with pytest.raises(ConfigurationError):
         leaderboard([])

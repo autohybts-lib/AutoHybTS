@@ -52,7 +52,7 @@ def test_decompose_adds_up(experiment: AutoHybridExperiment, method: str) -> Non
 
 
 def test_decompose_refuses_an_unknown_method(experiment: AutoHybridExperiment) -> None:
-    with pytest.raises(ValueError, match="Decomposição desconhecida"):
+    with pytest.raises(ValueError, match="Unknown decomposition"):
         experiment.decompose("x11")
 
 

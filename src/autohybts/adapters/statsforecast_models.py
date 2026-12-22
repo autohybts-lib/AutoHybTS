@@ -47,13 +47,11 @@ class StatsForecastForecaster(ForecasterBase):
         super().__init__()
         if model not in STATSFORECAST_MODELS:
             options = sorted(STATSFORECAST_MODELS)
-            raise ConfigurationError(
-                f"Modelo StatsForecast desconhecido {model!r}; opções: {options}."
-            )
+            raise ConfigurationError(f"Unknown StatsForecast model {model!r}; options: {options}.")
         if isinstance(season_length, bool) or not isinstance(season_length, int):
-            raise ConfigurationError(f"season_length deve ser inteiro; recebido {season_length!r}.")
+            raise ConfigurationError(f"season_length must be an integer; got {season_length!r}.")
         if season_length < 1:
-            raise ConfigurationError("season_length deve ser >= 1.")
+            raise ConfigurationError("season_length must be >= 1.")
         self.model = model
         self.season_length = season_length
         self.model_params = model_params
@@ -67,15 +65,15 @@ class StatsForecastForecaster(ForecasterBase):
             module = importlib.import_module("statsforecast.models")
         except ModuleNotFoundError as error:
             raise UnsupportedCapabilityError(
-                f"{self.model} requer o StatsForecast: "
-                'pip install "autohybts[nixtla-stats]" (traz pandas 2.x).'
+                f"{self.model} requires StatsForecast: "
+                'pip install "autohybts[nixtla-stats]" (brings pandas 2.x).'
             ) from error
         cls = getattr(module, STATSFORECAST_MODELS[self.model])
         params = {"season_length": self.season_length, **dict(self.model_params or {})}
         try:
             estimator = cls(**params)
         except TypeError as error:
-            raise ConfigurationError(f"Parâmetro inválido para {self.model}: {error}") from error
+            raise ConfigurationError(f"Invalid parameter for {self.model}: {error}") from error
         self.model_ = estimator.fit(np.asarray(y, dtype=np.float64))
 
     def _predict(self, horizon: int, history: FloatArray) -> FloatArray:

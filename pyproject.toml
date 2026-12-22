@@ -92,7 +92,7 @@ line-length = 100
 target-version = "py311"
 src = ["src", "tests"]
 # Agent skills and the (untracked) docs are not package code.
-extend-exclude = [".agents", ".claude", "docs"]
+extend-exclude = [".agents", ".claude", "docs", "replication"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "PT", "NPY"]

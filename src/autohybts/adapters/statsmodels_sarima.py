@@ -62,15 +62,15 @@ class SarimaForecaster(ArimaForecaster):
         super().__init__(order=order, max_p=max_p, max_d=max_d, max_q=max_q)
         if isinstance(season_length, bool) or not isinstance(season_length, int):
             raise ConfigurationError(
-                f"season_length deve ser inteiro >= 1; recebido {season_length!r}."
+                f"season_length must be an integer >= 1; got {season_length!r}."
             )
         if season_length < 1:
             raise ConfigurationError(
-                f"season_length deve ser inteiro >= 1; recebido {season_length!r}."
+                f"season_length must be an integer >= 1; got {season_length!r}."
             )
         if seasonal_order is not None:
             if order == "auto":
-                raise ConfigurationError("seasonal_order exige uma order explícita (p, d, q).")
+                raise ConfigurationError("seasonal_order requires an explicit order (p, d, q).")
             if (
                 not isinstance(seasonal_order, tuple | list)
                 or len(seasonal_order) != 3
@@ -79,13 +79,13 @@ class SarimaForecaster(ArimaForecaster):
                 )
             ):
                 raise ConfigurationError(
-                    f"seasonal_order deve ser (P, D, Q); recebido {seasonal_order!r}."
+                    f"seasonal_order must be (P, D, Q); got {seasonal_order!r}."
                 )
             if seasonal_order[1] > 1:
-                raise ConfigurationError("Mais de uma diferença sazonal não é suportada.")
+                raise ConfigurationError("More than one seasonal difference is not supported.")
         for name, value in (("max_P", max_P), ("max_D", max_D), ("max_Q", max_Q)):
             if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-                raise ConfigurationError(f"{name} deve ser inteiro >= 0; recebido {value!r}.")
+                raise ConfigurationError(f"{name} must be an integer >= 0; got {value!r}.")
         self.season_length = season_length
         self.seasonal_order = seasonal_order
         self.max_P = max_P
@@ -108,8 +108,8 @@ class SarimaForecaster(ArimaForecaster):
     def _fit_arima(self, y: FloatArray) -> None:
         if self.season_length > MAX_SEASON_LENGTH:
             raise UnsupportedCapabilityError(
-                f"SARIMA com season_length={self.season_length} é lento demais para a busca "
-                f"(máximo {MAX_SEASON_LENGTH}); use harmonic_regression para ciclos longos."
+                f"SARIMA with season_length={self.season_length} is too slow for the search "
+                f"(maximum {MAX_SEASON_LENGTH}); use harmonic_regression for long cycles."
             )
         arima = _arima_class()
         self.fit_warnings_: list[str] = []
@@ -136,9 +136,7 @@ class SarimaForecaster(ArimaForecaster):
             try:
                 result = self._fit_orders(arima, y, orders)
             except (ValueError, np.linalg.LinAlgError) as error:
-                raise CandidateFitError(
-                    f"SARIMA {orders} não pôde ser ajustado: {error}"
-                ) from error
+                raise CandidateFitError(f"SARIMA {orders} could not be fitted: {error}") from error
         self.result_ = result
         self._store(orders, y)
         _SARIMA_CACHE.put(
@@ -223,7 +221,7 @@ class SarimaForecaster(ArimaForecaster):
             best = candidate
         value, result = scores[best]
         if result is None or not np.isfinite(value):
-            raise CandidateFitError(f"Nenhuma ordem SARIMA pôde ser ajustada: {errors[:3]}")
+            raise CandidateFitError(f"No SARIMA order could be fitted: {errors[:3]}")
         return self._orders(best, d, big_d), result
 
     def _orders(self, c: tuple[int, int, int, int], d: int, big_d: int) -> Orders:

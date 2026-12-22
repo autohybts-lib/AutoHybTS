@@ -42,10 +42,10 @@ def stack_stages(
     """
 
     if not 1 <= len(correctors) <= MAX_STAGES:
-        raise ConfigurationError(f"De 1 a {MAX_STAGES} estágios; recebidos {len(correctors)}.")
+        raise ConfigurationError(f"From 1 to {MAX_STAGES} stages; got {len(correctors)}.")
     overrides = list(stage_params or [])
     if overrides and len(overrides) != len(correctors) - 1:
-        raise ConfigurationError("stage_params deve ter um item por estágio extra.")
+        raise ConfigurationError("stage_params must have one item per extra stage.")
     shared: dict[str, Any] = {
         "window_size": window_size,
         "alpha": alpha,

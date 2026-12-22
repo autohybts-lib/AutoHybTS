@@ -94,7 +94,7 @@ def test_forecast_shape_dtype_and_finiteness(name: str, plan: TemporalPlan) -> N
 
 @pytest.mark.parametrize("name", BASES)
 def test_predict_before_fit_is_an_error(name: str, plan: TemporalPlan) -> None:
-    with pytest.raises(ConfigurationError, match="fit antes"):
+    with pytest.raises(ConfigurationError, match="needs fit before"):
         make(name).predict(HORIZON, plan.context(plan.select_origins[0]))
 
 
@@ -118,7 +118,7 @@ def test_clone_shares_no_state(name: str, plan: TemporalPlan) -> None:
     twin = model.clone()
     assert twin is not model
     assert twin.get_params() == model.get_params()
-    with pytest.raises(ConfigurationError, match="fit antes"):
+    with pytest.raises(ConfigurationError, match="needs fit before"):
         twin.predict(HORIZON, context)  # clones start unfitted
     twin.fit(series(seed=1)[: origin.origin_index + 1] * 3.0)
 

@@ -30,11 +30,11 @@ def test_csv_with_unknown_column(tmp_path: Path) -> None:
 
 def test_csv_with_bad_dates(tmp_path: Path) -> None:
     path = write(tmp_path / "s.csv", "date,value\n2024-01-01,1\nxx,2\n2024-01-03,3\n")
-    with pytest.raises(DataValidationError, match="não são datas"):
+    with pytest.raises(DataValidationError, match="not dates"):
         read_csv(path, target="value", date_col="date")
 
 
 def test_csv_with_unsorted_rows(tmp_path: Path) -> None:
     path = write(tmp_path / "s.csv", "date,value\n2024-01-02,1\n2024-01-01,2\n2024-01-03,3\n")
-    with pytest.raises(DataValidationError, match="fora de ordem"):
+    with pytest.raises(DataValidationError, match="out of order"):
         read_csv(path, target="value", date_col="date", frequency="D")

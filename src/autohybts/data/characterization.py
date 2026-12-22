@@ -54,7 +54,7 @@ def _statsmodels() -> tuple[Any, Any]:
         from statsmodels.tsa.stattools import adfuller, kpss
     except ModuleNotFoundError as error:
         raise UnsupportedCapabilityError(
-            'A caracterização requer o extra `stats`: pip install "autohybts[stats]".'
+            'Characterization needs the `stats` extra: pip install "autohybts[stats]".'
         ) from error
     return STL, (adfuller, kpss)
 
@@ -245,13 +245,13 @@ def decompose_series(
         trend, seasonal, remainder = classical_decomposition(y, period)
     elif method == "stl":
         if period < 2 or y.size < 2 * period:
-            raise ValueError(f"A STL exige período >= 2 e dois ciclos; período {period}.")
+            raise ValueError(f"STL needs period >= 2 and two cycles; period {period}.")
         result = stl_class()(y, period=int(period), robust=robust).fit()
         trend = np.asarray(result.trend, dtype=np.float64)
         seasonal = np.asarray(result.seasonal, dtype=np.float64)
         remainder = np.asarray(result.resid, dtype=np.float64)
     else:
-        raise ValueError(f"Decomposição desconhecida {method!r}: use 'stl' ou 'classical'.")
+        raise ValueError(f"Unknown decomposition {method!r}: use 'stl' or 'classical'.")
     return {"observed": y, "trend": trend, "seasonal": seasonal, "resid": remainder}
 
 
@@ -262,12 +262,12 @@ def ljung_box(residuals: npt.ArrayLike, lags: Sequence[int]) -> Any:
         from statsmodels.stats.diagnostic import acorr_ljungbox
     except ModuleNotFoundError as error:
         raise UnsupportedCapabilityError(
-            'O teste de Ljung-Box requer o extra `stats`: pip install "autohybts[stats]".'
+            'The Ljung-Box test needs the `stats` extra: pip install "autohybts[stats]".'
         ) from error
     e = np.asarray(residuals, dtype=np.float64)
     valid = sorted({int(lag) for lag in lags if 1 <= int(lag) < e.size})
     if not valid:
-        raise ValueError(f"Nenhum lag válido para {e.size} resíduos.")
+        raise ValueError(f"No valid lag for {e.size} residuals.")
     table = acorr_ljungbox(e, lags=valid, return_df=True)
     table.index.name = "lag"
     return table

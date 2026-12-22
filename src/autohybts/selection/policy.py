@@ -44,13 +44,13 @@ Direction: TypeAlias = Literal["gte", "lte"]
 
 def _require_finite(name: str, value: object) -> None:
     if isinstance(value, bool) or not isinstance(value, Real):
-        raise ConfigurationError(f"{name} deve ser um número real finito, sem booleanos.")
+        raise ConfigurationError(f"{name} must be a finite real number, not a boolean.")
     try:
         finite = math.isfinite(float(value))
     except OverflowError:
         finite = False
     if not finite:
-        raise ConfigurationError(f"{name} deve ser um número real finito.")
+        raise ConfigurationError(f"{name} must be a finite real number.")
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,11 +71,11 @@ class VariabilityCriterion:
     def __post_init__(self) -> None:
         _require_finite("variability_threshold", self.threshold)
         if self.threshold < 0:
-            raise ConfigurationError("variability_threshold deve ser não negativo.")
+            raise ConfigurationError("variability_threshold must be non-negative.")
         if self.direction not in ("gte", "lte"):
-            raise ConfigurationError("direction deve ser 'gte' ou 'lte'.")
+            raise ConfigurationError("direction must be 'gte' or 'lte'.")
         if self.aggregation != "median":
-            raise ConfigurationError("Só a agregação 'median' está definida.")
+            raise ConfigurationError("Only the 'median' aggregation is defined.")
 
     def applies_to(self, result: EvaluationResult) -> bool:
         """Only challengers with a corrector have a correction to measure."""
@@ -168,30 +168,30 @@ class SelectionPolicy:
 
     def __post_init__(self) -> None:
         if self.profile not in PROFILES:
-            raise ConfigurationError(f"Perfil desconhecido {self.profile!r}; opções: {PROFILES}.")
+            raise ConfigurationError(f"Unknown profile {self.profile!r}; options: {PROFILES}.")
         for name in ("median_gain_threshold", "win_rate_threshold", "min_coverage", "epsilon"):
             _require_finite(name, getattr(self, name))
         if self.median_gain_threshold < 0:
-            raise ConfigurationError("median_gain_threshold deve ser não negativo.")
+            raise ConfigurationError("median_gain_threshold must be non-negative.")
         if self.significance_alpha is not None:
             _require_finite("significance_alpha", self.significance_alpha)
         if not 0.0 < self.min_coverage <= 1.0:
-            raise ConfigurationError("min_coverage deve estar em (0, 1].")
+            raise ConfigurationError("min_coverage must be in (0, 1].")
         if not 0.0 <= self.win_rate_threshold <= 1.0:
-            raise ConfigurationError("win_rate_threshold deve estar em [0, 1].")
+            raise ConfigurationError("win_rate_threshold must be in [0, 1].")
         if not self.epsilon > 0:
-            raise ConfigurationError("epsilon deve ser positivo.")
+            raise ConfigurationError("epsilon must be positive.")
         if self.significance_alpha is not None and not 0.0 < self.significance_alpha < 1.0:
-            raise ConfigurationError("significance_alpha deve estar em (0, 1) ou ser None.")
+            raise ConfigurationError("significance_alpha must be in (0, 1) or None.")
         if len(set(self.family_order)) != len(self.family_order) or not self.family_order:
-            raise ConfigurationError("family_order deve listar famílias sem repetição.")
+            raise ConfigurationError("family_order must list families without repetition.")
         if self.profile == "research_strict":
             if self.variability is None:
                 raise ProtocolConfigurationError(
-                    "research_strict exige o critério de variabilidade definido."
+                    "research_strict requires the variability criterion to be set."
                 )
             if self.min_coverage < 1.0:
-                raise ProtocolConfigurationError("research_strict exige cobertura completa.")
+                raise ProtocolConfigurationError("research_strict requires full coverage.")
 
     @classmethod
     def quickstart(cls, **overrides: object) -> SelectionPolicy:

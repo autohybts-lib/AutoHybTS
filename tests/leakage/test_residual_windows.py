@@ -70,5 +70,5 @@ def test_window_later_than_origin_is_leakage() -> None:
 
 
 def test_no_contiguous_window() -> None:
-    with pytest.raises(InsufficientHistoryError, match="contígua"):
+    with pytest.raises(InsufficientHistoryError, match="contiguous window"):
         training_rows(series_for([1, 3, 5, 7]), 2)

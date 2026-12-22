@@ -59,22 +59,22 @@ class TemporalContext:
         object.__setattr__(self, "residuals_available_at", available_at)
 
         if self.observed_start < 0 or observed.ndim != 1 or observed.size == 0:
-            raise ConfigurationError("Contexto sem observações válidas.")
+            raise ConfigurationError("Context has no valid observations.")
         last_observed = self.observed_start + observed.size - 1
         if last_observed > self.origin_index:
             raise TemporalLeakageError(
-                f"O contexto da origem {self.origin_index} contém observações até a posição "
+                f"The context of origin {self.origin_index} has observations up to position "
                 f"{last_observed}."
             )
         if last_observed < self.origin_index:
             raise ConfigurationError(
-                f"O contexto da origem {self.origin_index} termina na posição {last_observed}."
+                f"The context of origin {self.origin_index} ends at position {last_observed}."
             )
         if residuals.shape != available_at.shape or residuals.ndim != 1:
-            raise ConfigurationError("Cada resíduo precisa de exatamente um `available_at`.")
+            raise ConfigurationError("Each residual needs exactly one `available_at`.")
         if available_at.size and int(np.max(available_at)) > self.origin_index:
             raise TemporalLeakageError(
-                f"Resíduo disponível só na posição {int(np.max(available_at))} usado na origem "
+                f"Residual available only at position {int(np.max(available_at))} used at origin "
                 f"{self.origin_index}."
             )
         if self.exog is not None:
@@ -85,37 +85,37 @@ class TemporalContext:
         object.__setattr__(self, "exog", exog)
         ahead = self.exog_ahead
         if isinstance(ahead, bool) or not isinstance(ahead, int) or ahead < 0:
-            raise ConfigurationError(f"exog_ahead deve ser inteiro >= 0; recebido {ahead!r}.")
+            raise ConfigurationError(f"exog_ahead must be an integer >= 0; got {ahead!r}.")
         if exog.ndim != 2 or exog.shape[0] != n_observed + ahead:
             raise ConfigurationError(
-                f"As exógenas devem ter {n_observed + ahead} linhas (observações e "
-                f"{ahead} à frente); recebidas {exog.shape}."
+                f"Exogenous data must have {n_observed + ahead} rows (observations and "
+                f"{ahead} ahead); got {exog.shape}."
             )
         if self.exog_max_ahead is not None and ahead > self.exog_max_ahead:
             raise TemporalLeakageError(
-                f"Exógenas {ahead} passos à frente da origem {self.origin_index}, mas uma "
-                f"coluna past só é conhecida {self.exog_max_ahead} passos à frente."
+                f"Exogenous data {ahead} steps ahead of origin {self.origin_index}, but a "
+                f"past column is only known {self.exog_max_ahead} steps ahead."
             )
         if not np.isfinite(exog).all():
-            raise ConfigurationError("As exógenas do contexto têm valores ausentes.")
+            raise ConfigurationError("The context's exogenous data has missing values.")
 
     @property
     def exog_history(self) -> npt.NDArray[np.float64]:
         """Exogenous rows of the observed positions."""
 
         if self.exog is None:
-            raise ConfigurationError("Contexto sem exógenas.")
+            raise ConfigurationError("Context has no exogenous data.")
         return self.exog[: self.observed.size]
 
     def exog_future(self, horizon: int) -> npt.NDArray[np.float64]:
         """Exogenous rows of the next ``horizon`` dates; refuses more than ``exog_ahead``."""
 
         if self.exog is None:
-            raise ConfigurationError("Contexto sem exógenas.")
+            raise ConfigurationError("Context has no exogenous data.")
         if horizon > self.exog_ahead:
             raise ConfigurationError(
-                f"Previsão de {horizon} passos com exógenas para só {self.exog_ahead}: forneça "
-                "os valores do horizonte."
+                f"{horizon}-step forecast with exogenous data for only {self.exog_ahead}: provide "
+                "the horizon values."
             )
         start = self.observed.size
         return self.exog[start : start + horizon]

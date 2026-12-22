@@ -37,11 +37,11 @@ class SearchGuardConfig:
     def __post_init__(self) -> None:
         if self.allow_test_feedback_to_search:
             raise ConfigurationError(
-                "allow_test_feedback_to_search deve permanecer False: o teste selado nunca "
-                "alimenta a busca."
+                "allow_test_feedback_to_search must stay False: the sealed test never "
+                "feeds the search."
             )
         if self.mode not in ("research_strict", "standard", "exploratory"):
-            raise ConfigurationError(f"Modo de busca desconhecido {self.mode!r}.")
+            raise ConfigurationError(f"Unknown search mode {self.mode!r}.")
         for name in (
             "max_trials_total",
             "max_trials_per_family",
@@ -52,12 +52,12 @@ class SearchGuardConfig:
             _positive(name, getattr(self, name), minimum=1)
         _positive("max_refinements", self.max_refinements, minimum=0)
         if self.max_wall_time_s is not None and not self.max_wall_time_s > 0:
-            raise ConfigurationError("max_wall_time_s deve ser positivo ou None.")
+            raise ConfigurationError("max_wall_time_s must be positive or None.")
 
     @classmethod
     def preset(cls, name: BudgetPreset, **overrides: Any) -> SearchGuardConfig:
         if name not in PRESETS:
-            raise ConfigurationError(f"Preset desconhecido {name!r}; opções: {sorted(PRESETS)}.")
+            raise ConfigurationError(f"Unknown preset {name!r}; options: {sorted(PRESETS)}.")
         return replace(cls(**PRESETS[name]["guard"]), **overrides)
 
     def describe(self) -> dict[str, Any]:
@@ -66,7 +66,7 @@ class SearchGuardConfig:
 
 def _positive(name: str, value: object, *, minimum: int) -> None:
     if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
-        raise ConfigurationError(f"{name} deve ser inteiro >= {minimum}; recebido {value!r}.")
+        raise ConfigurationError(f"{name} must be an integer >= {minimum}; got {value!r}.")
 
 
 # Engineering starting points (§8.3), not experimental results; calibrate per study.

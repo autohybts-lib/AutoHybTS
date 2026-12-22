@@ -55,12 +55,12 @@ class ArimaForecaster(ForecasterBase):
                 or len(order) != 3
                 or any(isinstance(v, bool) or not isinstance(v, int) or v < 0 for v in order)
             ):
-                raise ConfigurationError(f"order deve ser 'auto' ou (p, d, q); recebido {order!r}.")
+                raise ConfigurationError(f"order must be 'auto' or (p, d, q); got {order!r}.")
             if order[1] > 2:
-                raise ConfigurationError("Diferenciação acima de 2 não é suportada.")
+                raise ConfigurationError("Differencing above 2 is not supported.")
         for name, value in (("max_p", max_p), ("max_d", max_d), ("max_q", max_q)):
             if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-                raise ConfigurationError(f"{name} deve ser inteiro >= 0; recebido {value!r}.")
+                raise ConfigurationError(f"{name} must be an integer >= 0; got {value!r}.")
         self.order = order
         self.max_p = max_p
         self.max_d = min(max_d, 2)
@@ -81,7 +81,7 @@ class ArimaForecaster(ForecasterBase):
         """In-sample one-step fitted values; the first ``d`` points are filter start-up."""
 
         if not self.is_fitted:
-            raise ConfigurationError("ArimaForecaster precisa de fit antes de fitted_values.")
+            raise ConfigurationError("ArimaForecaster needs fit before fitted_values.")
         return np.asarray(self.result_.fittedvalues, dtype=np.float64)
 
     def one_step_path(self, y: FloatArray, start: int) -> FloatArray:
@@ -92,7 +92,7 @@ class ArimaForecaster(ForecasterBase):
         """
 
         if not self.is_fitted:
-            raise ConfigurationError("ArimaForecaster precisa de fit antes de one_step_path.")
+            raise ConfigurationError("ArimaForecaster needs fit before one_step_path.")
         values = np.asarray(y, dtype=np.float64)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
@@ -142,7 +142,7 @@ class ArimaForecaster(ForecasterBase):
             if np.isfinite(result.aic) and (best is None or result.aic < best[0]):
                 best = (float(result.aic), order, result)
         if best is None:
-            raise CandidateFitError(f"Nenhuma ordem ARIMA pôde ser ajustada: {errors[:3]}")
+            raise CandidateFitError(f"No ARIMA order could be fitted: {errors[:3]}")
         _, self.order_, self.result_ = best
         self.train_ = y.copy()
         _FIT_CACHE.put(
@@ -259,6 +259,6 @@ def _arima_class() -> Any:
         from statsmodels.tsa.arima.model import ARIMA
     except ModuleNotFoundError as error:
         raise UnsupportedCapabilityError(
-            'ARIMA requer o extra `stats`: pip install "autohybts[stats]".'
+            'ARIMA requires the `stats` extra: pip install "autohybts[stats]".'
         ) from error
     return ARIMA

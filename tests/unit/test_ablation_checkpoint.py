@@ -143,7 +143,7 @@ def test_resume_refuses_a_changed_study(
         monkeypatch.setattr(ablation, "source_fingerprint", lambda: "source-b")
     else:
         kwargs["configuration"] = {"sampling_seed": 1}
-    with pytest.raises(ConfigurationError, match="incompatível"):
+    with pytest.raises(ConfigurationError, match="incompatible"):
         run_ablation(planned, checkpoint=checkpoint, resume=True, **kwargs)
     assert calls == [("a", 0), ("b", 0)]
 
@@ -168,7 +168,7 @@ def test_checkpoint_has_one_writer_and_checks_payload_integrity(tmp_path: Path) 
     with Checkpoint(path, "identity", {}, False) as first:
         first.write("case", {"status": "PENDING"})
         with (
-            pytest.raises(ConfigurationError, match="em uso"),
+            pytest.raises(ConfigurationError, match="already in use"),
             Checkpoint(path, "identity", {}, True),
         ):
             pytest.fail("second writer was admitted")
@@ -176,7 +176,7 @@ def test_checkpoint_has_one_writer_and_checks_payload_integrity(tmp_path: Path) 
         connection.execute("UPDATE cases SET payload = '{}' ")
     with (
         Checkpoint(path, "identity", {}, True) as store,
-        pytest.raises(ConfigurationError, match="corrompido"),
+        pytest.raises(ConfigurationError, match="Corrupted"),
     ):
         store.read()
 
@@ -294,7 +294,7 @@ def test_benchmark_ids_and_seasonality_are_preserved(monkeypatch: pytest.MonkeyP
     assert [case.series_id for case in selected] == ["b", "a"]
     assert [case.seasonal_period for case in selected] == [7, 1]
     assert all(case.test_size == 2 for case in selected)
-    with pytest.raises(ConfigurationError, match="disponíveis"):
+    with pytest.raises(ConfigurationError, match="than available"):
         list(ablation.benchmark_cases("fixture", "daily", 3))
 
 

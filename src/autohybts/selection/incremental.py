@@ -224,15 +224,15 @@ class IncrementalSelector:
     def select(self, search: SearchResult, plan: TemporalPlan | PanelPlan) -> SelectionResult:
         ensure_not_sealed(search, plan)
         if search.plan_fingerprint != plan.fingerprint:
-            raise ConfigurationError("A busca foi feita em outro plano temporal.")
+            raise ConfigurationError("The search was run on another temporal plan.")
         if search.metric != self.metric:
             raise ConfigurationError(
-                f"Busca ordenada por {search.metric}, seleção por {self.metric}: incomparáveis."
+                f"Search ranked by {search.metric}, selection by {self.metric}: not comparable."
             )
         structures = self._finalists(search)
         finalists_search = {family: s.representative for family, s in structures.items()}
         finalists = {}
-        with self.progress.bar(len(structures), "seleção V_select") as bar:
+        with self.progress.bar(len(structures), "selection V_select") as bar:
             for family, structure in structures.items():
                 finalists[family] = self._evaluate_select(structure, plan)
                 bar.update()
@@ -278,7 +278,7 @@ class IncrementalSelector:
         unknown = set(best) - set(self.policy.family_order)
         if unknown:
             raise ConfigurationError(
-                f"Famílias {sorted(unknown)} fora de family_order {self.policy.family_order}."
+                f"Families {sorted(unknown)} not in family_order {self.policy.family_order}."
             )
         return best
 
@@ -300,9 +300,7 @@ class IncrementalSelector:
             result = finalists[structure.representative.candidate.family]
             if result.coverage(self.metric) >= self.policy.min_coverage:
                 return result
-        raise CoverageError(
-            "Nenhuma base individual finalista tem cobertura suficiente em V_select."
-        )
+        raise CoverageError("No standalone finalist has enough coverage on V_select.")
 
     def _audit(
         self,

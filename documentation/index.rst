@@ -8,8 +8,10 @@ AutoHybTS
 
 **Automated Hybrid Time Series Forecasting.** AutoHybTS é uma biblioteca Python de
 código aberto que automatiza a comparação de modelos de previsão e a descoberta de
-**sistemas híbridos residuais**: um modelo-base prevê a série e um corretor aprende o
-erro que sobra. Complexidade extra só é aceita quando passa por critérios de validação
+**sistemas híbridos de previsão**. O ponto de partida é a correção residual aditiva de
+Zhang (2003), em que um modelo-base prevê a série e um corretor aprende o erro que
+sobra; a partir dela, a busca chega a correções em múltiplos estágios, decomposição,
+combinações de bases e de corretores, comitês e seleção dinâmica. Complexidade extra só é aceita quando passa por critérios de validação
 temporal definidos pelo usuário; caso contrário, o modelo mais simples continua campeão.
 
 A interface segue a ergonomia do `PyCaret <https://pycaret.org>`_ — um experimento,

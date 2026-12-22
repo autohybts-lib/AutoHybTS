@@ -38,9 +38,9 @@ class SeasonalNaiveForecaster(ForecasterBase):
     def __init__(self, season_length: int = 7) -> None:
         super().__init__()
         if isinstance(season_length, bool) or not isinstance(season_length, int):
-            raise ConfigurationError(f"season_length deve ser inteiro; recebido {season_length!r}.")
+            raise ConfigurationError(f"season_length must be an integer; got {season_length!r}.")
         if season_length < 1:
-            raise ConfigurationError(f"season_length deve ser >= 1; recebido {season_length}.")
+            raise ConfigurationError(f"season_length must be >= 1; got {season_length}.")
         self.season_length = season_length
 
     @property
@@ -60,7 +60,7 @@ class SeasonalNaiveForecaster(ForecasterBase):
 
 def _positive_int(name: str, value: object) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-        raise ConfigurationError(f"{name} deve ser inteiro >= 1; recebido {value!r}.")
+        raise ConfigurationError(f"{name} must be an integer >= 1; got {value!r}.")
     return value
 
 

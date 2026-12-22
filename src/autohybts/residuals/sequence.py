@@ -67,7 +67,7 @@ class SequenceCorrector(Parametrized):
     def __init__(self, model: str = "arima", model_params: Mapping[str, Any] | None = None) -> None:
         if model not in SEQUENCE_MODELS:
             raise ConfigurationError(
-                f"Modelo de sequência desconhecido {model!r}; opções: {sorted(SEQUENCE_MODELS)}."
+                f"Unknown sequence model {model!r}; options: {sorted(SEQUENCE_MODELS)}."
             )
         self.model = model
         self.model_params = model_params
@@ -101,8 +101,8 @@ class SequenceCorrector(Parametrized):
 
 
 _WINDOW_ONLY = (
-    "Corretor de sequência residual: só funciona no híbrido aditivo (e em estágios), não "
-    "como corretor de janelas."
+    "Residual sequence corrector: works only in the additive hybrid (and in stages), not "
+    "as a window corrector."
 )
 
 
@@ -120,7 +120,7 @@ def fitted_correction_ratio(corrector: SequenceCorrector, residuals: FloatArray)
     if scale <= 1e-12:
         return float("nan")
     batch = getattr(corrector.model_, "one_step_path", None)
-    with candidate_errors(corrector, "diagnóstico"):
+    with candidate_errors(corrector, "diagnostics"):
         if callable(batch):  # same forecasts in one pass (ARIMA's Kalman filter)
             fitted = np.asarray(batch(residuals, start), dtype=np.float64)
         else:
@@ -133,5 +133,5 @@ def fitted_correction_ratio(corrector: SequenceCorrector, residuals: FloatArray)
 def _residual_vector(residuals: npt.ArrayLike) -> FloatArray:
     values = np.array(residuals, dtype=np.float64)
     if values.ndim != 1 or not values.size or not np.isfinite(values).all():
-        raise DataValidationError("A série de resíduos deve ser 1-D, não vazia e finita.")
+        raise DataValidationError("The residual series must be 1-D, non-empty and finite.")
     return values

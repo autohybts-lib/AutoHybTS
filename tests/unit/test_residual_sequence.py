@@ -71,9 +71,9 @@ def test_registered_sequence_correctors(name: str) -> None:
 
 def test_window_methods_are_refused() -> None:
     corrector = SequenceCorrector("arima")
-    with pytest.raises(UnsupportedCapabilityError, match="sequência"):
+    with pytest.raises(UnsupportedCapabilityError, match="Residual sequence corrector"):
         corrector.fit(np.ones((3, 2)), np.ones(3))
-    with pytest.raises(UnsupportedCapabilityError, match="sequência"):
+    with pytest.raises(UnsupportedCapabilityError, match="Residual sequence corrector"):
         corrector.predict_next(np.ones(2))
     with pytest.raises(ConfigurationError):
         SequenceCorrector("knn")

@@ -94,7 +94,7 @@ EXOG_DATASETS: Final[dict[str, ExogDataset]] = {
         "1969-01-01",
         "MS",
         ("lei_cinto",),
-        "motoristas mortos ou feridos no Reino Unido, 1969–1984 (lei do cinto em 1983)",
+        "UK drivers killed or seriously injured, 1969–1984 (seat belt law in 1983)",
     ),
     "bjsales": ExogDataset(
         "datasets",
@@ -104,7 +104,7 @@ EXOG_DATASETS: Final[dict[str, ExogDataset]] = {
         "2000-01-01",
         "D",
         (),
-        "vendas com indicador antecedente (Box–Jenkins); índice diário sintético",
+        "sales with a leading indicator (Box–Jenkins); synthetic daily index",
         _bjsales,
     ),
     "uschange": ExogDataset(
@@ -120,7 +120,7 @@ EXOG_DATASETS: Final[dict[str, ExogDataset]] = {
         "1970-01-01",
         "QS",
         (),
-        "variação do consumo nos EUA ~ renda, produção, poupança e desemprego, 1970–2016",
+        "US consumption change ~ income, production, savings and unemployment, 1970–2016",
     ),
     "insurance": ExogDataset(
         "fpp2",
@@ -130,7 +130,7 @@ EXOG_DATASETS: Final[dict[str, ExogDataset]] = {
         "2002-01-01",
         "MS",
         ("publicidade_tv",),
-        "cotações de seguro ~ gasto planejado com publicidade na TV, 2002–2005",
+        "insurance quotations ~ planned TV advertising spend, 2002–2005",
     ),
     "elecdaily": ExogDataset(
         "fpp2",
@@ -140,7 +140,7 @@ EXOG_DATASETS: Final[dict[str, ExogDataset]] = {
         "2014-01-01",
         "D",
         ("dia_util",),
-        "demanda elétrica diária de Victoria (Austrália) ~ temperatura e dia útil, 2014",
+        "daily electricity demand in Victoria (Australia) ~ temperature and workday, 2014",
         squared=("temperatura",),
     ),
     "vic_elec_daily": ExogDataset(
@@ -151,8 +151,8 @@ EXOG_DATASETS: Final[dict[str, ExogDataset]] = {
         "2012-01-01",
         "D",
         ("feriado", "fim_de_semana"),
-        "demanda elétrica diária de Victoria em GWh ~ temperatura máxima, feriado e fim de "
-        "semana, 2012–2014",
+        "daily electricity demand in Victoria in GWh ~ maximum temperature, holiday and "
+        "weekend, 2012–2014",
         _vic_elec,
     ),
 }
@@ -185,7 +185,8 @@ def load_exog_dataset(name: str, **kwargs: Any) -> tuple[pd.Series, pd.DataFrame
     spec = EXOG_DATASETS.get(name)
     if spec is None:
         raise ConfigurationError(
-            f"Conjunto com exógenas {name!r} não existe; opções: {sorted(EXOG_DATASETS)}."
+            f"Dataset with exogenous variables {name!r} does not exist; options: "
+            f"{sorted(EXOG_DATASETS)}."
         )
     reader = spec.reader or _table
     return reader(spec, **kwargs)

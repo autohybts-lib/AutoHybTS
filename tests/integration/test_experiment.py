@@ -92,7 +92,7 @@ def test_sealed_test_is_only_read_by_external_evaluation(monkeypatch: pytest.Mon
     final = exp.finalize_model(exp.compare_models().best)
     monkeypatch.undo()
     exp.evaluate_external(final)
-    with pytest.raises(SealedTestAccessError, match="já foi avaliado"):
+    with pytest.raises(SealedTestAccessError, match="already evaluated"):
         exp.evaluate_external(final)
 
 
@@ -167,9 +167,9 @@ def test_untrusted_or_tampered_artifacts_are_refused(fitted, tmp_path: Path) -> 
         load_model(path)
     payload = path / "model.pkl"
     payload.write_bytes(payload.read_bytes() + b"tampered")
-    with pytest.raises(ArtifactCompatibilityError, match="Checksum"):
+    with pytest.raises(ArtifactCompatibilityError, match="checksum"):
         load_model(path, trusted=True)
-    with pytest.raises(ArtifactCompatibilityError, match="Manifesto"):
+    with pytest.raises(ArtifactCompatibilityError, match="Manifest not found"):
         read_manifest(tmp_path / "missing")
 
 
@@ -211,11 +211,11 @@ def test_manifest_cannot_point_the_payload_elsewhere(fitted, tmp_path: Path) -> 
 def test_invalid_calls_fail_explicitly(fitted) -> None:
     # UX09.
     exp, result, _ = fitted
-    with pytest.raises(ConfigurationError, match="finalizado"):
+    with pytest.raises(ConfigurationError, match="finalized model"):
         exp.predict_model(result.best)
     misaligned = series().iloc[-5:]
     fresh = exp.finalize_model(result.best)
-    with pytest.raises(ConfigurationError, match="começar em"):
+    with pytest.raises(ConfigurationError, match="must start at"):
         exp.evaluate_external(fresh, misaligned)
     with pytest.raises(ConfigurationError, match="fit"):
         AutoHybridExperiment().compare_models()
@@ -233,7 +233,7 @@ def test_rerun_and_snapshot_reproduce_the_selection(fitted) -> None:
     assert again.decisions.equals(result.decisions)
     rebuilt = AutoHybridExperiment.from_snapshot(json.loads(json.dumps(result.snapshot)))
     assert rebuilt.fit(series()).compare_models().best == result.best
-    with pytest.raises(ConfigurationError, match="esquema"):
+    with pytest.raises(ConfigurationError, match="unknown schema"):
         AutoHybridExperiment.from_snapshot({"schema": "other"})
 
 

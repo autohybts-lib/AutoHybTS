@@ -42,11 +42,11 @@ class ExponentialSmoothingForecaster(ForecasterBase):
     def __init__(self, trend: bool = True, damped: bool = False, season_length: int = 1) -> None:
         super().__init__()
         if isinstance(season_length, bool) or not isinstance(season_length, int):
-            raise ConfigurationError(f"season_length deve ser inteiro; recebido {season_length!r}.")
+            raise ConfigurationError(f"season_length must be an integer; got {season_length!r}.")
         if season_length < 1:
-            raise ConfigurationError("season_length deve ser >= 1.")
+            raise ConfigurationError("season_length must be >= 1.")
         if damped and not trend:
-            raise ConfigurationError("damped exige trend=True.")
+            raise ConfigurationError("damped requires trend=True.")
         self.trend = trend
         self.damped = damped
         self.season_length = season_length
@@ -60,7 +60,7 @@ class ExponentialSmoothingForecaster(ForecasterBase):
             from statsmodels.tsa.holtwinters import ExponentialSmoothing
         except ModuleNotFoundError as error:
             raise UnsupportedCapabilityError(
-                'exponential_smoothing requer o extra `stats`: pip install "autohybts[stats]".'
+                'exponential_smoothing requires the `stats` extra: pip install "autohybts[stats]".'
             ) from error
         seasonal = self.season_length > 1
         model = ExponentialSmoothing(

@@ -89,11 +89,11 @@ def split_tail(
 def _check_training(epochs: int, batch_size: int, learning_rate: float, fraction: float) -> None:
     for name, value in (("epochs", epochs), ("batch_size", batch_size)):
         if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-            raise ConfigurationError(f"{name} deve ser inteiro >= 1; recebido {value!r}.")
+            raise ConfigurationError(f"{name} must be an integer >= 1; got {value!r}.")
     if not learning_rate > 0:
-        raise ConfigurationError("learning_rate deve ser positivo.")
+        raise ConfigurationError("learning_rate must be positive.")
     if not 0.0 <= fraction < 0.5:
-        raise ConfigurationError("validation_fraction deve estar em [0, 0.5).")
+        raise ConfigurationError("validation_fraction must be in [0, 0.5).")
 
 
 class LaggedModelForecaster(ForecasterBase):
@@ -184,7 +184,7 @@ class LaggedModelForecaster(ForecasterBase):
         self.validation_rows_ = 0 if cut is None else rows - cut
         features, targets = lag_matrix(self._standardized(level), self._lags)
         if len(targets) < 4:
-            raise InsufficientHistoryError(f"Apenas {len(targets)} janelas para treinar a rede.")
+            raise InsufficientHistoryError(f"Only {len(targets)} windows to train the network.")
         x_train, y_train, x_val, y_val = split_tail(
             chronological(features), targets, self.validation_fraction
         )
@@ -283,7 +283,7 @@ class WindowCorrector(Parametrized):
         labels = np.asarray(targets, dtype=np.float64)
         if features.ndim != 2 or labels.shape != (features.shape[0],):
             raise ConfigurationError(
-                f"Janelas {features.shape} e alvos {labels.shape} incompatíveis."
+                f"Windows {features.shape} and targets {labels.shape} are incompatible."
             )
         cut = tail_cut(len(labels), self.validation_fraction)
         seen = labels if cut is None else labels[:cut]
@@ -303,7 +303,7 @@ class WindowCorrector(Parametrized):
 
     def predict_next(self, window: Any) -> float:
         if not hasattr(self, "center_"):
-            raise ConfigurationError(f"{type(self).__name__} precisa de fit antes de predict_next.")
+            raise ConfigurationError(f"{type(self).__name__} needs fit before predict_next.")
         row = (np.asarray(window, dtype=np.float64) - self.center_) / self.spread_
         return float(self._infer(row.reshape(1, -1))[0]) * self.spread_ + self.center_
 

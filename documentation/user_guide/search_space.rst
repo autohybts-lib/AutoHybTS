@@ -23,10 +23,23 @@ Etapas
 ``S3`` — refinamento
    em torno das duas melhores estruturas residuais, um eixo de cada vez: outra fonte de
    resíduos, as alternativas de ``corrector_params`` e, com ``"multistage"`` no
-   ``include``, estágios extras.
-``S4`` — famílias avançadas
-   só com ``include``: decomposição, combinação, seleção dinâmica (variante B) e
-   ensembles, no orçamento que sobrou, com uma vaga reservada por família.
+   ``include``, estágios extras (os candidatos em múltiplos estágios entram em S3 e
+   disputam na família ``residual``).
+``S4`` — demais estruturas
+   só com ``include``, no orçamento que sobrou, com uma vaga reservada por família:
+
+   * ``"decomposition"``: decomposições de cada base retida;
+   * ``"combination"``: combinação fixa das duas melhores bases retidas de famílias
+     diferentes e, em torno de cada estrutura residual retida, a combinação do seu
+     corretor com os demais;
+   * ``"dynamic"`` (só variante B): seleção dinâmica em torno de cada estrutura
+     residual retida;
+   * ``"ensemble"``: comitês das melhores bases de famílias diferentes, das duas
+     melhores estruturas residuais e de bases corrigidas (o comitê de pesos iguais das
+     bases com um corretor por cima).
+
+A busca padrão (``include=("standalone", "residual")``) roda de S0 a S3; S4 só existe
+quando ``include`` traz alguma das famílias acima.
 
 Padrões
 -------
@@ -139,3 +152,8 @@ candidata é avaliada em mais origens que com o antigo padrão de 3: no exemplo 
 origem (treino e prefixo dos resíduos) mais o corretor. Para uma exploração rápida,
 ``fold=3`` e ``budget="smoke"`` continuam disponíveis, com a regra de aceite menos
 confiável que isso implica (:doc:`selection`).
+
+.. seealso::
+
+   Tutorial: :doc:`../tutorials/notebooks/23_zhang_series` (busca padrão contra a busca
+   com as sete estruturas, S0 a S4).

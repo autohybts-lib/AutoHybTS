@@ -58,7 +58,7 @@ def classical_decomposition(
 
     y = np.asarray(values, dtype=np.float64)
     if period < 2 or y.size < 2 * period:
-        raise ValueError(f"A decomposição exige período >= 2 e 2 ciclos; período {period}.")
+        raise ValueError(f"The decomposition needs period >= 2 and 2 cycles; period {period}.")
     if period % 2:
         weights = np.full(period, 1.0 / period)
     else:
@@ -109,7 +109,7 @@ def detect_seasonality(
     y = np.asarray(values, dtype=np.float64)
     n_cycles = y.size / period if period >= 1 else 0.0
     if period < 3:
-        return SeasonalityTest(period, n_cycles, np.nan, np.nan, np.nan, False, 0, "período < 3")
+        return SeasonalityTest(period, n_cycles, np.nan, np.nan, np.nan, False, 0, "period < 3")
     if y.size < min_cycles * period:
         return SeasonalityTest(
             period,
@@ -119,7 +119,7 @@ def detect_seasonality(
             np.nan,
             False,
             0,
-            f"menos de {min_cycles} ciclos completos",
+            f"fewer than {min_cycles} complete cycles",
         )
     from scipy.stats import friedmanchisquare
 
@@ -129,7 +129,7 @@ def detect_seasonality(
     detrended = y[valid] - trend[valid]
     if float(np.ptp(detrended)) == 0.0:
         return SeasonalityTest(
-            period, n_cycles, np.nan, np.nan, np.nan, False, 0, "série sem variação"
+            period, n_cycles, np.nan, np.nan, np.nan, False, 0, "series without variation"
         )
     blocks = detrended[: detrended.size // period * period].reshape(-1, period)
     # Columns by position in the cycle: the first valid value sits at position first % m.

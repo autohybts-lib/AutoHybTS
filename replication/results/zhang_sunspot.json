@@ -1,0 +1,228 @@
+{
+  "series": "sunspot",
+  "n": 288,
+  "train": 221,
+  "test": 67,
+  "selected": "CandidateSpec(family='neural', strategy='standalone', base=ModelSpec(name='mlp', params_json='{\"lags\":7}'), corrector=None, window_size=None, alpha=None, residual_source=None, variant='B', members=(), options_json='{}', components=(), exog=(), candidate_id='c51a658f4db43de6316044da15702a7d11e9e319df05363c4688b9ba00547929')",
+  "external": {
+    "AutoHybTS selection": {
+      "model": "mlp(lags=7)",
+      "MSE": 312.85186163756555,
+      "MAE": 12.87349491925506,
+      "n": 67
+    },
+    "ARIMA (Zhang)": {
+      "model": "arima(order=[9, 0, 0])",
+      "MSE": 308.84216024331323,
+      "MAE": 12.770643635640292,
+      "n": 67
+    },
+    "ANN (Zhang) seed 0": {
+      "model": "mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 0}, lags=4)",
+      "MSE": 605.2358051447702,
+      "MAE": 17.49627321196153,
+      "n": 67
+    },
+    "Hybrid (Zhang) seed 0": {
+      "model": "arima(order=[9, 0, 0]) + mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 0}) [w=4, alpha=1.0, historical_oof_1step]",
+      "MSE": 340.7615239362086,
+      "MAE": 13.520083051317922,
+      "n": 67
+    },
+    "Hybrid in-sample (Zhang) seed 0": {
+      "model": "arima(order=[9, 0, 0]) + mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 0}) [w=4, alpha=1.0, in_sample]",
+      "MSE": 314.6855746129089,
+      "MAE": 12.737510207910024,
+      "n": 67
+    },
+    "ANN (Zhang) seed 1": {
+      "model": "mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 1}, lags=4)",
+      "MSE": 433.0588340358061,
+      "MAE": 15.577156079642304,
+      "n": 67
+    },
+    "Hybrid (Zhang) seed 1": {
+      "model": "arima(order=[9, 0, 0]) + mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 1}) [w=4, alpha=1.0, historical_oof_1step]",
+      "MSE": 287.4783523544184,
+      "MAE": 12.981537880949164,
+      "n": 67
+    },
+    "Hybrid in-sample (Zhang) seed 1": {
+      "model": "arima(order=[9, 0, 0]) + mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 1}) [w=4, alpha=1.0, in_sample]",
+      "MSE": 282.10028662495796,
+      "MAE": 12.800760455151018,
+      "n": 67
+    },
+    "ANN (Zhang) seed 2": {
+      "model": "mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 2}, lags=4)",
+      "MSE": 869.5956162824615,
+      "MAE": 21.173118640319757,
+      "n": 67
+    },
+    "Hybrid (Zhang) seed 2": {
+      "model": "arima(order=[9, 0, 0]) + mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 2}) [w=4, alpha=1.0, historical_oof_1step]",
+      "MSE": 356.08598305276524,
+      "MAE": 13.94823335549009,
+      "n": 67
+    },
+    "Hybrid in-sample (Zhang) seed 2": {
+      "model": "arima(order=[9, 0, 0]) + mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 2}) [w=4, alpha=1.0, in_sample]",
+      "MSE": 347.77178193788285,
+      "MAE": 13.264758712972748,
+      "n": 67
+    },
+    "ANN (Zhang) seed 3": {
+      "model": "mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 3}, lags=4)",
+      "MSE": 816.0626976480081,
+      "MAE": 19.545803163210262,
+      "n": 67
+    },
+    "Hybrid (Zhang) seed 3": {
+      "model": "arima(order=[9, 0, 0]) + mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 3}) [w=4, alpha=1.0, historical_oof_1step]",
+      "MSE": 290.3071353242521,
+      "MAE": 12.691596056724945,
+      "n": 67
+    },
+    "Hybrid in-sample (Zhang) seed 3": {
+      "model": "arima(order=[9, 0, 0]) + mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 3}) [w=4, alpha=1.0, in_sample]",
+      "MSE": 293.80613568696174,
+      "MAE": 12.566449364338085,
+      "n": 67
+    },
+    "ANN (Zhang) seed 4": {
+      "model": "mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 4}, lags=4)",
+      "MSE": 492.9584556047765,
+      "MAE": 15.806209517158672,
+      "n": 67
+    },
+    "Hybrid (Zhang) seed 4": {
+      "model": "arima(order=[9, 0, 0]) + mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 4}) [w=4, alpha=1.0, historical_oof_1step]",
+      "MSE": 297.55530962385575,
+      "MAE": 12.922505398474948,
+      "n": 67
+    },
+    "Hybrid in-sample (Zhang) seed 4": {
+      "model": "arima(order=[9, 0, 0]) + mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 4}) [w=4, alpha=1.0, in_sample]",
+      "MSE": 282.93718639071784,
+      "MAE": 12.304032697892417,
+      "n": 67
+    },
+    "ANN (Zhang) seed 5": {
+      "model": "mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 5}, lags=4)",
+      "MSE": 819.2055956611354,
+      "MAE": 20.19878334351342,
+      "n": 67
+    },
+    "Hybrid (Zhang) seed 5": {
+      "model": "arima(order=[9, 0, 0]) + mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 5}) [w=4, alpha=1.0, historical_oof_1step]",
+      "MSE": 314.3717898454615,
+      "MAE": 13.159159003896516,
+      "n": 67
+    },
+    "Hybrid in-sample (Zhang) seed 5": {
+      "model": "arima(order=[9, 0, 0]) + mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 5}) [w=4, alpha=1.0, in_sample]",
+      "MSE": 313.0780855270252,
+      "MAE": 12.978513213615225,
+      "n": 67
+    },
+    "ANN (Zhang) seed 6": {
+      "model": "mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 6}, lags=4)",
+      "MSE": 564.3329164590976,
+      "MAE": 16.08238183502591,
+      "n": 67
+    },
+    "Hybrid (Zhang) seed 6": {
+      "model": "arima(order=[9, 0, 0]) + mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 6}) [w=4, alpha=1.0, historical_oof_1step]",
+      "MSE": 302.44637533953664,
+      "MAE": 12.773353993501301,
+      "n": 67
+    },
+    "Hybrid in-sample (Zhang) seed 6": {
+      "model": "arima(order=[9, 0, 0]) + mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 6}) [w=4, alpha=1.0, in_sample]",
+      "MSE": 300.43409785498835,
+      "MAE": 12.740051483464526,
+      "n": 67
+    },
+    "ANN (Zhang) seed 7": {
+      "model": "mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 7}, lags=4)",
+      "MSE": 671.7683416274206,
+      "MAE": 17.769623610039897,
+      "n": 67
+    },
+    "Hybrid (Zhang) seed 7": {
+      "model": "arima(order=[9, 0, 0]) + mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 7}) [w=4, alpha=1.0, historical_oof_1step]",
+      "MSE": 307.0050863993348,
+      "MAE": 12.62680879852793,
+      "n": 67
+    },
+    "Hybrid in-sample (Zhang) seed 7": {
+      "model": "arima(order=[9, 0, 0]) + mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 7}) [w=4, alpha=1.0, in_sample]",
+      "MSE": 290.80820321065494,
+      "MAE": 12.635223570859758,
+      "n": 67
+    },
+    "ANN (Zhang) seed 8": {
+      "model": "mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 8}, lags=4)",
+      "MSE": 457.87024301676604,
+      "MAE": 16.260238996126287,
+      "n": 67
+    },
+    "Hybrid (Zhang) seed 8": {
+      "model": "arima(order=[9, 0, 0]) + mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 8}) [w=4, alpha=1.0, historical_oof_1step]",
+      "MSE": 347.83004543597787,
+      "MAE": 13.885224832075224,
+      "n": 67
+    },
+    "Hybrid in-sample (Zhang) seed 8": {
+      "model": "arima(order=[9, 0, 0]) + mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 8}) [w=4, alpha=1.0, in_sample]",
+      "MSE": 329.89969442558885,
+      "MAE": 13.248598778720401,
+      "n": 67
+    },
+    "ANN (Zhang) seed 9": {
+      "model": "mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 9}, lags=4)",
+      "MSE": 854.0090220366676,
+      "MAE": 20.13528705004095,
+      "n": 67
+    },
+    "Hybrid (Zhang) seed 9": {
+      "model": "arima(order=[9, 0, 0]) + mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 9}) [w=4, alpha=1.0, historical_oof_1step]",
+      "MSE": 321.1993383235621,
+      "MAE": 13.376387616132106,
+      "n": 67
+    },
+    "Hybrid in-sample (Zhang) seed 9": {
+      "model": "arima(order=[9, 0, 0]) + mlp(estimator_params={'hidden_layer_sizes': [4], 'max_iter': 2000, 'random_state': 9}) [w=4, alpha=1.0, in_sample]",
+      "MSE": 297.3225702469321,
+      "MAE": 12.618153062693741,
+      "n": 67
+    }
+  },
+  "decisions": [
+    {
+      "challenger": "naive",
+      "accepted": false,
+      "median_gain": -0.9075429899601455,
+      "win_rate": 0.14285714285714285
+    },
+    {
+      "challenger": "linear",
+      "accepted": false,
+      "median_gain": 0.43417192866897036,
+      "win_rate": 0.5714285714285714
+    },
+    {
+      "challenger": "knn",
+      "accepted": false,
+      "median_gain": -0.2556574574962942,
+      "win_rate": 0.42857142857142855
+    },
+    {
+      "challenger": "knn-linear",
+      "accepted": false,
+      "median_gain": 0.40262249521068744,
+      "win_rate": 0.5714285714285714
+    }
+  ],
+  "seconds": 70.6
+}
