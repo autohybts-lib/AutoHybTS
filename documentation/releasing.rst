@@ -1,6 +1,29 @@
 Versão 1 e publicação
 =====================
 
+1.0.0rc6: estruturas do artigo, série de Zhang e mensagens em inglês, 22 de dezembro de 2026
+--------------------------------------------------------------------------------------------
+
+* **Dados:** ``get_data("gbp_usd_weekly")`` carrega a série semanal da libra em dólares
+  (1980 a 1993, 731 semanas) usada por Zhang (2003), com SHA-256 fixado e cache com
+  manifesto. ``AUTOHYBTS_RDATASETS_DIR`` (ou ``CacheManager(rdatasets_dir=...)``) lê CSVs
+  locais do Rdatasets, conferidos pelo manifesto como um download.
+* **Mensagens em inglês:** erros, avisos, progresso, rótulos de candidatos e gráficos,
+  descrições de ``models()`` e o índice de ``profile_series`` passam para o inglês. Os
+  ``candidate_id`` não mudam (o rótulo não entra no hash). Ficam em português os textos
+  que entram em hashes ou manifestos gravados: o ``registry`` customizado no ``run_id``,
+  o texto ``cache`` do protocolo da ablação e as licenças dos provedores. Testes que
+  comparavam mensagens em português precisam ser atualizados.
+* **Documentação:** formulação das sete estruturas híbridas, estágios S3 e S4, glossário
+  e tutoriais em seis grupos; novo notebook 23 com as séries de Zhang (2003); pasta
+  ``replication/`` com os scripts e resultados do artigo.
+* **CI:** o ``audit`` ignora temporariamente a CVE-2026-137940 do pillow (dependência do
+  matplotlib, sem versão corrigida em 22 de dezembro de 2026).
+
+.. code-block:: bash
+
+   python -m pip install "autohybts[stats,plot]==1.0.0rc6"
+
 1.0.0rc5 — progresso, limiares configuráveis e ablação reprodutível, 30 de outubro de 2026
 ------------------------------------------------------------------------------------------
 

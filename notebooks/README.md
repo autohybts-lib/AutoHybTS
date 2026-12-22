@@ -62,7 +62,7 @@ Os grupos seguem a tabela de tutoriais do artigo da biblioteca. Todos usam os ex
 Para usar os tutoriais com a candidata publicada no PyPI:
 
 ```bash
-python -m pip install "autohybts[stats,notebook]==1.0.0rc5"
+python -m pip install "autohybts[stats,notebook]==1.0.0rc6"
 ```
 
 Os notebooks 05, 10, 12 e 15 requerem os extras indicados na tabela. Consulte o

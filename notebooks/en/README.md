@@ -62,7 +62,7 @@ The groups follow the tutorial table of the library's article. All use the `stat
 To use the tutorials with the candidate published on PyPI:
 
 ```bash
-python -m pip install "autohybts[stats,notebook]==1.0.0rc5"
+python -m pip install "autohybts[stats,notebook]==1.0.0rc6"
 ```
 
 Notebooks 05, 10, 12 and 15 require the extras listed in the table. See the
