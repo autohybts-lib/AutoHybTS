@@ -32,9 +32,9 @@ def pages(tree: Path, exclude: tuple[str, ...] = ()) -> set[str]:
 def test_both_trees_have_the_same_pages() -> None:
     portuguese = pages(DOCS, exclude=("en/",))
     english = pages(DOCS / "en")
-    assert portuguese, "documentação em português vazia"
-    assert portuguese - english == set(), "páginas sem versão em inglês"
-    assert english - portuguese == set(), "páginas só em inglês"
+    assert portuguese, "documenta\xe7\xe3o em portugu\xeas vazia"
+    assert portuguese - english == set(), "p\xe1ginas sem vers\xe3o em ingl\xeas"
+    assert english - portuguese == set(), "p\xe1ginas s\xf3 em ingl\xeas"
 
 
 def test_both_trees_include_the_generated_tables() -> None:
@@ -62,7 +62,7 @@ def test_english_copy_keeps_the_metadata(name: str) -> None:
 
     english = NOTEBOOKS / "en" / name
     if not english.is_file():
-        pytest.fail(f"sem versão em inglês: {name}")
+        pytest.fail(f"sem vers\xe3o em ingl\xeas: {name}")
     assert meta(english) == meta(NOTEBOOKS / name)
 
 
@@ -78,4 +78,4 @@ def test_english_tables_are_in_english() -> None:
     spec.loader.exec_module(module)
     assert set(module.TEXT["pt"]) == set(module.TEXT["en"])
     assert "Default parameters" in module.base_tables("en")
-    assert "Parâmetros padrão" in module.base_tables("pt")
+    assert "Par\xe2metros padr\xe3o" in module.base_tables("pt")

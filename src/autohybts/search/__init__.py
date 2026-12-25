@@ -1,1 +1,1 @@
-"""Budgeted, staged candidate search on the V_search layer (§8, §30.2)."""
+"""Budgeted, staged candidate search on the V_search layer (\xa78, \xa730.2)."""

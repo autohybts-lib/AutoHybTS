@@ -1,10 +1,10 @@
-"""Base forecaster contract (architecture §5.2) and shared adapter plumbing.
+"""Base forecaster contract (architecture \xa75.2) and shared adapter plumbing.
 
 Semantics of ``predict(horizon, context)``: forecast the ``horizon`` steps after
 ``context.origin_index`` with the parameters learned in ``fit``, conditioning only on
 ``context.observed``. A model fitted once can therefore forecast from later origins
 without being refitted; that is how variant B and out-of-fold residuals get new
-observations into a frozen model (it covers the ``update_state`` of §13.3).
+observations into a frozen model (it covers the ``update_state`` of \xa713.3).
 
 Exogenous features (ADR-0011) are optional: ``fit(y, X)`` takes one row per training value
 and ``predict`` reads ``context.exog`` (rows of the observed values and of the horizon).

@@ -1,4 +1,4 @@
-"""TemporalContext refuses information that is not available at its origin (§11.1)."""
+"""TemporalContext refuses information that is not available at its origin (\xa711.1)."""
 
 from __future__ import annotations
 

@@ -34,3 +34,9 @@ documentation/tutorials/notebooks/
 documentation/user_guide/_generated/
 documentation/en/tutorials/notebooks/
 documentation/en/user_guide/_generated/
+
+# JSS reference sources and generated inputs
+!replication/jss/software_sources.md
+/replication/jss/lynx.csv
+/replication/jss/sunspot.year.csv
+/replication/jss/*_output.*

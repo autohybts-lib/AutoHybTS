@@ -24,35 +24,35 @@ SEASON = 7  # the tables show the defaults of a daily series
 
 TEXT: dict[str, dict[str, str]] = {
     "pt": {
-        "self_tuned": "— (escolhe sozinho ou não tem o que ajustar)",
-        "family": "Família",
+        "self_tuned": "\u2014 (escolhe sozinho ou n\xe3o tem o que ajustar)",
+        "family": "Fam\xedlia",
         "both": "A e B",
         "extra": "extra",
-        "core": "núcleo",
+        "core": "n\xfacleo",
         "name": "Nome",
-        "defaults": "Parâmetros padrão",
+        "defaults": "Par\xe2metros padr\xe3o",
         "in_search": "Na busca",
-        "space": "Espaço do ``tune_model``",
-        "variants": "Variantes; instalação",
-        "sequence": "sequência",
+        "space": "Espa\xe7o do ``tune_model``",
+        "variants": "Variantes; instala\xe7\xe3o",
+        "sequence": "sequ\xeancia",
         "window": "janela",
         "kind": "Tipo",
-        "install": "Instalação",
+        "install": "Instala\xe7\xe3o",
         "total": "Total de candidatas",
-        "per_family": "Por família",
+        "per_family": "Por fam\xedlia",
         "per_stage": "Por etapa",
         "refinements": "Refinamentos por eixo",
         "bases": "Bases (S0)",
         "correctors": "Corretores (S2)",
-        "windows": "Janelas de resíduos",
-        "alphas": "Pesos da correção (α)",
-        "sources": "Fonte de resíduos (S2)",
+        "windows": "Janelas de res\xedduos",
+        "alphas": "Pesos da corre\xe7\xe3o (\u03b1)",
+        "sources": "Fonte de res\xedduos (S2)",
         "refine_sources": "Fontes no refinamento (S3)",
         "axis": "Eixo",
-        "default": "Padrão",
+        "default": "Padr\xe3o",
     },
     "en": {
-        "self_tuned": "— (chooses by itself or has nothing to tune)",
+        "self_tuned": "\u2014 (chooses by itself or has nothing to tune)",
         "family": "Family",
         "both": "A and B",
         "extra": "extra",
@@ -73,7 +73,7 @@ TEXT: dict[str, dict[str, str]] = {
         "bases": "Bases (S0)",
         "correctors": "Correctors (S2)",
         "windows": "Residual windows",
-        "alphas": "Correction weights (α)",
+        "alphas": "Correction weights (\u03b1)",
         "sources": "Residual source (S2)",
         "refine_sources": "Sources in refinement (S3)",
         "axis": "Axis",
@@ -98,7 +98,7 @@ def _params(params: Mapping[str, Any], name: str = "") -> str:
         if v is not None and k != "estimator" and not (k == "model" and v == name)
     }
     if not shown:
-        return "—"
+        return "\u2014"
     return ", ".join(f"``{k}={_value(v)}``" for k, v in shown.items())
 
 
@@ -161,7 +161,7 @@ def base_tables(language: str = "pt") -> str:
             )
             rows.append(
                 [
-                    f"``{name}``" + (" ★" if name in DEFAULT_BASES else ""),
+                    f"``{name}``" + (" \u2605" if name in DEFAULT_BASES else ""),
                     _params(params, name),
                     _params(space.default_params(name)),
                     _space(name, text),
@@ -189,7 +189,7 @@ def corrector_table(language: str = "pt") -> str:
         kind = text["sequence"] if caps.multi_step else text["window"]
         rows.append(
             [
-                f"``{name}``" + (" ★" if name in defaults else ""),
+                f"``{name}``" + (" \u2605" if name in defaults else ""),
                 kind,
                 _params(params, name),
                 _extra(caps.requires_extra, text),

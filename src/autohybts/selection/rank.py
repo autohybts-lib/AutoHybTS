@@ -3,7 +3,7 @@
 Per series, each structure is represented by its best configuration; a structure without
 a valid result for every unit of some series is ineligible. Structures are ranked per
 series by score (ties get the average rank) and the ranks are averaged across series.
-Ordering then follows §9.4: mean rank, aggregated error, coverage (descending), cost and
+Ordering then follows \xa79.4: mean rank, aggregated error, coverage (descending), cost and
 finally ``candidate_id``.
 """
 

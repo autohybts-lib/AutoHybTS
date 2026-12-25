@@ -1,4 +1,4 @@
-"""The production object: a frozen candidate refitted on the permitted history (§10, R11)."""
+"""The production object: a frozen candidate refitted on the permitted history (\xa710, R11)."""
 
 from __future__ import annotations
 

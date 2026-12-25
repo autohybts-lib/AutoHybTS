@@ -51,7 +51,7 @@ def legacy_functions(root: Path) -> dict[str, Any]:
     nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in NAMES]
     missing = set(NAMES) - {n.name for n in nodes}
     if missing:
-        raise SystemExit(f"Funções não encontradas no legado: {sorted(missing)}")
+        raise SystemExit(f"Fun\xe7\xf5es n\xe3o encontradas no legado: {sorted(missing)}")
     from scipy.optimize import minimize_scalar
     from scipy.stats import boxcox, boxcox_llf
     from statsmodels.tools.sm_exceptions import InterpolationWarning
@@ -95,7 +95,7 @@ def main(root: Path) -> None:
                 "fs": strengths,
             }
     FIXTURE.write_text(json.dumps(records, indent=1, sort_keys=True), encoding="utf-8")
-    print(f"{len(records)} séries gravadas em {FIXTURE.name}")
+    print(f"{len(records)} s\xe9ries gravadas em {FIXTURE.name}")
 
 
 if __name__ == "__main__":

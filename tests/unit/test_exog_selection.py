@@ -1,4 +1,4 @@
-"""Automatic choice of exogenous features and with × without comparison (ADR-0011)."""
+"""Automatic choice of exogenous features and with \xd7 without comparison (ADR-0011)."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ STEP = 5
 
 
 def series(seed: int, relevant: bool = True, n: int = 300) -> tuple[np.ndarray, pd.DataFrame]:
-    """AR(1) noise plus 3·x seven steps earlier and a holiday effect; z columns are noise."""
+    """AR(1) noise plus 3\xb7x seven steps earlier and a holiday effect; z columns are noise."""
 
     rng = np.random.default_rng(seed)
     x = rng.normal(0, 1, n)

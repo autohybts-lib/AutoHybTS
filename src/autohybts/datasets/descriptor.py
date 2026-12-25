@@ -1,4 +1,4 @@
-"""Common data model of downloadable datasets (§32.3)."""
+"""Common data model of downloadable datasets (\xa732.3)."""
 
 from __future__ import annotations
 

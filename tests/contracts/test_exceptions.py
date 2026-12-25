@@ -1,4 +1,4 @@
-"""The exception hierarchy of §11.3 is part of the public contract."""
+"""The exception hierarchy of \xa711.3 is part of the public contract."""
 
 from __future__ import annotations
 

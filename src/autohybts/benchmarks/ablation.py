@@ -28,7 +28,7 @@ pre-test history (``seconds_refit``) and reading the external test
 
 ``ablation_report`` gives, per procedure: median gain against the best standalone model
 on the test, wins/ties/losses against it, share of hybrids and mean complexity,
-validation–test gap, mean rank, spread of the median gain across seeds, coverage and
+validation\u2013test gap, mean rank, spread of the median gain across seeds, coverage and
 cost. The external test only reports: never pick the "winning" procedure on it.
 
 From Python::
@@ -749,7 +749,7 @@ def ablation_protocol(
         "ranking_metric": metrics[0],
         "selection_policy": experiment._selection_policy().describe(),
         "cache": "sem cache de tentativas entre buscas; ajustes ARIMA memoizados por vetor de "
-        "treino (só o tempo muda, nunca o resultado)",
+        "treino (s\xf3 o tempo muda, nunca o resultado)",
         "space": {k: _jsonable(v) for k, v in {**DEFAULT_SPACE, **(space or {})}.items()},
         "outer_folds": outer_folds,
         "seeds": list(seeds),

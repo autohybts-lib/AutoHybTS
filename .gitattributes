@@ -1,0 +1,3 @@
+# Preserve the exact pandas output and the verified weekly data.
+replication/jss/*.txt text eol=lf whitespace=-blank-at-eol
+replication/jss/*.csv text eol=lf

@@ -7,12 +7,15 @@ a fitted model forecasts from any later origin without refitting (variant B, out
 residuals); on the training vector the recursion reproduces statsmodels' fitted values and
 forecasts exactly (tested).
 
-Recursion (additive trend and season, period ``m``, damping ``φ``)::
+Recursion (additive trend and season, period ``m``, damping ``\u03c6``)::
 
-    ℓ_t = α (y_t − s_{t−m}) + (1 − α)(ℓ_{t−1} + φ b_{t−1})
-    b_t = β (ℓ_t − ℓ_{t−1}) + (1 − β) φ b_{t−1}
-    s_t = γ (y_t − ℓ_{t−1} − φ b_{t−1}) + (1 − γ) s_{t−m}
-    ŷ_{t+h} = ℓ_t + (φ + … + φ^h) b_t + s_{t+h−m(⌊(h−1)/m⌋+1)}
+    \u2113_t = \u03b1 (y_t \u2212 s_{t\u2212m}) + (1 \u2212 \u03b1)(\u2113_{t\u22121} + \
+\u03c6 b_{t\u22121})
+    b_t = \u03b2 (\u2113_t \u2212 \u2113_{t\u22121}) + (1 \u2212 \u03b2) \u03c6 b_{t\u22121}
+    s_t = \u03b3 (y_t \u2212 \u2113_{t\u22121} \u2212 \u03c6 b_{t\u22121}) + (1 \u2212 \
+\u03b3) s_{t\u2212m}
+    \u0177_{t+h} = \u2113_t + (\u03c6 + \u2026 + \u03c6^h) b_t + \
+s_{t+h\u2212m(\u230a(h\u22121)/m\u230b+1)}
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""Reproducible evidence bundle of an experiment (§34.6).
+"""Reproducible evidence bundle of an experiment (\xa734.6).
 
 Writes tables and metadata; series values require explicit predictions or plots.
 Nothing here states statistical significance.

@@ -1,4 +1,4 @@
-"""Validation of timestamps and target values (architecture §11.2, §34.5).
+"""Validation of timestamps and target values (architecture \xa711.2, \xa734.5).
 
 Every check fails loudly. Nothing here reorders, resamples, deduplicates or imputes:
 silently repairing a series would change what the model is allowed to see.

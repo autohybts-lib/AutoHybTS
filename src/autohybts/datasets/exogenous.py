@@ -94,7 +94,7 @@ EXOG_DATASETS: Final[dict[str, ExogDataset]] = {
         "1969-01-01",
         "MS",
         ("lei_cinto",),
-        "UK drivers killed or seriously injured, 1969–1984 (seat belt law in 1983)",
+        "UK drivers killed or seriously injured, 1969\u20131984 (seat belt law in 1983)",
     ),
     "bjsales": ExogDataset(
         "datasets",
@@ -104,7 +104,7 @@ EXOG_DATASETS: Final[dict[str, ExogDataset]] = {
         "2000-01-01",
         "D",
         (),
-        "sales with a leading indicator (Box–Jenkins); synthetic daily index",
+        "sales with a leading indicator (Box\u2013Jenkins); synthetic daily index",
         _bjsales,
     ),
     "uschange": ExogDataset(
@@ -120,7 +120,7 @@ EXOG_DATASETS: Final[dict[str, ExogDataset]] = {
         "1970-01-01",
         "QS",
         (),
-        "US consumption change ~ income, production, savings and unemployment, 1970–2016",
+        "US consumption change ~ income, production, savings and unemployment, 1970\u20132016",
     ),
     "insurance": ExogDataset(
         "fpp2",
@@ -130,7 +130,7 @@ EXOG_DATASETS: Final[dict[str, ExogDataset]] = {
         "2002-01-01",
         "MS",
         ("publicidade_tv",),
-        "insurance quotations ~ planned TV advertising spend, 2002–2005",
+        "insurance quotations ~ planned TV advertising spend, 2002\u20132005",
     ),
     "elecdaily": ExogDataset(
         "fpp2",
@@ -152,7 +152,7 @@ EXOG_DATASETS: Final[dict[str, ExogDataset]] = {
         "D",
         ("feriado", "fim_de_semana"),
         "daily electricity demand in Victoria in GWh ~ maximum temperature, holiday and "
-        "weekend, 2012–2014",
+        "weekend, 2012\u20132014",
         _vic_elec,
     ),
 }

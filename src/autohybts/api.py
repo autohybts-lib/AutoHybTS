@@ -27,7 +27,7 @@ class AutoHybridForecaster(Parametrized):
 
     Args:
         **params: any parameter of ``AutoHybridExperiment`` (``fh``, ``budget``,
-            ``variant`` …); ``test_size`` defaults to 0 here, so the whole series is used
+            ``variant`` \u2026); ``test_size`` defaults to 0 here, so the whole series is used
             and nothing is sealed. The fitted experiment, the comparison and the
             finalized model stay in ``experiment_``, ``compare_`` and ``model_``.
     """

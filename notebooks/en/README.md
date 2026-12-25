@@ -59,6 +59,8 @@ The groups follow the tutorial table of the library's article. All use the `stat
 
 ## How to run
 
+For rc7, install from the repository root with `python -m pip install ".[stats,notebook]"`. For the paper use [the JSS runner](../../replication/jss/README.md).
+
 To use the tutorials with the candidate published on PyPI:
 
 ```bash

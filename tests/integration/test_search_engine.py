@@ -373,7 +373,8 @@ class Leaking:
 
 @pytest.mark.parametrize("workers", [1, 3])
 @pytest.mark.parametrize(
-    "error", [TemporalLeakageError("resíduo posterior"), ConfigurationError("parâmetro inválido")]
+    "error",
+    [TemporalLeakageError("res\xedduo posterior"), ConfigurationError("par\xe2metro inv\xe1lido")],
 )
 def test_a_deadline_never_hides_configuration_or_leakage_errors(
     workers: int, error: Exception

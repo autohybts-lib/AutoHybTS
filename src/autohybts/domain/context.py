@@ -1,4 +1,4 @@
-"""What a forecaster may see at an origin (architecture §11.1)."""
+"""What a forecaster may see at an origin (architecture \xa711.1)."""
 
 from __future__ import annotations
 

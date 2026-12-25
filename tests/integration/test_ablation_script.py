@@ -1,4 +1,4 @@
-"""The §30.5 ablation runs end to end on a tiny synthetic case."""
+"""The \xa730.5 ablation runs end to end on a tiny synthetic case."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Offline synthetic series with known structure, for tutorials and tests (oracles of §19.2)."""
+"""Offline synthetic series with known structure, for tutorials and tests (oracles of \xa719.2)."""
 
 from __future__ import annotations
 
@@ -89,7 +89,7 @@ def get_data(name: str, **kwargs: Any) -> pd.Series:
     * Offline examples: ``"synthetic_daily"``, ``"white_noise_daily"``,
       ``"intermittent_daily"``, ``"commodity_price_daily"``; keyword arguments go to the
       generator (``n``, ``seed`` ...).
-    * Benchmark series: ``"m4:D1"`` or ``"m3:N1402"`` — downloaded once to the cache
+    * Benchmark series: ``"m4:D1"`` or ``"m3:N1402"`` \u2014 downloaded once to the cache
       (keywords ``offline``, ``cache_dir``). The official test is at the end; seal it
       with ``test_size`` equal to the benchmark horizon.
     * Well-known Rdatasets series by short name (``"ozone"``, ``"air_passengers"`` ...,

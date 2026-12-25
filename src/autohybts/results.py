@@ -114,7 +114,7 @@ class CompareResult:
         return strategy_summary(self.strategy_table())
 
     def plot(self, kind: str = "pareto", x: str = "cost") -> PlotArtifact:
-        """``pareto`` (error × cost, or × complexity with ``x="complexity"``) and
+        """``pareto`` (error \xd7 cost, or \xd7 complexity with ``x="complexity"``) and
         ``strategies`` over every searched candidate; the comparison plots
         (``leaderboard``, ``boxplot``, ``win_rate`` ...) over the finalists on ``V_select``.
         """

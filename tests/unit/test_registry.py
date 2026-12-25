@@ -12,7 +12,7 @@ from autohybts.registry import Capabilities, ModelRegistry, default_registry
 
 
 class MeanForecaster(ForecasterBase):
-    """Custom model used to exercise registration (§12.3)."""
+    """Custom model used to exercise registration (\xa712.3)."""
 
     def __init__(self, shrink: float = 1.0) -> None:
         super().__init__()

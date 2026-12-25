@@ -1,8 +1,8 @@
-"""Acceptance policy: paired indicators, thresholds and profiles (§9.2, §9.3, §30.3).
+"""Acceptance policy: paired indicators, thresholds and profiles (\xa79.2, \xa79.3, \xa730.3).
 
 Defaults follow the calibrated protocol: median gain >= 5 %, win rate >= 60 % and, when
 enabled, variability >= 0.05 as defined in ADR-0003. These thresholds are protocol rules,
-not significance tests (§30.2).
+not significance tests (\xa730.2).
 """
 
 from __future__ import annotations
@@ -157,7 +157,7 @@ class SelectionPolicy:
     """
 
     profile: Profile = "standard"
-    # 5% since the D5 calibration (ADR-0008); the architecture's §9.3 had 1%.
+    # 5% since the D5 calibration (ADR-0008); the architecture's sec.9.3 had 1%.
     median_gain_threshold: float = 0.05
     win_rate_threshold: float = 0.60
     variability: VariabilityCriterion | None = field(default_factory=VariabilityCriterion)
@@ -245,7 +245,7 @@ def paired_p_value(paired: PairedComparison) -> float:
 def paired_comparison(
     champion: EvaluationResult, challenger: EvaluationResult, metric: str, epsilon: float
 ) -> PairedComparison:
-    """Indicators of §9.2 on the units where both are valid.
+    """Indicators of \xa79.2 on the units where both are valid.
 
     ``g_i = (E_c - E_n) / max(|E_c|, epsilon)``; ties are not wins.
     """

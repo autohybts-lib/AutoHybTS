@@ -1,4 +1,4 @@
-"""Temporal evaluation of a candidate over the origins of a plan (architecture §4.1, §6).
+"""Temporal evaluation of a candidate over the origins of a plan (architecture \xa74.1, \xa76).
 
 For every origin: build a fresh model, fit it on that origin's training slice, forecast
 ``H`` steps from the origin's context and score against the targets. Nothing is reused

@@ -1,6 +1,6 @@
 """Simple baselines: last value, last season, averages and drift (plano de ensembles F1a).
 
-These are the controls every composed structure has to beat (§7.2, C2). Parameters
+These are the controls every composed structure has to beat (\xa77.2, C2). Parameters
 learned in ``fit`` (a mean, a drift) are frozen; everything else comes from the context.
 """
 

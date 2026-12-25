@@ -450,7 +450,7 @@ class ExperimentStore:
         start: str | pd.Timestamp | None = None,
         end: str | pd.Timestamp | None = None,
     ) -> pd.DataFrame:
-        """Recorded covariates of ``series_id`` as a ``DataFrame`` (dates × columns).
+        """Recorded covariates of ``series_id`` as a ``DataFrame`` (dates \xd7 columns).
 
         ``start`` and ``end`` bound the dates (inclusive); the result is ready for
         ``update_state(..., X_new=...)`` or ``predict(..., X_future=...)``.

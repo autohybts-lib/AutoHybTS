@@ -1,4 +1,4 @@
-"""Forecast error metrics (architecture §17).
+"""Forecast error metrics (architecture \xa717).
 
 Every metric is lower-is-better and is computed on one origin's forecast over steps
 ``1..H``. A metric that is undefined for a unit (for example MASE with a zero training
@@ -107,12 +107,12 @@ def _ratio(numerator: float, scale: float) -> float:
 METRICS: Final[dict[str, Metric]] = {
     metric.name: metric
     for metric in (
-        Metric("MAE", 1, "mean(|y - ŷ|)", False, _mae),
-        Metric("RMSE", 1, "sqrt(mean((y - ŷ)^2))", False, _rmse),
+        Metric("MAE", 1, "mean(|y - \u0177|)", False, _mae),
+        Metric("RMSE", 1, "sqrt(mean((y - \u0177)^2))", False, _rmse),
         Metric(
             "sMAPE",
             1,
-            "mean(2|y - ŷ| / (|y| + |ŷ|)), fraction in [0, 2]; 0/0 counts as 0",
+            "mean(2|y - \u0177| / (|y| + |\u0177|)), fraction in [0, 2]; 0/0 counts as 0",
             True,
             _smape,
         ),
@@ -127,25 +127,25 @@ METRICS: Final[dict[str, Metric]] = {
         Metric(
             "RMSSE",
             1,
-            "sqrt(mean((y - ŷ)^2) / mean((y_t - y_{t-m})^2)) over the origin's training "
+            "sqrt(mean((y - \u0177)^2) / mean((y_t - y_{t-m})^2)) over the origin's training "
             "window, m = seasonal period; NaN if the scale is <= 1e-12 or training has <= m "
             "points. Squared error rewards unbiased levels on intermittent demand, where "
             "MAE-based metrics favour forecasting zero",
             True,
             _rmsse,
         ),
-        Metric("WAPE", 1, "sum(|y - ŷ|) / sum(|y|); NaN if sum(|y|) <= 1e-12", True, _wape),
+        Metric("WAPE", 1, "sum(|y - \u0177|) / sum(|y|); NaN if sum(|y|) <= 1e-12", True, _wape),
         Metric(
             "MAPE",
             1,
-            "mean(|y - ŷ| / |y|), a fraction; NaN if any |y| <= 1e-12 (zeros in the target)",
+            "mean(|y - \u0177| / |y|), a fraction; NaN if any |y| <= 1e-12 (zeros in the target)",
             True,
             _mape,
         ),
         Metric(
             "MdAPE",
             1,
-            "median(|y - ŷ| / |y|) over steps 1..H, a fraction; NaN if any |y| <= 1e-12",
+            "median(|y - \u0177| / |y|) over steps 1..H, a fraction; NaN if any |y| <= 1e-12",
             True,
             _mdape,
         ),

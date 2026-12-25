@@ -1,5 +1,5 @@
 """Public catalogue API: ``list_datasets``, ``describe_dataset``, ``load_dataset``,
-``load_benchmark`` and ``raw_dataset`` (§32.2).
+``load_benchmark`` and ``raw_dataset`` (\xa732.2).
 
 Every call that needs remote data goes through a ``CacheManager``: pass
 ``offline=True`` to use only what is already cached, or ``cache_dir`` to choose where
@@ -28,7 +28,7 @@ __all__ = [
 
 _BENCHMARKS = ("m4", "m3")
 # M5 is hierarchical, with calendar and prices, and its official score (WRMSSE) needs the
-# aggregation levels; a univariate loader would be a partial benchmark (§32.4, D09).
+# aggregation levels; a univariate loader would be a partial benchmark (sec.32.4, D09).
 M5_UNSUPPORTED = (
     "M5 is out of scope for this version: it is hierarchical (sales, calendar, prices), "
     "needs files behind a terms acceptance and the official WRMSSE score is not "

@@ -1,4 +1,4 @@
-"""Registry of model factories (architecture §12.3).
+"""Registry of model factories (architecture \xa712.3).
 
 There is no process-wide registry: ``default_registry()`` builds a new one with the
 built-in models on every call, and custom models are registered on an instance that is
@@ -26,7 +26,7 @@ __all__ = ["FAMILIES", "ModelEntry", "ModelKind", "ModelRegistry", "default_regi
 ModelKind: TypeAlias = Literal["base", "corrector"]
 Factory: TypeAlias = Callable[[Mapping[str, Any]], Any]
 
-# Default family order of the incremental selection (§24 `family_order`).
+# Default family order of the incremental selection (sec.24 `family_order`).
 FAMILIES: Final = ("statistical", "linear", "kernel", "tree", "neural")
 # Lag estimators that need the `boosting` extra.
 BOOSTING_EXTRA: Final = frozenset({"lightgbm_regressor", "xgboost_regressor", "catboost_regressor"})
@@ -270,7 +270,7 @@ class ModelRegistry:
 
 
 def default_registry() -> ModelRegistry:
-    """A new registry with the built-in base models and correctors (§8.1)."""
+    """A new registry with the built-in base models and correctors (\xa78.1)."""
 
     from autohybts.adapters.harmonic import HarmonicRegressionForecaster
     from autohybts.adapters.intermittent import (
@@ -327,13 +327,13 @@ def default_registry() -> ModelRegistry:
         "random_walk_drift",
         lambda p: RandomWalkWithDriftForecaster(**p),
         family="statistical",
-        description="Random walk with drift: last value + h · mean training change.",
+        description="Random walk with drift: last value + h \xb7 mean training change.",
     )
     # Intermittent demand (L08): their own family, out of the default search space; the
     # family enters the selection chain only when one of them is a base of the search.
     for name, factory, description in (
         ("croston_sba", CrostonSBAForecaster, "Croston-SBA: size / interval between demands."),
-        ("tsb", TSBForecaster, "TSB: demand probability × size."),
+        ("tsb", TSBForecaster, "TSB: demand probability \xd7 size."),
         ("adida", AdidaForecaster, "ADIDA: smoothing on buckets of k periods."),
         ("imapa", ImapaForecaster, "IMAPA: mean of ADIDA over levels 1..k."),
     ):

@@ -1,4 +1,4 @@
-"""Local cache of downloaded datasets with integrity checks (§32.4).
+"""Local cache of downloaded datasets with integrity checks (\xa732.4).
 
 * Files live under ``AUTOHYBTS_DATA_DIR`` or ``~/.cache/autohybts/datasets``, one folder
   per provider. Nothing is downloaded on import or install (D10): only an explicit

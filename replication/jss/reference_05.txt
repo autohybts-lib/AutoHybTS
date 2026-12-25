@@ -1,0 +1,74 @@
+BLOCK 1
+BLOCK 2
+      name          strategy  window  alpha  MASE  coverage
+knn-linear residual_additive     4.0    1.0 0.410       1.0
+mlp-linear residual_additive     4.0    0.5 0.423       1.0
+knn-linear residual_additive     4.0    0.5 0.448       1.0
+       mlp        standalone     NaN    NaN 0.452       1.0
+BLOCK 3
+   challenger  accepted  median_gain  win_rate
+0       naive     False       -0.908     0.143
+1      linear     False        0.434     0.571
+2         knn     False       -0.256     0.429
+3  knn-linear     False        0.403     0.571
+BLOCK 4
+PRUNED_BUDGET         49
+EVALUATED             18
+SKIPPED_CAPABILITY     2
+Name: count, dtype: int64
+BLOCK 5
+ MASE    MAE   RMSE  sMAPE
+0.797 12.873 17.688  0.267
+BLOCK 6
+               origin  y_pred  y_true
+timestamp                            
+1921-01-01 1920-01-01   25.64    26.1
+1922-01-01 1921-01-01   22.06    14.2
+1923-01-01 1922-01-01   11.87     5.8
+BLOCK 7
+314.7
+BLOCK 8
+BLOCK 9
+('audit.json', 'decision_units.csv', 'decisions.csv',
+ 'external_0_metrics.csv', 'external_1_metrics.csv', 'external_results.json',
+ 'leaderboard.csv', 'manifest.json', 'metrics.csv', 'selection_history.json',
+ 'selection_leaderboard.csv', 'snapshot.json', 'splits.json', 'trials.csv')
+BLOCK 10
+ unit_id  champion_error  challenger_error   gain
+select-0           0.387             0.231  0.403
+select-1           1.249             1.757 -0.407
+select-2           1.864             1.067  0.428
+select-3           2.177             2.916 -0.339
+select-4           0.683             1.841 -1.697
+select-5           0.512             0.306  0.404
+select-6           0.615             0.046  0.925
+BLOCK 11
+'mlp(lags=7)'
+BLOCK 12
+[25.64]
+BLOCK 13
+AutoHybridExperiment(fh=1, session_id=42, state=SELECTED)
+BLOCK 14
+                                                     MASE    RMSE
+gbr                                                 0.746  11.921
+gbr + huber [w=4, alpha=0.5, historical_oof_1step]  0.735  11.739
+BLOCK 15
+   challenger  accepted  median_gain  win_rate  variability_value
+0       arima     False        0.061     0.571                NaN
+1         knn      True        0.268     0.714                NaN
+2         mlp     False       -0.289     0.286                NaN
+3  knn-linear     False       -0.068     0.429              0.795
+BLOCK 16
+[0.0588, 0.0238]
+BLOCK 17
+                             challenger  accepted  median_gain  win_rate
+0                                 arima     False        0.061     0.571
+1                                   knn      True        0.268     0.714
+2                                   mlp     False       -0.289     0.286
+3                            knn-linear     False       -0.068     0.429
+4                     ma(linear-linear)     False        0.067     0.571
+5              knn-comb(linear,knn,mlp)     False       -0.026     0.429
+6  inverse_mse[knn-linear,naive-linear]      True        0.324     0.714
+7              dref(knn-linear,knn,mlp)     False       -0.354     0.286
+BLOCK 18
+ensemble 0.0404

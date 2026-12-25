@@ -1,4 +1,4 @@
-"""Readable data quality report of the development history (§34.5).
+"""Readable data quality report of the development history (\xa734.5).
 
 Missing values, duplicates and irregular timestamps are already refused when a
 ``SeriesFrame`` is built, so the profile reports what is left to look at: extent,

@@ -1,4 +1,4 @@
-"""Residual sequence correctors (plano de ensembles §4.2, F1e)."""
+"""Residual sequence correctors (plano de ensembles \xa74.2, F1e)."""
 
 from __future__ import annotations
 

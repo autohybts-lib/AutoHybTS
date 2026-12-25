@@ -3,6 +3,20 @@ Instalação
 
 AutoHybTS requer **Python 3.11** ou mais novo.
 
+Reprodução do artigo a partir dos fontes da rc7
+------------------------------------------------------------------
+
+Execute em um ambiente Python 3.12 novo, na raiz do repositório.
+
+.. code-block:: bash
+
+   python -m pip install -r replication/jss/requirements.txt .
+   python replication/jss/replicate.py
+
+O roteiro usa a rede para obter os arquivos anuais ausentes, informa a pasta
+de saída e compara os resultados com a referência da rc6. Para consultar
+a API localmente, abra ``replication/jss/API.html``.
+
 Pelo PyPI
 ---------
 

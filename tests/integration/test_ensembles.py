@@ -60,7 +60,7 @@ def test_structure_plot_names_the_components(experiment: AutoHybridExperiment) -
         assert "linear" in texts
         assert "composite" not in texts  # the placeholder base is never drawn
     title = experiment.plot_model(ensemble, "model_structure").figure.axes[0].get_title()
-    assert "nnls(ŷ₁, …, ŷ₂)" in title
+    assert "nnls(\u0177\u2081, \u2026, \u0177\u2082)" in title
 
 
 def test_search_with_ensembles_and_their_place_in_the_chain() -> None:

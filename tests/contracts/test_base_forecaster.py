@@ -1,4 +1,4 @@
-"""Every registered base model honours the BaseForecaster contract (§5.2, §12.3)."""
+"""Every registered base model honours the BaseForecaster contract (\xa75.2, \xa712.3)."""
 
 from __future__ import annotations
 

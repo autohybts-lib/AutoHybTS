@@ -1,0 +1,287 @@
+\begin{CodeChunk}
+\begin{CodeInput}
+>>> from autohybts import AutoHybridExperiment
+>>> from autohybts.datasets import get_data
+>>> y = get_data("sunspots").loc[:"1987"]
+>>> exp = AutoHybridExperiment(
+...     fh=1, variant="B", test_size=67, seasonal_period=1, session_id=42,
+...     budget="small",
+...     base_models=["naive", "arima", "linear", "knn", "mlp"],
+...     correctors=["linear", "knn", "mlp"], residual_windows=[4, 7],
+...     alphas=[0.5, 1.0],
+... ).fit(y)
+>>> res = exp.compare_models(include=["standalone", "residual"])
+\end{CodeInput}
+\end{CodeChunk}
+
+\begin{CodeChunk}
+\begin{CodeInput}
+>>> cols = ["name", "strategy", "window", "alpha", "MASE", "coverage"]
+>>> print(res.leaderboard[cols].head(4).round(3).to_string(index=False))
+\end{CodeInput}
+\begin{CodeOutput}
+      name          strategy  window  alpha  MASE  coverage
+knn-linear residual_additive     4.0    1.0 0.410       1.0
+mlp-linear residual_additive     4.0    0.5 0.423       1.0
+knn-linear residual_additive     4.0    0.5 0.448       1.0
+       mlp        standalone     NaN    NaN 0.452       1.0
+\end{CodeOutput}
+\end{CodeChunk}
+
+\begin{CodeChunk}
+\begin{CodeInput}
+>>> cols = ["challenger", "accepted", "median_gain", "win_rate"]
+>>> print(res.decisions[cols].round(3).to_string())
+\end{CodeInput}
+\begin{CodeOutput}
+   challenger  accepted  median_gain  win_rate
+0       naive     False       -0.908     0.143
+1      linear     False        0.434     0.571
+2         knn     False       -0.256     0.429
+3  knn-linear     False        0.403     0.571
+\end{CodeOutput}
+\end{CodeChunk}
+
+\begin{CodeChunk}
+\begin{CodeInput}
+>>> import pandas as pd
+>>> pd.Series([e.status for e in res.search.ledger]).value_counts()
+\end{CodeInput}
+\begin{CodeOutput}
+PRUNED_BUDGET         49
+EVALUATED             18
+SKIPPED_CAPABILITY     2
+Name: count, dtype: int64
+\end{CodeOutput}
+\end{CodeChunk}
+
+\begin{CodeChunk}
+\begin{CodeInput}
+>>> final = exp.finalize_model(res.best)
+>>> ext = exp.evaluate_external(final)
+>>> print(ext.metrics.round(3).to_string(index=False))
+\end{CodeInput}
+\begin{CodeOutput}
+ MASE    MAE   RMSE  sMAPE
+0.797 12.873 17.688  0.267
+\end{CodeOutput}
+\begin{CodeInput}
+>>> print(ext.predictions[["origin", "y_pred", "y_true"]].head(3).round(2))
+\end{CodeInput}
+\begin{CodeOutput}
+               origin  y_pred  y_true
+timestamp
+1921-01-01 1920-01-01   25.64    26.1
+1922-01-01 1921-01-01   22.06    14.2
+1923-01-01 1922-01-01   11.87     5.8
+\end{CodeOutput}
+\end{CodeChunk}
+
+\begin{CodeChunk}
+\begin{CodeInput}
+>>> zhang = exp.create_hybrid(
+...     "arima", "mlp", window=4, alpha=1.0, residual_source="in_sample",
+...     base_params={"order": (9, 0, 0)},
+...     corrector_params={"estimator_params": {
+...         "hidden_layer_sizes": (4,), "max_iter": 2000,
+...         "random_state": 0}})
+>>> zext = exp.evaluate_external(exp.finalize_model(zhang))
+>>> print(f"{zext.metrics['RMSE'].iloc[0] ** 2:.1f}")
+\end{CodeInput}
+\begin{CodeOutput}
+314.7
+\end{CodeOutput}
+\end{CodeChunk}
+
+\begin{CodeChunk}
+\begin{CodeInput}
+>>> two = exp.create_hybrid("arima", "mlp", extra_stages=["linear"])
+>>> dec = exp.create_decomposition("linear", "mlp", method="ma")
+>>> comb = exp.create_combination(["arima", "knn"], weights="inverse_mse")
+\end{CodeInput}
+\end{CodeChunk}
+
+\begin{CodeChunk}
+\begin{CodeInput}
+>>> from pprint import pprint
+>>> ev = exp.export_evidence("evidence", external=(ext, zext))
+>>> pprint(ev.files, compact=True, width=78)
+\end{CodeInput}
+\begin{CodeOutput}
+('audit.json', 'decision_units.csv', 'decisions.csv',
+ 'external_0_metrics.csv', 'external_1_metrics.csv', 'external_results.json',
+ 'leaderboard.csv', 'manifest.json', 'metrics.csv', 'selection_history.json',
+ 'selection_leaderboard.csv', 'snapshot.json', 'splits.json', 'trials.csv')
+\end{CodeOutput}
+\end{CodeChunk}
+
+\begin{CodeChunk}
+\begin{CodeInput}
+>>> u = pd.read_csv("evidence/decision_units.csv")
+>>> last = u[u.challenger_id == u.challenger_id.iloc[-1]]
+>>> cols = ["unit_id", "champion_error", "challenger_error", "gain"]
+>>> print(last[cols].round(3).to_string(index=False))
+\end{CodeInput}
+\begin{CodeOutput}
+ unit_id  champion_error  challenger_error   gain
+select-0           0.387             0.231  0.403
+select-1           1.249             1.757 -0.407
+select-2           1.864             1.067  0.428
+select-3           2.177             2.916 -0.339
+select-4           0.683             1.841 -1.697
+select-5           0.512             0.306  0.404
+select-6           0.615             0.046  0.925
+\end{CodeOutput}
+\end{CodeChunk}
+
+\begin{CodeChunk}
+\begin{CodeInput}
+>>> from autohybts import load_model, read_manifest, save_model
+>>> path = save_model(final, "champion")
+>>> read_manifest(path)["spec"]["label"]
+\end{CodeInput}
+\begin{CodeOutput}
+'mlp(lags=7)'
+\end{CodeOutput}
+\begin{CodeInput}
+>>> loaded = load_model(path, trusted=True)
+>>> loaded.predict(1)["y_pred"].round(2).tolist()
+\end{CodeInput}
+\begin{CodeOutput}
+[25.64]
+\end{CodeOutput}
+\end{CodeChunk}
+
+\begin{CodeChunk}
+\begin{CodeInput}
+>>> from sklearn.base import clone
+>>> from sklearn.ensemble import GradientBoostingRegressor
+>>> from sklearn.linear_model import HuberRegressor
+>>> from autohybts.models import RegressorForecaster
+>>> class SkCorrector:
+...     def __init__(self, estimator):
+...         self.estimator = estimator
+...     def fit(self, windows, targets):
+...         self.model_ = clone(self.estimator).fit(windows, targets)
+...         return self
+...     def predict_next(self, window):
+...         return float(self.model_.predict([window])[0])
+...     def clone(self):
+...         return SkCorrector(clone(self.estimator))
+...     def get_params(self):
+...         return {"estimator": self.estimator}
+...
+>>> gbr = RegressorForecaster(
+...     GradientBoostingRegressor(random_state=0), lags=9)
+>>> exp.register_model("gbr", gbr, family="boosting").register_model(
+...     "huber", SkCorrector(HuberRegressor()), kind="corrector")
+\end{CodeInput}
+\begin{CodeOutput}
+AutoHybridExperiment(fh=1, session_id=42, state=SELECTED)
+\end{CodeOutput}
+\begin{CodeInput}
+>>> base = exp.create_model("gbr")
+>>> hyb = exp.create_hybrid("gbr", "huber", window=4, alpha=0.5)
+>>> tab = pd.DataFrame({m.candidate.label: m.metrics for m in (base, hyb)})
+>>> print(tab.T[["MASE", "RMSE"]].round(3))
+\end{CodeInput}
+\begin{CodeOutput}
+                                                     MASE    RMSE
+gbr                                                 0.746  11.921
+gbr + huber [w=4, alpha=0.5, historical_oof_1step]  0.735  11.739
+\end{CodeOutput}
+\end{CodeChunk}
+
+\begin{CodeChunk}
+\begin{CodeInput}
+>>> import numpy as np
+>>> y = np.log10(get_data("lynx"))
+>>> exp = AutoHybridExperiment(
+...     fh=1, variant="B", test_size=14, seasonal_period=1, session_id=42,
+...     budget="small",
+...     base_models=["naive", "arima", "linear", "knn", "mlp"],
+...     correctors=["linear", "knn", "mlp"], residual_windows=[4, 7],
+...     alphas=[0.5, 1.0],
+... ).fit(y)
+>>> res = exp.compare_models(include=["standalone", "residual"])
+>>> cols = ["challenger", "accepted", "median_gain", "win_rate",
+...         "variability_value"]
+>>> print(res.decisions[cols].round(3).to_string())
+\end{CodeInput}
+\begin{CodeOutput}
+   challenger  accepted  median_gain  win_rate  variability_value
+0       arima     False        0.061     0.571                NaN
+1         knn      True        0.268     0.714                NaN
+2         mlp     False       -0.289     0.286                NaN
+3  knn-linear     False       -0.068     0.429              0.795
+\end{CodeOutput}
+\begin{CodeInput}
+>>> sel = exp.evaluate_external(exp.finalize_model(res.best))
+>>> ar = exp.evaluate_external(exp.finalize_model(
+...     exp.create_model("arima", order=(12, 0, 0))))
+>>> print([round(float(x.metrics["RMSE"].iloc[0]) ** 2, 4)
+...        for x in (sel, ar)])
+\end{CodeInput}
+\begin{CodeOutput}
+[0.0588, 0.0238]
+\end{CodeOutput}
+\end{CodeChunk}
+
+\begin{CodeChunk}
+\begin{CodeInput}
+>>> allf = exp.compare_models(
+...     include=["standalone", "residual", "multistage", "decomposition",
+...              "combination", "dynamic", "ensemble"])
+>>> cols = ["challenger", "accepted", "median_gain", "win_rate"]
+>>> print(allf.decisions[cols].round(3).to_string())
+\end{CodeInput}
+\begin{CodeOutput}
+                             challenger  accepted  median_gain  win_rate
+0                                 arima     False        0.061     0.571
+1                                   knn      True        0.268     0.714
+2                                   mlp     False       -0.289     0.286
+3                            knn-linear     False       -0.068     0.429
+4                     ma(linear-linear)     False        0.067     0.571
+5              knn-comb(linear,knn,mlp)     False       -0.026     0.429
+6  inverse_mse[knn-linear,naive-linear]      True        0.324     0.714
+7              dref(knn-linear,knn,mlp)     False       -0.354     0.286
+\end{CodeOutput}
+\begin{CodeInput}
+>>> best = exp.evaluate_external(exp.finalize_model(allf.best))
+>>> print(allf.best.strategy,
+...       round(float(best.metrics["RMSE"].iloc[0]) ** 2, 4))
+\end{CodeInput}
+\begin{CodeOutput}
+ensemble 0.0404
+\end{CodeOutput}
+\end{CodeChunk}
+
+\begin{table}[!htbp]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Origin & MLP & Corrected MLP & Gain (\%)\\
+\midrule
+2025-11-04 & 2.3449 & 2.0119 & 14.20\\
+2025-11-18 & 1.2018 & 1.6898 & $-40.61$\\
+2025-12-02 & 1.5715 & 1.1243 & 28.46\\
+\bottomrule
+\end{tabular}
+\caption{MASE at the selection origins in tutorial 02. Gains were calculated before rounding.}
+\label{tab:origens}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Series & Test size & Restricted & Expanded & Fixed ARIMA\\
+\midrule
+Sunspots & 67 & 312.8519 & 312.8519 & 308.8421\\
+Lynx & 14 & 0.0588 & 0.0404 & 0.0238\\
+Exchange rate ($\times 10^5$) & 52 & 4.2 & 4.2 & 4.2\\
+\bottomrule
+\end{tabular}
+\caption{Test MSE in tutorial 23. Test size counts one-step forecasts. Fixed orders are $(9,0,0)$, $(12,0,0)$ and $(0,1,0)$, respectively. Exchange rate errors are multiplied by $10^5$.}
+\label{tab:casos}
+\end{table}

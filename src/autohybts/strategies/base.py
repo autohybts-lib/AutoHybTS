@@ -1,4 +1,4 @@
-"""Build the forecaster a candidate spec describes, with per-unit seeds (§18)."""
+"""Build the forecaster a candidate spec describes, with per-unit seeds (\xa718)."""
 
 from __future__ import annotations
 

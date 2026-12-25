@@ -2,10 +2,11 @@
 
 The representative of multiple seasonality. One least-squares fit on the training vector::
 
-    y_t = a + b·t + Σ_m Σ_{k≤K_m} [c_mk sin(2πkt/m) + d_mk cos(2πkt/m)] + Σ_{i≤p} φ_i y_{t−i} + ε_t
+    y_t = a + b\xb7t + \u03a3_m \u03a3_{k\u2264K_m} [c_mk sin(2\u03c0kt/m) + d_mk \
+cos(2\u03c0kt/m)] + \u03a3_{i\u2264p} \u03c6_i y_{t\u2212i} + \u03b5_t
 
 ``periods`` may be non-integer (365.25 for yearly seasonality in daily data) and each one
-gets ``K_m`` Fourier pairs, so a long period costs ``2·K_m`` coefficients instead of ``m``
+gets ``K_m`` Fourier pairs, so a long period costs ``2\xb7K_m`` coefficients instead of ``m``
 seasonal states. Coefficients are frozen after ``fit``; forecasts run the regression from
 the context, feeding predicted values to the autoregressive lags. The phase ``t`` is the
 position in the context, which starts where the training vector started (the contract of
@@ -46,7 +47,7 @@ class HarmonicRegressionForecaster(ForecasterBase):
             if period <= 2 or 2 * count > period:
                 raise ConfigurationError(
                     f"Period {period} with {count} harmonics: requires period > 2 and "
-                    "2·harmonics <= period."
+                    "2\xb7harmonics <= period."
                 )
         if isinstance(ar_lags, bool) or not isinstance(ar_lags, int) or ar_lags < 0:
             raise ConfigurationError(f"ar_lags must be an integer >= 0; got {ar_lags!r}.")

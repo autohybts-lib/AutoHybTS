@@ -1,4 +1,4 @@
-"""Residual records, series and generation for the three sources (§7.2, ADR-0002)."""
+"""Residual records, series and generation for the three sources (\xa77.2, ADR-0002)."""
 
 from __future__ import annotations
 

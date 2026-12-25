@@ -1,4 +1,5 @@
-"""Notebook metadata follow one schema (plano de ensembles §10.3, documented in contributing.rst).
+"""Notebook metadata follow one schema (plano de ensembles \xa710.3, documented in \
+contributing.rst).
 
 ``metadata.autohybts`` holds what a reader and the test harness need: the public names
 the notebook calls (``requires``), whether it downloads (``network``) or runs for long
@@ -51,19 +52,19 @@ def test_metadata_schema(path: Path) -> None:
     assert meta["guide"]
     docs = ROOT / "documentation" / ("en" if english(path) else "")
     for page in meta["guide"]:
-        assert (docs / f"{page}.rst").is_file(), f"página inexistente: {page}"
+        assert (docs / f"{page}.rst").is_file(), f"p\xe1gina inexistente: {page}"
 
 
 @pytest.mark.parametrize("path", NOTEBOOKS, ids=IDS)
 def test_template_notebooks_open_with_a_title_and_end_with_a_reading(path: Path) -> None:
     content = notebook(path)
     if not content["metadata"]["autohybts"]["template"]:  # type: ignore[index]
-        pytest.skip("não declara o modelo de aula")
+        pytest.skip("n\xe3o declara o modelo de aula")
     cells = content["cells"]
     assert isinstance(cells, list)
     first = "".join(cells[0]["source"])
-    assert cells[0]["cell_type"] == "markdown", "abre sem título"
-    assert first.startswith("# "), "abre sem título"
+    assert cells[0]["cell_type"] == "markdown", "abre sem t\xedtulo"
+    assert first.startswith("# "), "abre sem t\xedtulo"
     headings = [
         line
         for cell in cells
@@ -71,9 +72,9 @@ def test_template_notebooks_open_with_a_title_and_end_with_a_reading(path: Path)
         for line in "".join(cell["source"]).splitlines()
         if line.startswith("## ")
     ]
-    assert headings, "sem seções"
+    assert headings, "sem se\xe7\xf5es"
     reading = "Reading" if english(path) else "Leitura"
-    assert reading in headings[-1], f"última seção não é a leitura: {headings[-1]!r}"
+    assert reading in headings[-1], f"\xfaltima se\xe7\xe3o n\xe3o \xe9 a leitura: {headings[-1]!r}"
 
 
 def test_new_notebook_skeleton_follows_the_schema(tmp_path: Path) -> None:

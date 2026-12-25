@@ -1,4 +1,4 @@
-"""Saving and loading finalized models (§34.7).
+"""Saving and loading finalized models (\xa734.7).
 
 An artifact is a directory with ``manifest.json`` (plain data, safe to read) and
 ``model.pkl`` (executable on load). ``load_model`` refuses to unpickle unless the caller

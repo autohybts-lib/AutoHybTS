@@ -1,4 +1,4 @@
-"""Sealed test, forecast origins and the frozen temporal plan (architecture §7.1, §30.1).
+"""Sealed test, forecast origins and the frozen temporal plan (architecture \xa77.1, \xa730.1).
 
 Layout of a series of length ``T`` with ``test_size`` sealed points::
 
@@ -464,7 +464,7 @@ def _require_int(name: str, value: object, *, minimum: int) -> None:
 
 @dataclass(frozen=True, slots=True)
 class TemporalCrossValidation:
-    """Rolling-origin cross-validation over the development history (§7.1).
+    """Rolling-origin cross-validation over the development history (\xa77.1).
 
     Unlike ``TemporalSplitter`` there is a single layer: every origin is used to score and
     compare models on the same units. Origins are anchored at the end of the history and

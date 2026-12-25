@@ -1,7 +1,8 @@
 """Residual multistage: corrections of corrections, up to ``MAX_STAGES``.
 
 Formal targets. Stage 0 is the base ``b``. For ``k >= 1`` the stage-``k`` model is
-``ŷ_k = ŷ_{k-1} + α · r̂_k`` and its corrector learns ``e_k(t) = y(t) - ŷ_{k-1}(t)``,
+``\u0177_k = \u0177_{k-1} + \u03b1 \xb7 r\u0302_k`` and its corrector learns ``e_k(t) = \
+y(t) - \u0177_{k-1}(t)``,
 the error of the *whole* stage ``k - 1`` model, produced inside the training vector by
 the configured residual source (out-of-fold by default). Because a residual hybrid is
 itself a base forecaster, stage ``k`` is a residual hybrid whose base is stage ``k - 1``:

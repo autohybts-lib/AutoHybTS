@@ -1,4 +1,4 @@
-"""Dataset providers: M4, M3 and Rdatasets (§32.1, phases D2–D3).
+"""Dataset providers: M4, M3 and Rdatasets (\xa732.1, phases D2\u2013D3).
 
 Each provider downloads through a ``CacheManager`` from its own approved domains and
 turns the source format into ``BenchmarkDataset``/``BenchmarkSeries``. Official test
@@ -126,7 +126,9 @@ class M4Provider:
 
     name: Final = "m4"
     domains: Final = frozenset({"raw.githubusercontent.com"})
-    license: Final = "Dados da competição M4 (Makridakis et al.); ver o repositório M4-methods"
+    license: Final = (
+        "Dados da competi\xe7\xe3o M4 (Makridakis et al.); ver o reposit\xf3rio M4-methods"
+    )
     version: Final = "Mcompetitions/M4-methods@master"
     subsets: Final = tuple(_M4_SUBSETS)
 
@@ -280,7 +282,7 @@ class M3Provider:
 
     name: Final = "m3"
     domains: Final = frozenset({"cran.r-project.org"})
-    license: Final = "GPL-3 (pacote R Mcomp); dados da competição M3 (IIF)"
+    license: Final = "GPL-3 (pacote R Mcomp); dados da competi\xe7\xe3o M3 (IIF)"
     version: Final = "Mcomp 2.8"
     subsets: Final = ("yearly", "quarterly", "monthly", "other")
 
@@ -438,7 +440,7 @@ def _scalar(value: Any) -> Any:
 
 
 def _decimal_year(value: Any, period: str) -> pd.Timestamp:
-    """``1990 + 3/12`` → April 1990; exact for fractions, rounded for floats."""
+    """``1990 + 3/12`` \u2192 April 1990; exact for fractions, rounded for floats."""
 
     point = (
         Fraction(value) if not isinstance(value, float) else Fraction(value).limit_denominator(12)
@@ -461,8 +463,8 @@ class RdatasetsProvider:
 
     name: Final = "rdatasets"
     domains: Final = frozenset({_RD_HOST})
-    license: Final = "Varia por pacote R de origem; consulte a documentação de cada dataset"
-    version: Final = "Rdatasets (índice atual)"
+    license: Final = "Varia por pacote R de origem; consulte a documenta\xe7\xe3o de cada dataset"
+    version: Final = "Rdatasets (\xedndice atual)"
 
     def index(self, cache: CacheManager, refresh: bool = False) -> pd.DataFrame:
         path = cache.fetch(

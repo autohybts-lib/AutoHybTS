@@ -15,12 +15,12 @@ __all__ = [
     "TrialStatus",
 ]
 
-# A: open multi-step forecast; B: rolling one-step with frozen parameters (§7.3-7.4).
+# A: open multi-step forecast; B: rolling one-step with frozen parameters (sec.7.3-7.4).
 ProtocolVariant: TypeAlias = Literal["A", "B"]
 
 TrialStatus: TypeAlias = Literal["PENDING", "RUNNING", "SUCCEEDED", "FAILED", "SKIPPED", "TIMEOUT"]
 
-# in_sample is allowed only as an explicitly labelled experimental source (§7.2).
+# in_sample is allowed only as an explicitly labelled experimental source (sec.7.2).
 ResidualSource: TypeAlias = Literal["in_sample", "historical_oof_1step", "historical_oof_multistep"]
 
 Profile: TypeAlias = Literal["quickstart", "standard", "research_strict", "exploratory"]

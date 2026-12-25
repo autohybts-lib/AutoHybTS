@@ -1,4 +1,4 @@
-"""Validation leaderboard (architecture §17.1).
+"""Validation leaderboard (architecture \xa717.1).
 
 This is a descriptive table, not the selection rule: the incremental selector decides
 the champion with paired comparisons. ``mean_rank`` follows ranking convention v1 (one

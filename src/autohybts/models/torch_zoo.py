@@ -8,7 +8,7 @@ imports PyTorch; ``import autohybts`` never does.
 * ``LSTMNet``: LSTM over the lags as a sequence; the last hidden state feeds a linear head.
 * ``TransformerNet``: Transformer encoder with learned positions and a causal mask.
 * ``MambaNet``: a compact Mamba-style selective state-space block (input-dependent
-  ``Δ``, ``B``, ``C``; causal depthwise convolution; gated output), written in plain
+  ``\u0394``, ``B``, ``C``; causal depthwise convolution; gated output), written in plain
   PyTorch with a sequential scan. It follows Gu and Dao (2023) but is not the optimized
   ``mamba-ssm`` package, which needs CUDA on Linux; for the short windows of lag models
   the plain scan is enough.
@@ -97,7 +97,7 @@ class _SelectiveSSM(nn.Module):
         self.inner, self.d_state = inner, d_state
         self.in_proj = nn.Linear(d_model, 2 * inner)
         self.conv = nn.Conv1d(inner, inner, conv, groups=inner, padding=conv - 1)
-        self.x_proj = nn.Linear(inner, 1 + 2 * d_state)  # Δ (scalar per step), B, C
+        self.x_proj = nn.Linear(inner, 1 + 2 * d_state)  # delta (scalar per step), B, C
         self.dt_proj = nn.Linear(1, inner)
         a = torch.arange(1, d_state + 1, dtype=torch.float32).repeat(inner, 1)
         self.a_log = nn.Parameter(torch.log(a))
@@ -113,9 +113,9 @@ class _SelectiveSSM(nn.Module):
         dt, b, c = torch.split(self.x_proj(x), [1, self.d_state, self.d_state], dim=-1)
         delta = nn.functional.softplus(self.dt_proj(dt))  # (batch, length, inner)
         a = -torch.exp(self.a_log)  # (inner, d_state)
-        # Selective scan, all steps at once: state_t = Σ_{s<=t} exp(L_t - L_s) · u_s with
+        # Selective scan, all steps at once: state_t = sum_{s<=t} exp(L_t - L_s) * u_s with
         # L the cumulative log-decay. Same result as the step-by-step recursion
-        # state_t = decay_t · state_{t-1} + u_t, but without a Python loop (one kernel
+        # state_t = decay_t * state_{t-1} + u_t, but without a Python loop (one kernel
         # launch per op instead of one per step, which matters on GPU). Every exponent is
         # <= 0, so it is stable; the causal mask keeps step t from seeing s > t.
         log_decay = delta[..., None] * a  # (batch, length, inner, d_state), <= 0

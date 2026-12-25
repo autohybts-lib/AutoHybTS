@@ -1,0 +1,596 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AutoHybTS 1.0.0rc7 | Python API</title>
+<style>body{max-width:56rem;margin:3rem auto;padding:0 1.5rem;color:#153248;
+font:17px/1.55 system-ui,sans-serif}pre,code{white-space:pre-wrap;overflow-wrap:anywhere;
+font:15px/1.55 monospace}code{display:block;background:#edf5f5;padding:1rem}
+h2{border-top:2px solid #33756e;padding-top:1em}a{color:#09625d}
+h3{margin-top:2rem}nav{display:flex;flex-wrap:wrap;gap:1em}</style>
+<h1 id="top">AutoHybTS 1.0.0rc7</h1>
+<p>Python API reference generated from the public classes, functions and method
+docstrings. See Section 5 of the article for executable examples.</p><nav>
+<a href="#AutoHybridExperiment">AutoHybridExperiment</a>
+<a href="#AutoHybridForecaster">AutoHybridForecaster</a>
+<a href="#ExperimentStore">ExperimentStore</a>
+<a href="#FinalizedForecaster">FinalizedForecaster</a>
+<a href="#PanelForecaster">PanelForecaster</a>
+<a href="#PanelFrame">PanelFrame</a>
+<a href="#load_model">load_model</a>
+<a href="#read_manifest">read_manifest</a>
+<a href="#save_model">save_model</a>
+</nav>
+<h2 id="AutoHybridExperiment">AutoHybridExperiment</h2>
+<code>AutoHybridExperiment(fh: &#x27;int&#x27; = 14, session_id: &#x27;int&#x27; = 42, fold: &#x27;int | str&#x27; = &#x27;auto&#x27;, fold_strategy: &#x27;str&#x27; = &#x27;expanding&#x27;, window_size: &#x27;int | None&#x27; = None, seasonal_period: &#x27;int | str | None&#x27; = None, test_size: &#x27;int | None&#x27; = None, profile: &#x27;Profile&#x27; = &#x27;standard&#x27;, variant: &#x27;ProtocolVariant&#x27; = &#x27;A&#x27;, budget: &#x27;BudgetPreset&#x27; = &#x27;small&#x27;, max_trials: &#x27;int | None&#x27; = None, max_wall_time_s: &#x27;float | None&#x27; = None, base_models: &#x27;Sequence[str] | None&#x27; = None, correctors: &#x27;Sequence[str] | None&#x27; = None, residual_windows: &#x27;Sequence[int] | None&#x27; = None, alphas: &#x27;Sequence[float] | None&#x27; = None, residual_sources: &#x27;Sequence[str] | None&#x27; = None, base_params: &#x27;Mapping[str, Sequence[Mapping[str, Any]]] | None&#x27; = None, corrector_params: &#x27;Mapping[str, Sequence[Mapping[str, Any]]] | None&#x27; = None, max_stages: &#x27;int&#x27; = 2, decomposition_methods: &#x27;Sequence[str] | None&#x27; = None, combination_weights: &#x27;Sequence[str]&#x27; = (&#x27;equal&#x27;, &#x27;inverse_mse&#x27;), ensemble_methods: &#x27;Sequence[str]&#x27; = (&#x27;equal&#x27;, &#x27;median&#x27;, &#x27;inverse_mse&#x27;, &#x27;nnls&#x27;), stage_params: &#x27;str&#x27; = &#x27;shared&#x27;, significance_alpha: &#x27;float | None&#x27; = None, differencing: &#x27;str | None&#x27; = None, differencing_test: &#x27;str&#x27; = &#x27;kpss&#x27;, seasonality_test: &#x27;str&#x27; = &#x27;friedman&#x27;, transform: &#x27;str | None&#x27; = None, outliers: &#x27;str | None&#x27; = None, missing: &#x27;str&#x27; = &#x27;reject&#x27;, exog_future: &#x27;Sequence[str]&#x27; = (), exog_lags: &#x27;Mapping[str, Sequence[int]] | None&#x27; = None, exog_selection: &#x27;str | Sequence[str] | None&#x27; = None, progress: &#x27;bool&#x27; = False, metrics: &#x27;Sequence[str]&#x27; = (&#x27;MASE&#x27;, &#x27;MAE&#x27;, &#x27;RMSE&#x27;, &#x27;sMAPE&#x27;), n_jobs: &#x27;int&#x27; = 1, registry: &#x27;ModelRegistry | None&#x27; = None, median_gain_threshold: &#x27;float&#x27; = 0.05, win_rate_threshold: &#x27;float&#x27; = 0.6, variability_threshold: &#x27;float | None&#x27; = None, min_coverage: &#x27;float&#x27; = 1.0, epsilon: &#x27;float&#x27; = 1e-12) -&gt; &#x27;None&#x27;</code>
+<pre>Automated comparison of standalone and residual hybrid forecasters.
+
+Args:
+    fh: forecast horizon (steps per origin, and default horizon of predictions).
+    session_id: seed of the whole experiment.
+    fold: origins in each validation layer (``V_search`` and ``V_select``).
+        ``&quot;auto&quot;`` (default) uses 7 when the history allows and otherwise the largest
+        number that fits, with a warning: the acceptance rule is calibrated for 7
+        units on one series; with fewer it accepts spurious structures
+        more often. An integer is used as given.
+    fold_strategy: ``&quot;expanding&quot;`` or ``&quot;rolling&quot;`` (needs ``window_size``).
+    window_size: training window length of each origin with ``fold_strategy=&quot;rolling&quot;``.
+    seasonal_period: ``None`` infers it from the frequency (daily: 7, monthly: 12 ...).
+        ``&quot;auto&quot;`` keeps that period for the metrics but tests the seasonality on the
+        training vector of the earliest validation origin (data every origin has
+        seen): when that vector has at least 6 cycles and shows no evidence of one,
+        the search uses period 1, so seasonal models and the STL are skipped; with
+        fewer cycles the period stays. ``seasonality_`` holds the test.
+    test_size: points sealed at the end of the series; ``None`` means ``fh``, ``0``
+        disables the sealed test (operational forecasting).
+    profile: ``&quot;quickstart&quot;`` (variability criterion off by default), ``&quot;standard&quot;``,
+        ``&quot;research_strict&quot;`` or ``&quot;exploratory&quot;``.
+    variant: forecasting protocol. ``&quot;A&quot;`` (default): each origin forecasts ``fh``
+        steps at once, and a corrector&#x27;s window is fed with its own predicted
+        residuals. ``&quot;B&quot;``: rolling one-step forecasts with frozen parameters; each
+        observation is revealed only after its forecast and its residual then enters
+        the corrector window. Bases that cannot take new observations without
+        refitting are skipped in B; ``&quot;dynamic&quot;`` selection exists only in B.
+    budget: search preset (``&quot;smoke&quot;``, ``&quot;small&quot;``, ``&quot;medium&quot;``, ``&quot;large&quot;``).
+    max_trials: overrides the preset&#x27;s total number of candidates.
+    max_wall_time_s: optional search deadline in seconds (``None``: none, the default).
+        Cooperative: no candidate starts after it, a running one finishes; candidates
+        kept out are ``STOPPED`` in the ledger. With a deadline the searched set can
+        change between machines; budgets by count are the reproducible ones.
+    base_models, correctors, residual_windows, alphas, residual_sources: search space
+        (``None`` keeps the default search space).
+    base_params: grid of each base in stage S0, by model name: a list of parameter
+        dicts, one candidate each (e.g. ``{&quot;knn&quot;: [{&quot;lags&quot;: 7}, {&quot;lags&quot;: 14}]}``). A
+        base without a grid uses its search defaults.
+    corrector_params: alternative settings of each corrector, tried in stage S3
+        (refinement) around the best residual structures; S2 uses each corrector&#x27;s
+        defaults.
+    max_stages: most correction stages tried when ``compare_models`` includes
+        ``&quot;multistage&quot;`` (2 or 3).
+    decomposition_methods: decompositions tried when ``compare_models`` includes
+        ``&quot;decomposition&quot;``; ``None`` means ``(&quot;ma&quot;, &quot;stl&quot;)`` in variant A and
+        ``(&quot;ma&quot;,)`` in variant B.
+    combination_weights: weightings tried when ``compare_models`` includes
+        ``&quot;combination&quot;``.
+    ensemble_methods: aggregations tried when ``compare_models`` includes
+        ``&quot;ensemble&quot;`` (``&quot;equal&quot;``, ``&quot;median&quot;``, ``&quot;trimmed_mean&quot;``,
+        ``&quot;inverse_mse&quot;``, ``&quot;nnls&quot;``): ensembles of the best base of each family, of
+        the two best residual structures and residual corrections of the equal-weight
+        ensemble. Off the default ``include``: see the calibration gate.
+    stage_params: ``&quot;shared&quot;`` (extra stages reuse window, alpha and source) or
+        ``&quot;per_stage&quot;`` (the search also varies the extra stage&#x27;s window and alpha).
+    significance_alpha: optional extra acceptance predicate: a one-sided paired
+        Wilcoxon test on ``V_select`` must give ``p &lt; significance_alpha`` (off by
+        default). It needs at least 5 paired units with different errors, all series
+        together, for ``0.05``: with 3 origins on one series it can never pass. It
+        controls each comparison, not the whole chain (see ``SelectionPolicy``).
+    differencing: ``&quot;auto&quot;`` makes every built-in lag model of the search choose its
+        differences on each origin&#x27;s training vector: one seasonal difference when the
+        seasonality test finds a strong cycle (period ``search_period_``), then ``d``
+        up to 2 by ``differencing_test``. ``None`` (default) keeps each model&#x27;s own
+        setting (no differencing), so candidate IDs do not change.
+    differencing_test: ``&quot;kpss&quot;`` (KPSS does not reject stationarity, as
+        ``auto.arima``) or ``&quot;adf&quot;`` (ADF rejects a unit root, as the replication
+        project).
+    seasonality_test: rule of ``seasonal_period=&quot;auto&quot;``: ``&quot;friedman&quot;`` (test by
+        position in the cycle, at least 6 cycles to drop the period) or ``&quot;strength&quot;``
+        (the replication project: a series that ADF finds stationary has no
+        seasonality; otherwise STL strength on the Box-Cox series above 0.5).
+    transform: ``&quot;boxcox&quot;`` or ``&quot;log&quot;`` makes every built-in lag model of the search
+        fit the transform on each origin&#x27;s training data and invert its forecasts;
+        ``None`` (default) leaves the target as observed (ADR-0009).
+    outliers: ``&quot;winsorize&quot;`` or ``&quot;interpolate&quot;`` treats points with robust z &gt; 4
+        (against a rolling median) in each origin&#x27;s training data only; forecast
+        contexts and metric targets stay as observed. ``None`` (default) keeps them.
+    missing: ``&quot;reject&quot;`` (default) refuses a series with missing values;
+        ``&quot;ffill&quot;`` fills each gap with the last observed value (causal: only the
+        past is used) and drops leading gaps. Filled points are scored as observed.
+    exog_future: exogenous columns of ``X`` known in advance (calendar, holidays,
+        planned prices): used at the forecast date itself. Every other column is
+        ``past`` and enters lagged by at least the steps forecast from one origin
+        (``max(fh, test_size)`` in variant A, 1 in variant B), so no value unknown at
+        the origin reaches a forecast (ADR-0011). Declaring an observed value, such as
+        the day&#x27;s temperature, as ``future`` makes the evaluation an oracle.
+    exog_lags: extra lags per exogenous column, e.g. ``{&quot;temperature&quot;: [7, 14]}``
+        (``past`` columns need lags &gt;= the minimum above).
+    exog_selection: how the exogenous features are chosen. ``None`` (default): every
+        column at its smallest causal lag. A method of
+        :mod:`autohybts.data.exog_selection` (``&quot;ccf&quot;``, ``&quot;granger&quot;``, ``&quot;lasso&quot;``,
+        ``&quot;stepwise_bic&quot;``, ``&quot;mutual_info&quot;``, ``&quot;vote&quot;``) or a list of them: each
+        chosen set is a candidate feature set. ``&quot;auto&quot;``: every method and the set
+        with all columns; the search tries them and the selection decides, under the
+        acceptance rule, whether any covariate enters. Methods run on the data before
+        the first ``V_select`` origin, as tuning does on ``V_search``; ``V_select``
+        and the sealed test never reach them (``exog_report()``).
+    progress: ``True`` shows tqdm progress bars for each search stage, the finalists on
+        ``V_select``, the choice of exogenous features and the outer folds of the nested
+        cross-validation (extra ``progress``). Reporting only: nothing evaluated changes.
+        Events also go to the ``logging`` logger ``&quot;autohybts&quot;`` either way.
+    metrics: evaluation metrics; the first one ranks and selects.
+    n_jobs: threads used to evaluate candidates in parallel.
+    registry: custom model registry (built-ins by default).
+    median_gain_threshold: minimum paired median gain, finite and nonnegative
+        (default 0.05). A protocol threshold, not a significance level.
+    win_rate_threshold: minimum share of strict wins, in [0, 1] (default 0.60).
+    variability_threshold: finite nonnegative correction variability threshold.
+        ``None`` inherits the profile: 0.05, or disabled in ``quickstart``.
+        An explicit number enables the criterion, including in ``quickstart``.
+    min_coverage: required valid-unit coverage in (0, 1]; ``research_strict``
+        requires 1.0. Lower coverage can change which units are compared.
+    epsilon: finite positive floor in the relative-gain denominator (default 1e-12).</pre>
+<h3 id="AutoHybridExperiment.characterize">AutoHybridExperiment.characterize</h3>
+<code>AutoHybridExperiment.characterize(self, series_id: &#x27;str | None&#x27; = None, periods: &#x27;Sequence[int] | None&#x27; = None) -&gt; &#x27;pd.DataFrame&#x27;</code>
+<pre>The replication project&#x27;s characterization of the development history.
+
+Per series: ADF and KPSS at ``d = 0, 1, 2``, the stationarity decision and ``d``
+(ADF: ``p &lt;= 0.05`` and statistic below the 5 % critical value), and, for
+non-stationary series, the strength of a robust STL on the Box-Cox series for
+each period in ``periods`` (default: the experiment&#x27;s period), the dominant
+period and the category (``stationary``, ``nonseasonal``, ``seasonal`` when the
+strength exceeds 0.5). Exploratory: never reads the sealed test.</pre>
+<h3 id="AutoHybridExperiment.compare_exog">AutoHybridExperiment.compare_exog</h3>
+<code>AutoHybridExperiment.compare_exog(self) -&gt; &#x27;ComparisonResult&#x27;</code>
+<pre>Best finalist with covariates against the best without, on the same ``V_select`` units.
+
+Reporting only (Wilcoxon and Diebold-Mariano in ``.tests()``, Holm-adjusted); the
+decision is the acceptance rule&#x27;s, in ``compare_models().decisions``. For the
+sealed test, finalize both and use ``compare_external``.</pre>
+<h3 id="AutoHybridExperiment.compare_external">AutoHybridExperiment.compare_external</h3>
+<code>AutoHybridExperiment.compare_external(self, models: &#x27;Sequence[str | CandidateSpec | ModelResult] | None&#x27; = None, reference: &#x27;int | str&#x27; = 0) -&gt; &#x27;ExternalComparison&#x27;</code>
+<pre>Terminal comparison on the sealed test, at most one evaluation per model.
+
+Each model is finalized (refit on the pre-test history) and evaluated once; a model
+already evaluated reuses its result. Report it; do not go back and change the
+configuration because of it, or the test becomes validation.</pre>
+<h3 id="AutoHybridExperiment.compare_models">AutoHybridExperiment.compare_models</h3>
+<code>AutoHybridExperiment.compare_models(self, include: &#x27;Sequence[str] | None&#x27; = None, sort: &#x27;str | None&#x27; = None) -&gt; &#x27;CompareResult&#x27;</code>
+<pre>Budgeted search on ``V_search``, then incremental selection on ``V_select``.
+
+``include`` picks the families: ``&quot;standalone&quot;`` (required: the initial champion
+is a single model), ``&quot;residual&quot;``, ``&quot;multistage&quot;`` (extra correction stages on
+the best residual structures; needs ``&quot;residual&quot;``), ``&quot;decomposition&quot;`` and
+``&quot;combination&quot;``, ``&quot;ensemble&quot;`` (ensembles of bases, of residual structures and
+corrected ensembles; ``ensemble_methods``) and, in variant B, ``&quot;dynamic&quot;``
+(dynamic selection of the corrector, ``dref`` and ``local``). ``&quot;exogenous&quot;``
+(models with the covariates of ``X``, and their residual corrections) challenges
+the univariate champion under the same acceptance rule. ``None`` means
+``(&quot;standalone&quot;, &quot;residual&quot;)``, plus ``&quot;exogenous&quot;`` when ``fit`` got ``X``.</pre>
+<h3 id="AutoHybridExperiment.create_combination">AutoHybridExperiment.create_combination</h3>
+<code>AutoHybridExperiment.create_combination(self, models: &#x27;Sequence[str]&#x27;, weights: &#x27;str&#x27; = &#x27;inverse_mse&#x27;) -&gt; &#x27;ModelResult&#x27;</code>
+<pre>Evaluate a fixed combination of base models (weights from the training only).</pre>
+<h3 id="AutoHybridExperiment.create_decomposition">AutoHybridExperiment.create_decomposition</h3>
+<code>AutoHybridExperiment.create_decomposition(self, base: &#x27;str&#x27;, corrector: &#x27;str&#x27;, method: &#x27;str&#x27; = &#x27;ma&#x27;, window: &#x27;int&#x27; = 7, ma_window: &#x27;int | None&#x27; = None, base_params: &#x27;dict[str, Any] | None&#x27; = None, corrector_params: &#x27;dict[str, Any] | None&#x27; = None) -&gt; &#x27;ModelResult&#x27;</code>
+<pre>Evaluate ``base`` on the smooth part plus ``corrector`` on the volatile part.
+
+``method=&quot;ma&quot;`` is a causal moving average (window by kurtosis on each training
+vector when ``ma_window`` is ``None``); ``&quot;stl&quot;`` is variant A only.</pre>
+<h3 id="AutoHybridExperiment.create_ensemble">AutoHybridExperiment.create_ensemble</h3>
+<code>AutoHybridExperiment.create_ensemble(self, models: &#x27;Sequence[str | CandidateSpec | ModelResult]&#x27;, method: &#x27;str&#x27; = &#x27;equal&#x27;, **options: &#x27;Any&#x27;) -&gt; &#x27;ModelResult&#x27;</code>
+<pre>Evaluate one ensemble of complete forecasters on every origin.
+
+``models`` are names (default parameters of this experiment), specs or
+``ModelResult`` — standalone models, hybrids or other ensembles. ``method`` is
+``&quot;equal&quot;``, ``&quot;median&quot;``, ``&quot;trimmed_mean&quot;`` (``trim=``), ``&quot;inverse_mse&quot;`` or
+``&quot;nnls&quot;`` (``shrinkage=`` towards equal weights); learned weights come from
+out-of-fold forecasts inside each origin&#x27;s training vector.</pre>
+<h3 id="AutoHybridExperiment.create_hybrid">AutoHybridExperiment.create_hybrid</h3>
+<code>AutoHybridExperiment.create_hybrid(self, base: &#x27;str | CandidateSpec | ModelResult&#x27;, corrector: &#x27;str&#x27;, window: &#x27;int&#x27; = 7, alpha: &#x27;float&#x27; = 1.0, residual_source: &#x27;str&#x27; = &#x27;historical_oof_1step&#x27;, base_params: &#x27;dict[str, Any] | None&#x27; = None, corrector_params: &#x27;dict[str, Any] | None&#x27; = None, extra_stages: &#x27;Sequence[str]&#x27; = (), stage_params: &#x27;Sequence[Mapping[str, Any]] | None&#x27; = None, combine_correctors: &#x27;Sequence[str]&#x27; = (), combination_weights: &#x27;str&#x27; = &#x27;inverse_mse&#x27;) -&gt; &#x27;ModelResult&#x27;</code>
+<pre>Evaluate one residual hybrid ``base + alpha * corrector`` on every origin.
+
+``extra_stages`` names correctors of further stages: each one corrects the
+residuals of the model before it (``residual_multistage``). By default the extra
+stages share ``window``, ``alpha`` and ``residual_source``; ``stage_params`` gives
+one dict per extra stage to change them (e.g. ``[{&quot;window_size&quot;: 28}]``).
+
+``combine_correctors`` instead averages ``corrector`` and these correctors with
+fixed ``combination_weights`` (``&quot;equal&quot;`` or ``&quot;inverse_mse&quot;``) as one correction.
+
+``base`` may also be a composed candidate (e.g. ``create_ensemble(...)``): the
+corrector then learns the out-of-fold residuals of that composition
+(``residual_composite``); stages and corrector combinations are for named bases.</pre>
+<h3 id="AutoHybridExperiment.create_model">AutoHybridExperiment.create_model</h3>
+<code>AutoHybridExperiment.create_model(self, name: &#x27;str&#x27;, exog: &#x27;bool&#x27; = False, **params: &#x27;Any&#x27;) -&gt; &#x27;ModelResult&#x27;</code>
+<pre>Evaluate one standalone model on every origin of both layers.
+
+``exog=True`` gives the model the experiment&#x27;s exogenous features (needs ``X`` in
+``fit`` and a model that accepts covariates).</pre>
+<h3 id="AutoHybridExperiment.cross_validate">AutoHybridExperiment.cross_validate</h3>
+<code>AutoHybridExperiment.cross_validate(self, models: &#x27;Sequence[str | CandidateSpec | ModelResult] | None&#x27; = None, folds: &#x27;int&#x27; = 5, fold_strategy: &#x27;str | None&#x27; = None, step: &#x27;int | None&#x27; = None, window_size: &#x27;int | None&#x27; = None, horizon: &#x27;int | None&#x27; = None, reference: &#x27;int | str&#x27; = 0) -&gt; &#x27;ComparisonResult&#x27;</code>
+<pre>Rolling-origin temporal cross-validation of several models on the same folds.
+
+Runs on the development history only (never the sealed test) with its own folds,
+independent of ``V_search``/``V_select``. ``models`` accepts names (default
+parameters of this experiment), specs or ``ModelResult``; by default the
+finalists of ``compare_models`` (champion first) or every configured base model.
+Use the result for reporting; selection keeps its own protocol.</pre>
+<h3 id="AutoHybridExperiment.data_profile">AutoHybridExperiment.data_profile</h3>
+<code>AutoHybridExperiment.data_profile(self) -&gt; &#x27;pd.DataFrame&#x27;</code>
+<pre>Data quality report of the development history (the sealed test is excluded).
+
+One column per series in a panel.</pre>
+<h3 id="AutoHybridExperiment.decompose">AutoHybridExperiment.decompose</h3>
+<code>AutoHybridExperiment.decompose(self, method: &#x27;str&#x27; = &#x27;stl&#x27;, series_id: &#x27;str | None&#x27; = None, period: &#x27;int | None&#x27; = None) -&gt; &#x27;pd.DataFrame&#x27;</code>
+<pre>Trend, seasonal and remainder of the development history, indexed by date.
+
+``method=&quot;stl&quot;`` is a robust STL (statsmodels); ``&quot;classical&quot;`` the centred moving
+average with mean seasonal indices (numpy; the trend is ``NaN`` at the edges).
+Exploratory: the ``decomposition`` strategy recomputes its own decomposition on
+each origin&#x27;s training data.</pre>
+<h3 id="AutoHybridExperiment.evaluate_external">AutoHybridExperiment.evaluate_external</h3>
+<code>AutoHybridExperiment.evaluate_external(self, model: &#x27;FinalizedForecaster | PanelForecaster&#x27;, y_test: &#x27;pd.Series | SeriesFrame | None&#x27; = None) -&gt; &#x27;ExternalResult&#x27;</code>
+<pre>Terminal evaluation, once per finalized model; the result never reaches the search.
+
+Without ``y_test`` the sealed test of this experiment is used. An explicit
+``y_test`` (e.g. an official benchmark test) must start right after the model&#x27;s
+training cutoff.</pre>
+<h3 id="AutoHybridExperiment.exog_report">AutoHybridExperiment.exog_report</h3>
+<code>AutoHybridExperiment.exog_report(self) -&gt; &#x27;pd.DataFrame&#x27;</code>
+<pre>How the exogenous features were chosen: one row per method and candidate feature.
+
+Columns: ``method``, ``column``, ``lag``, ``feature``, ``score``, ``p_value`` (when
+the method has one) and ``selected``. Computed in ``fit`` on the training vector
+before the first ``V_select`` origin.</pre>
+<h3 id="AutoHybridExperiment.export_evidence">AutoHybridExperiment.export_evidence</h3>
+<code>AutoHybridExperiment.export_evidence(self, path: &#x27;str | Path&#x27;, plots: &#x27;Sequence[str]&#x27; = (), *, external: &#x27;Sequence[ExternalResult]&#x27; = (), nested: &#x27;NestedCVResult | None&#x27; = None, figure_formats: &#x27;Sequence[str]&#x27; = (&#x27;png&#x27;,), include_predictions: &#x27;bool&#x27; = False) -&gt; &#x27;EvidenceBundle&#x27;</code>
+<pre>Tables, decisions, splits and manifest of the last ``compare_models``.
+
+``external`` and ``nested`` are caller-supplied, already computed results;
+exporting never evaluates or refits a model. External predictions and actuals
+require ``include_predictions=True``. ``figure_formats`` accepts png/pdf/svg.</pre>
+<h3 id="AutoHybridExperiment.finalize_model">AutoHybridExperiment.finalize_model</h3>
+<code>AutoHybridExperiment.finalize_model(self, candidate: &#x27;CandidateSpec | ModelResult&#x27;) -&gt; &#x27;FinalizedForecaster | PanelForecaster&#x27;</code>
+<pre>Refit the frozen candidate on the history before the sealed test.
+
+In a panel each series is refitted with the configuration the selection chose for
+it for a selected finalist, including a standalone reference, and a
+``PanelForecaster`` is returned.</pre>
+<h3 id="AutoHybridExperiment.fit">AutoHybridExperiment.fit</h3>
+<code>AutoHybridExperiment.fit(self, y: &#x27;pd.Series | SeriesFrame | PanelFrame | Mapping[str, pd.Series] | pd.DataFrame&#x27;, X: &#x27;pd.DataFrame | None&#x27; = None, *, series_col: &#x27;str | None&#x27; = None, date_col: &#x27;str | None&#x27; = None, target: &#x27;str | None&#x27; = None) -&gt; &#x27;AutoHybridExperiment&#x27;</code>
+<pre>Validate ``y``, seal the test segment and freeze the temporal plan.
+
+``y`` is one series (``pd.Series`` or ``SeriesFrame``) or a panel: a ``PanelFrame``,
+a mapping ``series_id -&gt; pd.Series`` or a long ``DataFrame`` with ``series_col``,
+``date_col`` and ``target`` named explicitly. In a panel every series keeps its
+own sealed test, origins and MASE scale; candidates are compared on all of them.
+
+``X`` (optional) holds exogenous covariates indexed by date: every date of ``y``
+(sealed test included) and, for ``future`` columns, later dates to forecast beyond
+the data. In a panel, ``X`` is a mapping ``series_id -&gt; DataFrame`` or a long
+``DataFrame`` with the same ``series_col`` and ``date_col`` as ``y``; every series
+needs the same columns. Their kinds and lags follow ``exog_future`` and
+``exog_lags``.</pre>
+<h3 id="AutoHybridExperiment.from_snapshot">AutoHybridExperiment.from_snapshot</h3>
+<code>AutoHybridExperiment.from_snapshot(snapshot: &#x27;dict[str, Any]&#x27;) -&gt; &#x27;AutoHybridExperiment&#x27;</code>
+<pre>Rebuild an experiment with the parameters recorded in a ``CompareResult`` snapshot.</pre>
+<h3 id="AutoHybridExperiment.get_metrics">AutoHybridExperiment.get_metrics</h3>
+<code>AutoHybridExperiment.get_metrics(self, candidate: &#x27;CandidateSpec | ModelResult | None&#x27; = None) -&gt; &#x27;pd.DataFrame&#x27;</code>
+<pre>Per-origin metrics of ``candidate``, or a per-layer summary of everything evaluated.</pre>
+<h3 id="AutoHybridExperiment.get_standalone_reference">AutoHybridExperiment.get_standalone_reference</h3>
+<code>AutoHybridExperiment.get_standalone_reference(self, rule: &#x27;str&#x27; = &#x27;initial_champion&#x27;) -&gt; &#x27;CandidateSpec&#x27;</code>
+<pre>Return a standalone reference from the last comparison, without accessing test data.
+
+Args:
+    rule: ``initial_champion`` returns the chain&#x27;s initial standalone, ranked
+        on search with sufficient selection coverage. ``lowest_select_error``
+        chooses the non-exogenous standalone finalist with the lowest finite
+        selection error and sufficient coverage; candidate ID breaks ties.
+
+The returned candidate can be finalized. In a panel its per-series configurations
+are preserved, as for the final champion.</pre>
+<h3 id="AutoHybridExperiment.models">AutoHybridExperiment.models</h3>
+<code>AutoHybridExperiment.models(self) -&gt; &#x27;pd.DataFrame&#x27;</code>
+<pre>Catalog of base models and correctors, with families and capabilities.</pre>
+<h3 id="AutoHybridExperiment.nested_cross_validate">AutoHybridExperiment.nested_cross_validate</h3>
+<code>AutoHybridExperiment.nested_cross_validate(self, outer_folds: &#x27;int&#x27; = 3, baselines: &#x27;Sequence[str]&#x27; = (&#x27;naive&#x27;, &#x27;seasonal_naive&#x27;), budget: &#x27;BudgetPreset | None&#x27; = None, include: &#x27;Sequence[str] | None&#x27; = None, standalone_reference: &#x27;str&#x27; = &#x27;initial_champion&#x27;) -&gt; &#x27;NestedCVResult&#x27;</code>
+<pre>Estimate how the whole automated procedure generalizes.
+
+For each outer origin (the last ``outer_folds`` blocks of ``fh`` points of the
+development history), a fresh experiment with these parameters searches and selects
+using only the history before that origin; its champion is refitted there and
+scored on the next block, side by side with fixed ``baselines`` and with
+``best_standalone``: an inner standalone reference chosen without the outer
+block. ``standalone_reference=&quot;initial_champion&quot;`` keeps the chain&#x27;s initial
+champion (the compatible default); ``&quot;lowest_select_error&quot;`` chooses the
+non-exogenous standalone finalist with the lowest valid inner selection error.
+The folds table records ``standalone_reference_rule`` and candidate IDs.
+
+Variant A forecasts the outer block at once. Variant B reveals each observation
+only after its one-step forecast; all fitted parameters stay frozen. The same
+information protocol applies to the champion, standalone reference and baselines.
+
+``include`` are the families of the inner ``compare_models``; ``None`` repeats the
+ones of this experiment&#x27;s last ``compare_models`` (the procedure being estimated),
+or its default when it has not run. ``result.cost`` has the work done per outer
+fold (candidates, units, seconds), so the procedure&#x27;s cost can be reconstructed.
+
+In a panel every series is cut at its own outer origin, the inner experiment runs
+on the whole truncated panel and the folds table has one row per fold and series;
+the summary averages over all of them. Each finalist&#x27;s per-series configuration
+is preserved when refitting the inner standalone reference.</pre>
+<h3 id="AutoHybridExperiment.outlier_report">AutoHybridExperiment.outlier_report</h3>
+<code>AutoHybridExperiment.outlier_report(self, series_id: &#x27;str | None&#x27; = None, *, types: &#x27;tuple[str, ...]&#x27; = (&#x27;AO&#x27;, &#x27;LS&#x27;, &#x27;TC&#x27;), threshold: &#x27;float&#x27; = 4.0, decay: &#x27;float&#x27; = 0.7, max_events: &#x27;int&#x27; = 10) -&gt; &#x27;pd.DataFrame&#x27;</code>
+<pre>Optional exploratory AO/LS/TC screening, excluding the sealed test.
+
+Returns candidate events and recommendations for review. Calling this method
+never modifies data or enables treatment in model search. Scores use OLS
+trend/seasonal controls, not ARIMA-adjusted significance tests. For model
+selection, detection and any chosen treatment must be fitted per training fold.</pre>
+<h3 id="AutoHybridExperiment.plot_characterization">AutoHybridExperiment.plot_characterization</h3>
+<code>AutoHybridExperiment.plot_characterization(self, periods: &#x27;Sequence[int] | None&#x27; = None) -&gt; &#x27;PlotArtifact&#x27;</code>
+<pre>ADF statistic against seasonal strength for every series (see ``characterize``).</pre>
+<h3 id="AutoHybridExperiment.plot_data">AutoHybridExperiment.plot_data</h3>
+<code>AutoHybridExperiment.plot_data(self, plot: &#x27;str&#x27; = &#x27;series&#x27;, series_id: &#x27;str | None&#x27; = None) -&gt; &#x27;PlotArtifact&#x27;</code>
+<pre>A plot of the development history (never the sealed test).
+
+``series``, ``acf``, ``seasonality`` (mean by position), ``distribution``,
+``stationarity`` (the series at d = 0, 1, 2 with ADF/KPSS p-values and the ADF
+choice), ``acf_pacf`` (at that order) or ``decomposition`` (robust STL of the
+Box-Cox series at the experiment&#x27;s period).</pre>
+<h3 id="AutoHybridExperiment.plot_model">AutoHybridExperiment.plot_model</h3>
+<code>AutoHybridExperiment.plot_model(self, candidate: &#x27;CandidateSpec | ModelResult&#x27;, plot: &#x27;str&#x27; = &#x27;cv_forecasts&#x27;, series_id: &#x27;str | None&#x27; = None) -&gt; &#x27;PlotArtifact&#x27;</code>
+<pre>Validation diagnostics of a candidate; never uses the sealed test.
+
+In a panel the forecast plots show one series (``series_id``, default the first).</pre>
+<h3 id="AutoHybridExperiment.predict_model">AutoHybridExperiment.predict_model</h3>
+<code>AutoHybridExperiment.predict_model(self, model: &#x27;FinalizedForecaster | PanelForecaster&#x27;, fh: &#x27;int | None&#x27; = None, X_future: &#x27;pd.DataFrame | None&#x27; = None) -&gt; &#x27;PredictResult&#x27;</code>
+<pre>Forecast from the end of the model&#x27;s training history; never refits.
+
+A model with exogenous ``future`` columns takes their values for the horizon from
+``X_future`` or, when omitted, from the ``X`` given to ``fit``.</pre>
+<h3 id="AutoHybridExperiment.register_model">AutoHybridExperiment.register_model</h3>
+<code>AutoHybridExperiment.register_model(self, name: &#x27;str&#x27;, factory: &#x27;Callable[[Mapping[str, Any]], Any] | Any&#x27;, *, kind: &#x27;str&#x27; = &#x27;base&#x27;, family: &#x27;str&#x27; = &#x27;deep&#x27;, requires: &#x27;Mapping[str, str] | None&#x27; = None, version: &#x27;str&#x27; = &#x27;1&#x27;, capabilities: &#x27;Capabilities | None&#x27; = None, description: &#x27;str&#x27; = &#x27;&#x27;, default_params: &#x27;Mapping[str, Any] | None&#x27; = None, tuning_space: &#x27;Mapping[str, Any] | None&#x27; = None, replace: &#x27;bool&#x27; = False) -&gt; &#x27;AutoHybridExperiment&#x27;</code>
+<pre>Add a model built outside AutoHybTS (PyTorch, TensorFlow, any library).
+
+``factory`` receives a parameter mapping and returns a fresh, unfitted model:
+``torch_model(...)``/``keras_model(...)`` from ``autohybts.models``, or any
+callable returning a ``BaseForecaster`` (``kind=&quot;base&quot;``) or a
+``ResidualCorrector`` (``kind=&quot;corrector&quot;``). A model *instance* is also accepted
+and cloned for every trial. Afterwards the name works everywhere: ``create_model``,
+``base_models``/``correctors`` of the search, hybrids, ``tune_model``.
+
+``requires`` (e.g. ``{&quot;torch&quot;: &quot;&gt;=2.2&quot;}``) is checked when the model is built; a
+missing or older library makes the trial ``SKIPPED``. ``version`` names the
+registration and enters every trial key: change it when the model code changes.
+Can be called before or after ``fit``; returns the experiment for chaining.</pre>
+<h3 id="AutoHybridExperiment.residual_diagnostics">AutoHybridExperiment.residual_diagnostics</h3>
+<code>AutoHybridExperiment.residual_diagnostics(self, base: &#x27;str&#x27;, series_id: &#x27;str | None&#x27; = None, lags: &#x27;Sequence[int] | None&#x27; = None, **params: &#x27;Any&#x27;) -&gt; &#x27;pd.DataFrame&#x27;</code>
+<pre>Ljung-Box test of a base model&#x27;s one-step out-of-sample residuals.
+
+The base is fitted on the first part of the development history and forecasts the
+rest one step at a time with frozen parameters, as the ``historical_oof_1step``
+residuals that correctors learn from. Autocorrelation left in these residuals
+(small p-values) is room for a residual corrector. Default lags: ``min(10, n/5)``
+and twice the seasonal period. Never reads the sealed test.</pre>
+<h3 id="AutoHybridExperiment.seasonality_report">AutoHybridExperiment.seasonality_report</h3>
+<code>AutoHybridExperiment.seasonality_report(self, series_id: &#x27;str | None&#x27; = None, periods: &#x27;Sequence[int] | None&#x27; = None) -&gt; &#x27;pd.DataFrame&#x27;</code>
+<pre>Seasonality evidence on the development history (never the sealed test).
+
+One row per candidate period (default: the experiment&#x27;s period): number of cycles,
+strength ``F_s`` of the classical decomposition, autocorrelation of the detrended
+series at the period, Kruskal-Wallis p-value by position in the cycle, the rule&#x27;s
+decision and the suggested number of seasonal differences. Exploratory: the
+search decides inside the training data (see ``seasonal_period=&quot;auto&quot;``).</pre>
+<h3 id="AutoHybridExperiment.splits">AutoHybridExperiment.splits</h3>
+<code>AutoHybridExperiment.splits</code>
+<pre>Origins of ``V_search`` and ``V_select`` (the sealed test is not listed).</pre>
+<h3 id="AutoHybridExperiment.stationarity_report">AutoHybridExperiment.stationarity_report</h3>
+<code>AutoHybridExperiment.stationarity_report(self, series_id: &#x27;str | None&#x27; = None, max_d: &#x27;int&#x27; = 2) -&gt; &#x27;pd.DataFrame&#x27;</code>
+<pre>ADF and KPSS at ``d = 0..max_d`` on the development history, with their consensus.
+
+One row per series and order: statistics, p-values, each rule&#x27;s decision and
+``consensus`` (both say stationary). The smallest passing order of each rule is in
+the table&#x27;s ``attrs`` (``d_adf``, ``d_kpss``, ``d_consensus``) for one series, and
+in the columns of the same name for a panel. Exploratory: never reads the sealed
+test.</pre>
+<h3 id="AutoHybridExperiment.tune_model">AutoHybridExperiment.tune_model</h3>
+<code>AutoHybridExperiment.tune_model(self, model: &#x27;str | CandidateSpec | ModelResult&#x27;, n_trials: &#x27;int&#x27; = 20, search_space: &#x27;Mapping[str, Distribution | Sequence[Any]] | None&#x27; = None, sampler: &#x27;str&#x27; = &#x27;auto&#x27;, return_tuner: &#x27;bool&#x27; = False) -&gt; &#x27;ModelResult | tuple[ModelResult, TuningResult]&#x27;</code>
+<pre>Tune the parameters of the model&#x27;s base on ``V_search`` only.
+
+``search_space`` maps parameter names (dotted for nested ones, e.g.
+``&quot;estimator_params.C&quot;``) to a ``Distribution``, a ``(low, high)`` pair (integers
+give an integer range) or a list of choices; ``None`` uses the built-in space of
+the base. ``sampler`` is ``&quot;auto&quot;`` (Optuna if installed, else seeded random
+search), ``&quot;optuna&quot;`` or ``&quot;random&quot;``. The tuned candidate is then evaluated on
+both layers like ``create_model``: its ``V_select`` score was never seen by the
+tuner. ``return_tuner=True`` also returns every trial.</pre>
+<a href="#top">Contents</a>
+<h2 id="AutoHybridForecaster">AutoHybridForecaster</h2>
+<code>AutoHybridForecaster(**params: &#x27;Any&#x27;) -&gt; &#x27;None&#x27;</code>
+<pre>Experiment, selection and finalization in one call, for operational forecasting.
+
+Args:
+    **params: any parameter of ``AutoHybridExperiment`` (``fh``, ``budget``,
+        ``variant`` …); ``test_size`` defaults to 0 here, so the whole series is used
+        and nothing is sealed. The fitted experiment, the comparison and the
+        finalized model stay in ``experiment_``, ``compare_`` and ``model_``.</pre>
+<a href="#top">Contents</a>
+<h2 id="ExperimentStore">ExperimentStore</h2>
+<code>ExperimentStore(path: &#x27;str | Path&#x27;) -&gt; &#x27;None&#x27;</code>
+<pre>Experiments, evaluations and finalized models in one SQLite file.
+
+The file and its tables are created on the first write. ``log`` records an experiment
+as a run; ``query`` runs SQL on a read-only connection and returns a ``DataFrame``.
+
+Args:
+    path: SQLite file (created if needed on the first ``log``).</pre>
+<h3 id="ExperimentStore.covariates">ExperimentStore.covariates</h3>
+<code>ExperimentStore.covariates(self, series_id: &#x27;str&#x27;, start: &#x27;str | pd.Timestamp | None&#x27; = None, end: &#x27;str | pd.Timestamp | None&#x27; = None) -&gt; &#x27;pd.DataFrame&#x27;</code>
+<pre>Recorded covariates of ``series_id`` as a ``DataFrame`` (dates × columns).
+
+``start`` and ``end`` bound the dates (inclusive); the result is ready for
+``update_state(..., X_new=...)`` or ``predict(..., X_future=...)``.</pre>
+<h3 id="ExperimentStore.delete_run">ExperimentStore.delete_run</h3>
+<code>ExperimentStore.delete_run(self, run_id: &#x27;str&#x27;) -&gt; &#x27;None&#x27;</code>
+<pre>Remove every row of ``run_id``.</pre>
+<h3 id="ExperimentStore.load">ExperimentStore.load</h3>
+<code>ExperimentStore.load(self, name: &#x27;str&#x27;, stage: &#x27;str&#x27; = &#x27;production&#x27;, *, trusted: &#x27;bool&#x27; = False, signing_key: &#x27;bytes | None&#x27; = None) -&gt; &#x27;FinalizedForecaster&#x27;</code>
+<pre>Load the model of ``name`` in ``stage`` with ``load_model``.
+
+The payload must match the SHA-256 recorded at registration. Like that hash, the
+database sits next to the artifacts, so it catches corruption, not tampering:
+pass ``signing_key`` for artifacts saved with one.</pre>
+<h3 id="ExperimentStore.log">ExperimentStore.log</h3>
+<code>ExperimentStore.log(self, experiment: &#x27;AutoHybridExperiment&#x27;, *, name: &#x27;str&#x27; = &#x27;run&#x27;, tags: &#x27;Mapping[str, Any] | None&#x27; = None, models: &#x27;Sequence[FinalizedForecaster | PanelForecaster]&#x27; = (), values: &#x27;bool&#x27; = False) -&gt; &#x27;str&#x27;</code>
+<pre>Record ``experiment`` as a run and return its ``run_id``.
+
+Everything the experiment has computed so far is written: series identity (no
+values), splits, evaluated candidates with per-layer and per-origin metrics and,
+after ``compare_models``, the search ledger, the selection decisions and the
+champion. ``models`` adds finalized models; external evaluations already made are
+written as metrics and, with ``values=True``, as predictions with observations.
+
+The ``run_id`` depends on the experiment&#x27;s settings, data, temporal plan and
+``name``: logging the same experiment again replaces its rows (for instance after
+``evaluate_external``) instead of duplicating them.</pre>
+<h3 id="ExperimentStore.log_actuals">ExperimentStore.log_actuals</h3>
+<code>ExperimentStore.log_actuals(self, series_id: &#x27;str&#x27;, actuals: &#x27;pd.Series&#x27;) -&gt; &#x27;int&#x27;</code>
+<pre>Record observed values of ``series_id`` (indexed by timestamp); returns the count.
+
+A value logged again for the same timestamp replaces the previous one.</pre>
+<h3 id="ExperimentStore.log_covariates">ExperimentStore.log_covariates</h3>
+<code>ExperimentStore.log_covariates(self, series_id: &#x27;str&#x27;, covariates: &#x27;pd.DataFrame&#x27;) -&gt; &#x27;int&#x27;</code>
+<pre>Record exogenous values of ``series_id`` by date and column; returns the count.
+
+``covariates`` is indexed by date with one column per covariate (missing cells are
+skipped). A value logged again for the same date and column replaces the previous
+one, e.g. a weather forecast later replaced by the observed value.</pre>
+<h3 id="ExperimentStore.log_forecasts">ExperimentStore.log_forecasts</h3>
+<code>ExperimentStore.log_forecasts(self, model_id: &#x27;str&#x27;, forecasts: &#x27;pd.DataFrame&#x27;) -&gt; &#x27;int&#x27;</code>
+<pre>Record forecasts of a registered model made in production; returns the row count.
+
+``forecasts`` has ``y_pred`` and a ``timestamp`` column or index; ``origin``,
+``horizon`` (default 1) and ``series_id`` (default: the model&#x27;s series) are optional,
+as in the tables of ``predict_model`` and ``ForecastStream.log()``.</pre>
+<h3 id="ExperimentStore.monitor">ExperimentStore.monitor</h3>
+<code>ExperimentStore.monitor(self, model_id: &#x27;str&#x27;, *, window: &#x27;int&#x27; = 30, threshold: &#x27;float&#x27; = 1.5, horizon: &#x27;int&#x27; = 1) -&gt; &#x27;pd.DataFrame&#x27;</code>
+<pre>Live error of a registered model: rolling MAE against its ``reference_mae``.
+
+One row per forecast (of ``horizon``) whose observation has arrived, with the
+absolute error, the MAE over the last ``window`` such forecasts, the ratio to the
+reference and ``alert``: a full window whose MAE exceeds ``threshold`` times the
+reference. Without a reference, ``ratio`` is empty and ``alert`` is false.</pre>
+<h3 id="ExperimentStore.promote">ExperimentStore.promote</h3>
+<code>ExperimentStore.promote(self, model_id: &#x27;str&#x27;, stage: &#x27;str&#x27; = &#x27;production&#x27;, reason: &#x27;str&#x27; = &#x27;&#x27;) -&gt; &#x27;None&#x27;</code>
+<pre>Move a registered model to ``stage``; a new production model archives the old one.
+
+Every change is kept in ``stage_history`` with its ``reason``.</pre>
+<h3 id="ExperimentStore.query">ExperimentStore.query</h3>
+<code>ExperimentStore.query(self, sql: &#x27;str&#x27;, params: &#x27;Sequence[Any] | Mapping[str, Any]&#x27; = ()) -&gt; &#x27;pd.DataFrame&#x27;</code>
+<pre>Run ``sql`` on a read-only connection and return the result as a ``DataFrame``.
+
+Pass values through ``params`` (``?`` or ``:name`` placeholders), never by
+formatting them into the SQL text.</pre>
+<h3 id="ExperimentStore.register_model">ExperimentStore.register_model</h3>
+<code>ExperimentStore.register_model(self, model: &#x27;FinalizedForecaster&#x27;, path: &#x27;str | Path&#x27;, *, name: &#x27;str&#x27;, run_id: &#x27;str | None&#x27; = None, reference_mae: &#x27;float | None&#x27; = None) -&gt; &#x27;str&#x27;</code>
+<pre>Register a model saved with ``save_model`` under ``name``, as a ``candidate``.
+
+The registry keeps the artifact&#x27;s path and the payload SHA-256 read from its
+manifest, never the model itself. ``reference_mae`` is the error the model is
+expected to keep in production (for instance the MAE of ``evaluate_external``);
+``monitor`` compares the live error with it. Registering again keeps the stage.</pre>
+<h3 id="ExperimentStore.registry">ExperimentStore.registry</h3>
+<code>ExperimentStore.registry(self, name: &#x27;str | None&#x27; = None) -&gt; &#x27;pd.DataFrame&#x27;</code>
+<pre>Registered models (all, or those of ``name``), newest first.</pre>
+<h3 id="ExperimentStore.runs">ExperimentStore.runs</h3>
+<code>ExperimentStore.runs(self) -&gt; &#x27;pd.DataFrame&#x27;</code>
+<pre>One row per run, newest first, without the JSON columns.</pre>
+<h3 id="ExperimentStore.tables">ExperimentStore.tables</h3>
+<code>ExperimentStore.tables(self) -&gt; &#x27;list[str]&#x27;</code>
+<pre>Names of the tables of the store&#x27;s schema.</pre>
+<a href="#top">Contents</a>
+<h2 id="FinalizedForecaster">FinalizedForecaster</h2>
+<code>FinalizedForecaster(spec: &#x27;CandidateSpec&#x27;, model: &#x27;BaseForecaster&#x27;, history: &#x27;SeriesFrame&#x27;, seed: &#x27;int | None&#x27;, manifest: &#x27;Mapping[str, Any]&#x27; = &lt;factory&gt;, n_trained: &#x27;int | None&#x27; = None, exog: &#x27;ExogState | None&#x27; = None) -&gt; None</code>
+<pre>Structure and hyper-parameters frozen at selection; coefficients refitted on ``history``.
+
+Holds the history it was fitted on because forecasting needs it (lags, filter state,
+residual windows). Forecasts start right after ``training_cutoff``.
+
+With exogenous features (ADR-0011) ``exog`` keeps the covariates up to the last
+observation; ``predict`` takes the values of ``future`` columns for the horizon
+(``X_future``) and ``update_state`` the covariates of the new dates (``X_new``).</pre>
+<h3 id="FinalizedForecaster.context">FinalizedForecaster.context</h3>
+<code>FinalizedForecaster.context(self, horizon: &#x27;int&#x27; = 0, X_future: &#x27;pd.DataFrame | None&#x27; = None) -&gt; &#x27;TemporalContext&#x27;</code>
+<pre>What the model sees at its last observation; with exogenous features, their rows
+up to ``horizon`` dates ahead (``future`` columns from ``X_future``).</pre>
+<h3 id="FinalizedForecaster.last_observation">FinalizedForecaster.last_observation</h3>
+<code>FinalizedForecaster.last_observation</code>
+<pre>Last observation known to the model (fit or later updates); forecasts start after it.</pre>
+<h3 id="FinalizedForecaster.model_id">FinalizedForecaster.model_id</h3>
+<code>FinalizedForecaster.model_id</code>
+<pre>Identity of this fitted artifact: spec, data and seed.</pre>
+<h3 id="FinalizedForecaster.predict">FinalizedForecaster.predict</h3>
+<code>FinalizedForecaster.predict(self, fh: &#x27;int&#x27;, X_future: &#x27;pd.DataFrame | None&#x27; = None) -&gt; &#x27;pd.DataFrame&#x27;</code>
+<pre>``fh`` steps after the last observation, indexed by date; no refit happens here.
+
+A model with exogenous ``future`` columns needs their values for the ``fh`` dates in
+``X_future``; ``past`` columns come from the history.</pre>
+<h3 id="FinalizedForecaster.stream">FinalizedForecaster.stream</h3>
+<code>FinalizedForecaster.stream(self) -&gt; &#x27;ForecastStream&#x27;</code>
+<pre>Rolling one-step forecasting with observations arriving one at a time (variant B).</pre>
+<h3 id="FinalizedForecaster.training_cutoff">FinalizedForecaster.training_cutoff</h3>
+<code>FinalizedForecaster.training_cutoff</code>
+<pre>Last observation the parameters were fitted on.</pre>
+<h3 id="FinalizedForecaster.update_state">FinalizedForecaster.update_state</h3>
+<code>FinalizedForecaster.update_state(self, observations: &#x27;pd.Series | SeriesFrame&#x27;, *, refit: &#x27;bool&#x27; = False, X_new: &#x27;pd.DataFrame | None&#x27; = None) -&gt; &#x27;FinalizedForecaster&#x27;</code>
+<pre>Same fitted model, longer history: new observations change the state, not the fit.
+
+Returns a new object; ``refit=True`` is refused because re-estimating parameters is
+a separate, explicit operation (``finalize_model`` on the longer series). A model
+with exogenous features takes the covariates of the new dates in ``X_new``.</pre>
+<a href="#top">Contents</a>
+<h2 id="PanelForecaster">PanelForecaster</h2>
+<code>PanelForecaster(models: &#x27;Mapping[str, FinalizedForecaster]&#x27;, spec: &#x27;CandidateSpec&#x27;, manifest: &#x27;Mapping[str, Any]&#x27; = &lt;factory&gt;) -&gt; None</code>
+<pre>One finalized model per series; each series keeps its own configuration and cutoff.</pre>
+<h3 id="PanelForecaster.predict">PanelForecaster.predict</h3>
+<code>PanelForecaster.predict(self, fh: &#x27;int&#x27;, X_future: &#x27;Mapping[str, pd.DataFrame] | None&#x27; = None) -&gt; &#x27;pd.DataFrame&#x27;</code>
+<pre>``fh`` steps after each series&#x27; last observation, stacked by series.
+
+``X_future`` maps each series to the covariates of its horizon, for members with
+exogenous ``future`` columns.</pre>
+<a href="#top">Contents</a>
+<h2 id="PanelFrame">PanelFrame</h2>
+<code>PanelFrame(series: &#x27;Mapping[str, SeriesFrame]&#x27;) -&gt; None</code>
+<pre>Ordered collection of ``SeriesFrame`` with unique ids and one frequency.</pre>
+<h3 id="PanelFrame.from_dict">PanelFrame.from_dict</h3>
+<code>PanelFrame.from_dict(data: &#x27;Mapping[str, pd.Series]&#x27;, frequency: &#x27;str | None&#x27; = None) -&gt; &#x27;PanelFrame&#x27;</code>
+<pre>One ``pd.Series`` (indexed by date) per series id.</pre>
+<h3 id="PanelFrame.from_long">PanelFrame.from_long</h3>
+<code>PanelFrame.from_long(data: &#x27;pd.DataFrame&#x27;, *, series_col: &#x27;str&#x27;, date_col: &#x27;str&#x27;, target: &#x27;str&#x27;, frequency: &#x27;str | None&#x27; = None) -&gt; &#x27;PanelFrame&#x27;</code>
+<pre>Long table with one row per (series, date); columns are named explicitly.</pre>
+<a href="#top">Contents</a>
+<h2 id="load_model">load_model</h2>
+<code>load_model(path: &#x27;str | Path&#x27;, *, trusted: &#x27;bool&#x27; = False, sha256: &#x27;str | None&#x27; = None, signing_key: &#x27;bytes | None&#x27; = None) -&gt; &#x27;FinalizedForecaster | PanelForecaster&#x27;</code>
+<pre>Load a finalized model; requires ``trusted=True`` because unpickling runs code.
+
+``sha256`` pins the payload hash and ``signing_key`` requires the HMAC written by
+``save_model``; both are checked before anything is unpickled.</pre>
+<a href="#top">Contents</a>
+<h2 id="read_manifest">read_manifest</h2>
+<code>read_manifest(path: &#x27;str | Path&#x27;) -&gt; &#x27;dict[str, Any]&#x27;</code>
+<pre>Inspect an artifact without executing anything.</pre>
+<a href="#top">Contents</a>
+<h2 id="save_model">save_model</h2>
+<code>save_model(model: &#x27;FinalizedForecaster | PanelForecaster&#x27;, path: &#x27;str | Path&#x27;, *, signing_key: &#x27;bytes | None&#x27; = None) -&gt; &#x27;Path&#x27;</code>
+<pre>Write ``model`` to the directory ``path`` (created if needed); returns the directory.
+
+With ``signing_key`` (a secret kept outside the artifact), the manifest also records an
+HMAC-SHA256 of the payload that ``load_model(..., signing_key=...)`` requires.</pre>
+<a href="#top">Contents</a></html>

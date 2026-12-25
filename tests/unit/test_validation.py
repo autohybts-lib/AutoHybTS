@@ -1,4 +1,4 @@
-"""T02 and §34.5: invalid series fail loudly and are never repaired silently."""
+"""T02 and \xa734.5: invalid series fail loudly and are never repaired silently."""
 
 from __future__ import annotations
 

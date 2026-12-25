@@ -1,4 +1,4 @@
-"""Variant A engine: open multi-step forecast from an origin (§7.3, §13.2).
+"""Variant A engine: open multi-step forecast from an origin (\xa77.3, \xa713.2).
 
 The recursion itself lives in the forecaster (for hybrids, in
 ``residuals.recursive.recursive_correction``); this engine turns a fitted model and a

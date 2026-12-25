@@ -1,4 +1,4 @@
-"""Variant B: rolling one-step forecasts with frozen parameters (§7.4, §13.3).
+"""Variant B: rolling one-step forecasts with frozen parameters (\xa77.4, \xa713.3).
 
 At each origin the model forecasts one step from the observations available so far;
 only then is the actual value revealed and appended. Nothing is refitted: models

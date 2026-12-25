@@ -1,4 +1,4 @@
-"""Residual corrector contract (§5.2) and scikit-learn correctors (§8.1)."""
+"""Residual corrector contract (\xa75.2) and scikit-learn correctors (\xa78.1)."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ from autohybts.exceptions import ConfigurationError, DataValidationError
 __all__ = ["CORRECTOR_ESTIMATORS", "ResidualCorrector", "SklearnCorrector"]
 
 FEATURE_ORDERS: Final = ("chronological", "lag")
-# linear, knn and mlp are the protocol presets (§8.1); the others are opt-in correctors
+# linear, knn and mlp are the protocol presets (sec.8.1); the others are opt-in correctors
 # (plano de ensembles F1b/F1c).
 CORRECTOR_ESTIMATORS: Final = (
     "linear",
@@ -60,7 +60,7 @@ class SklearnCorrector(Parametrized):
     """scikit-learn regressor on residual windows, standardized by the training residuals.
 
     Regularization is set through ``estimator_params`` (e.g. ``{"alpha": 1e-3}`` for the
-    MLP's L2 penalty); keep correctors small on short series (§30.2).
+    MLP's L2 penalty); keep correctors small on short series (\xa730.2).
 
     ``scale=True`` uses one mean and spread (those of the target residuals) for windows and
     targets; ``scale="columns"`` standardizes each window position and the target

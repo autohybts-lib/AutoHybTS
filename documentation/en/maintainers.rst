@@ -54,9 +54,9 @@ Local checklist
    pytest -m network --run-network
    sphinx-build -W documentation documentation/_build/html
    sphinx-build -W documentation/en documentation/_build/html-en
-   python -m build --outdir dist/1.0.0rc6
-   python -m twine check dist/1.0.0rc6/*
-   python tools/check_release.py --tag v1.0.0rc6 --dist dist/1.0.0rc6
+   python -m build --outdir dist/1.0.0rc7
+   python -m twine check dist/1.0.0rc7/*
+   python tools/check_release.py --tag v1.0.0rc7 --dist dist/1.0.0rc7
 
 After installing the wheel in a clean environment without extras, run
 ``python tools/smoke_wheel.py`` using that environment's Python. CI also validates

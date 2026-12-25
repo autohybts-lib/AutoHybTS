@@ -1,4 +1,4 @@
-"""Coverage: which expected evaluation units a candidate actually scored (§9.1)."""
+"""Coverage: which expected evaluation units a candidate actually scored (\xa79.1)."""
 
 from __future__ import annotations
 

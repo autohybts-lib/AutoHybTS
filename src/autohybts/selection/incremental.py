@@ -1,4 +1,4 @@
-"""Incremental guarded selection on V_select (§9.4, §13.4, §30.1).
+"""Incremental guarded selection on V_select (\xa79.4, \xa713.4, \xa730.1).
 
 1. Finalists: for each family, the best structure found on ``V_search`` (ranking
    convention v1). They are re-evaluated on ``V_select``; the search never saw those
@@ -345,7 +345,7 @@ def decide(
     policy: SelectionPolicy,
     metric: str,
 ) -> SelectionDecision:
-    """Accept ``challenger`` only if every enabled predicate passes (§9.3); never by default."""
+    """Accept ``challenger`` only if every enabled predicate passes (\xa79.3); never by default."""
 
     reasons: list[str] = []
     expected = list(champion.unit_ids)

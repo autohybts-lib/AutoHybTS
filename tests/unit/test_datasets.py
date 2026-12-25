@@ -1,4 +1,4 @@
-"""Dataset catalogue offline (D01–D08, D10, D11): cache, integrity, providers, fixtures.
+"""Dataset catalogue offline (D01\u2013D08, D10, D11): cache, integrity, providers, fixtures.
 
 A stub opener serves fixture files by URL, so nothing touches the network.
 """

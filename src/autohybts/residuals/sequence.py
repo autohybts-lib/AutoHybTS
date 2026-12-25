@@ -1,4 +1,4 @@
-"""Residual sequence correctors (plano de ensembles §4.2, F1e).
+"""Residual sequence correctors (plano de ensembles \xa74.2, F1e).
 
 A window corrector (``ResidualCorrector``) regresses the next residual on a window of past
 residuals and is iterated step by step. A *sequence* corrector is a time-series model of

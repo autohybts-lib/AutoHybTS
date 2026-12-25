@@ -162,7 +162,7 @@ def _pareto(data: pd.DataFrame, metric: str, x: Axis, source: str) -> object:
         ax.set_xlabel("complexity (models fitted in the structure)")
         ax.set_xticks(sorted(data["complexity"].unique()))
     ax.set_ylabel(f"mean {metric} ({source})")
-    ax.set_title(f"Pareto front: error × {'cost' if x == 'cost' else 'complexity'}", fontsize=10)
+    ax.set_title(f"Pareto front: error \xd7 {'cost' if x == 'cost' else 'complexity'}", fontsize=10)
     ax.legend(fontsize=7, loc="best")
     return figure
 
