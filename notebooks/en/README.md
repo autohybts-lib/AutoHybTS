@@ -59,22 +59,10 @@ The groups follow the tutorial table of the library's article. All use the `stat
 
 ## How to run
 
-For rc7, install from the repository root with `python -m pip install ".[stats,notebook]"`. For the paper use [the JSS runner](../../replication/jss/README.md).
-
-To use the tutorials with the candidate published on PyPI:
-
-```bash
-python -m pip install "autohybts[stats,notebook]==1.0.0rc6"
-```
-
-Notebooks 05, 10, 12 and 15 require the extras listed in the table. See the
-[installation guide](../../documentation/en/installation.rst) for other extras.
-To develop and run tests from a local clone:
-
-```bash
-.venv/Scripts/python -m pip install -e ".[dev,stats,notebook]"
-```
-
-In VS Code, open the notebook and select the `.venv` kernel. Run the notebooks from this folder (`notebooks/en`); notebook 15 needs the environment with the `nixtla-stats` extra.
+Follow the [installation guide](../../documentation/en/installation.rst) and add
+`notebook` to the extras. Notebooks 05, 10, 12 and 15 also require the extras
+listed in the table. In VS Code, select the kernel for the same environment.
+Run the notebooks from this folder (`notebooks/en`).
+Notebook 15 requires `nixtla-stats`.
 
 A change to a tutorial goes into both languages; `tests/contracts/test_docs_translation.py` checks that every Portuguese notebook has an English copy with the same metadata. The rules (sections, metadata, execution and outputs) are in `documentation/en/contributing.rst`.

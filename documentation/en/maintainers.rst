@@ -9,14 +9,7 @@ configuration. Contributors of code or documentation find what they need in
 Publishing and installing the candidate
 ---------------------------------------
 
-Install the published version directly from PyPI:
-
-.. code-block:: bash
-
-   python -m pip install "autohybts[stats,plot]==1.0.0rc6"
-
-The :doc:`installation` guide covers the core, extras, notebooks and the GitHub
-development option.
+See :doc:`installation` for the installation command.
 
 Manual publication from GitHub Actions
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -50,8 +43,7 @@ validation without publication, dispatch ``ci`` with ``release-checks=true``.
 
 Each version uploaded to PyPI is immutable, including the README embedded in its
 metadata. Changes to the GitHub README and Read the Docs appear on PyPI only in
-the next published version. ``1.0.0rc6`` includes this update; later changes require
-another version. Do not re-upload an already published version.
+the next published version. Do not re-upload an already published version.
 
 Local checklist
 ---------------

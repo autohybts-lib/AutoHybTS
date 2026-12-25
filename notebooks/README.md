@@ -59,23 +59,9 @@ Os grupos seguem a tabela de tutoriais do artigo da biblioteca. Todos usam os ex
 
 ## Como executar
 
-Para a rc7, execute `python -m pip install ".[stats,notebook]"` na raiz. Para o artigo, use [o roteiro da JSS](../replication/jss/README.md).
-
-Para usar os tutoriais com a candidata publicada no PyPI:
-
-```bash
-python -m pip install "autohybts[stats,notebook]==1.0.0rc6"
-```
-
-Os notebooks 05, 10, 12 e 15 requerem os extras indicados na tabela. Consulte o
-[guia de instalação](../documentation/installation.rst) para instalar outros extras.
-Para desenvolver e executar os testes a partir de um clone local:
-
-```bash
-.venv/Scripts/python -m pip install -e ".[dev,stats,notebook]"
-```
-
-No VS Code, abra o notebook e selecione o kernel do `.venv`.
+Siga o [guia de instalação](../documentation/installation.rst) e acrescente
+`notebook` aos extras. Os notebooks 05, 10, 12 e 15 também requerem os extras
+indicados na tabela. No VS Code, selecione o kernel do mesmo ambiente.
 
 ## Estado
 

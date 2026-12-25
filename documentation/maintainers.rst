@@ -8,14 +8,7 @@ Quem contribui com código ou documentação encontra o necessário em :doc:`con
 Publicação e instalação da candidata
 ------------------------------------
 
-Instale a versão publicada diretamente pelo PyPI:
-
-.. code-block:: bash
-
-   python -m pip install "autohybts[stats,plot]==1.0.0rc6"
-
-O guia :doc:`installation` traz instalação do núcleo, extras, notebooks e a opção
-de desenvolvimento pelo GitHub.
+O comando de instalação está no guia de :doc:`installation`.
 
 Publicação manual pelo GitHub Actions
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -49,8 +42,7 @@ validar sem publicar, execute ``ci`` manualmente com ``release-checks=true``.
 
 Cada versão enviada ao PyPI é imutável, incluindo o README incorporado aos
 metadados. Mudanças no README do GitHub e no Read the Docs aparecem no PyPI apenas
-na próxima versão publicada. A ``1.0.0rc6`` incorpora essa atualização; alterações
-posteriores exigem outra versão. Não reenvie uma versão já publicada.
+na próxima versão publicada. Não reenvie uma versão já publicada.
 
 Checklist local
 ---------------

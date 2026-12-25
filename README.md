@@ -18,34 +18,16 @@ A interface é inspirada no [PyCaret](https://pycaret.org) — um experimento, m
 
 > **Candidata deste código-fonte — 1.0.0rc7.** A API funciona para uma série ou um painel de séries, nas variantes A (multipasso) e B (rolling de um passo com parâmetros congelados). Esta é uma pré-versão para validação; a `1.0.0` estável depende da conferência final e do estudo em séries reais. Veja as [notas e a política de compatibilidade](https://autohybts.readthedocs.io/pt-br/latest/releasing.html).
 
-## Reprodução do artigo da JSS com a rc7
+## Instalação
 
-Em um ambiente virtual com Python 3.12, execute na raiz desta versão:
-
-```bash
-python -m pip install -r replication/jss/requirements.txt .
-python replication/jss/replicate.py
-```
-
-O [roteiro de reprodução](replication/jss/README.md) compara as saídas com as da rc6, incluindo os nove erros quadráticos médios da Tabela 5 antes do arredondamento. Cada execução grava os resultados em uma pasta temporária exclusiva. A [referência da API](replication/jss/API.html) pode ser aberta localmente. O diretório de trabalho dos experimentos antigos continua disponível em `replication/`.
-
-## Instalação da rc6 pelo PyPI
-
-Requer Python 3.11 ou mais novo.
-
-Instale pelo PyPI com os modelos estatísticos e gráficos usados nos exemplos:
+Use Python 3.11 ou superior. Com o ambiente virtual ativo, execute o comando abaixo.
 
 ```bash
-python -m pip install "autohybts[stats,plot]==1.0.0rc6"
+pip install -U "autohybts[stats,plot]"
 ```
 
-A versão está fixada porque `1.0.0rc6` é uma candidata. Para instalar apenas o núcleo,
-use `python -m pip install "autohybts==1.0.0rc6"`. A instalação pelo PyPI não requer Git.
-
-Para usar modelos próprios em PyTorch ou TensorFlow, acrescente os extras `torch` e/ou
-`tensorflow` (ex.: `autohybts[stats,plot,torch]==1.0.0rc6`). Para notebooks, use o extra
-`notebook`. Veja o [guia de instalação](https://autohybts.readthedocs.io/pt-br/latest/installation.html) para Jupyter,
-extras e instalação de desenvolvimento.
+O comando instala ou atualiza o AutoHybTS pelo PyPI com os modelos estatísticos e os gráficos.
+Consulte o [guia de instalação](https://autohybts.readthedocs.io/pt-br/latest/installation.html) para escolher outros extras.
 
 ## Início rápido
 
@@ -187,6 +169,8 @@ valores ausentes: trate-os antes do `fit`.
 
 - Documentação: <https://autohybts.readthedocs.io/>
 - Tutoriais em notebook, salvos com as saídas: [`notebooks/`](https://github.com/autohybts-lib/AutoHybTS/tree/main/notebooks)
+- [Reprodução dos exemplos e resultados](replication/jss/README.md)
+- [Referência da API para consulta offline](replication/jss/API.html)
 
 Para configurar a publicação no Read the Docs, veja
 [`Publicação no Read the Docs`](https://autohybts.readthedocs.io/pt-br/latest/maintainers.html).
