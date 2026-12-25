@@ -18,13 +18,25 @@ Install the published version directly from PyPI:
 The :doc:`installation` guide covers the core, extras, notebooks and the GitHub
 development option.
 
-The canonical ``release.yml`` workflow runs for ``v*`` tags, both RC and stable.
-It verifies the tag/version match, runs the reusable CI with all release checks
-(including tutorials and downloads), and only then builds and checks distributions.
-Uploading to PyPI requires approval of the ``pypi`` environment. No parallel workflow
-publishes tags and there is no automatic TestPyPI upload.
+Manual publication from GitHub Actions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Before the next tag, update the PyPI Trusted Publisher to match:
+1. Once the version change is on ``main``, open **Actions → release → Run workflow**.
+2. Select ``main`` and enter the exact tag, including the leading ``v``.
+   For version ``1.0.0rc7``, enter ``v1.0.0rc7``. This starts a real publication.
+3. Wait for the full CI run, including tutorials and downloads. The workflow
+   verifies the wheel and source archive, then creates the tag at the tested
+   commit. It stops if the branch has advanced or the tag already exists.
+4. Review the deployment to ``pypi`` as described below. If only the upload
+   fails, check PyPI before retrying the failed job in the same run.
+   Do not move the tag or upload an existing version again.
+
+Pushing a ``v*`` tag directly still starts the same ``release.yml`` workflow.
+Choose one entry point per version. The manual route needs permission to
+create tags and the environment must allow deployments from ``main``.
+Keep the environment review rules in place.
+
+Check the PyPI Trusted Publisher settings before publishing:
 
 * project: ``autohybts``;
 * owner and repository: ``autohybts-lib/AutoHybTS``;
@@ -74,6 +86,11 @@ References: `GitHub reusable workflows
 
 Publishing on Read the Docs
 ---------------------------
+
+The ``latest`` pages follow the default branch independently of PyPI. After
+merging, compare the most recent build commit in both projects with ``main``.
+If a build is missing, check the integration and run **Build version** for
+``latest`` in each affected project. Check the version in the page title.
 
 The language configured in the dashboard sets the URL segment (``pt-br`` or ``en``),
 but does not select the folder that Sphinx builds. Set the language and build

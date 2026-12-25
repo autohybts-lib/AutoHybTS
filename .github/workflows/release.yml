@@ -1,8 +1,14 @@
 # Register a Trusted Publisher for release.yml and environment pypi.
-# Both RC and stable tags publish to PyPI after validation and environment approval.
+# Both entry points share validation, artifacts and the protected PyPI job.
 name: release
 
 on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Exact tag to create from main and publish (for example v1.0.0rc7)"
+        required: true
+        type: string
   push:
     tags: ["v*"]
 
@@ -10,15 +16,21 @@ permissions:
   contents: read
 
 concurrency:
-  group: publish-${{ github.ref }}
+  group: publish-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   version:
     runs-on: ubuntu-latest
     outputs:
+      tag: ${{ steps.check.outputs.tag }}
       prerelease: ${{ steps.check.outputs.prerelease }}
     steps:
+      - name: Require main for manual publication
+        if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Select main under Run workflow."
+          exit 1
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -27,7 +39,11 @@ jobs:
           python-version: "3.12"
       - name: Check the release tag
         id: check
-        run: python tools/check_release.py --tag "$GITHUB_REF_NAME" --github-output "$GITHUB_OUTPUT"
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          python tools/check_release.py --tag "$TAG" --github-output "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
   validate:
     needs: version
@@ -49,15 +65,41 @@ jobs:
       - run: python -m build
       - run: python -m twine check dist/*
       - name: Check distribution names and versions
-        run: python tools/check_release.py --tag "$GITHUB_REF_NAME" --dist dist
+        env:
+          TAG: ${{ needs.version.outputs.tag }}
+        run: python tools/check_release.py --tag "$TAG" --dist dist
       - uses: actions/upload-artifact@v4
         with:
           name: release-dist
           path: dist/
           if-no-files-found: error
 
-  pypi:
+  tag:
+    if: github.event_name == 'workflow_dispatch'
     needs: [version, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # GITHUB_TOKEN does not start a second push workflow. Publish in this run.
+      - name: Tag the validated commit without moving existing tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$main_sha" != "$GITHUB_SHA" ]]; then
+            echo "::error::main changed during validation. Start a new run."
+            exit 1
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA"
+
+  pypi:
+    needs: [version, build, tag]
+    if: >-
+      !cancelled() && needs.build.result == 'success' &&
+      (github.event_name == 'push' || needs.tag.result == 'success')
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
