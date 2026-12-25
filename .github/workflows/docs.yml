@@ -1,0 +1,45 @@
+name: Publish documentation
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    secrets:
+      RTD_PT_HOOK:
+        required: false
+      RTD_EN_HOOK:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    name: Read the Docs (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency:
+      group: publish-docs-${{ matrix.language }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [pt-br, en]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check that main still points to the tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo "::error::This run is out of date. Run again on main."
+            exit 1
+          fi
+      - name: Publish latest and verify the public version
+        env:
+          LANGUAGE_CODE: ${{ matrix.language }}
+          RTD_HOOK: ${{ secrets[format('RTD_{0}_HOOK', matrix.language == 'en' && 'EN' || 'PT')] }}
+        run: python3 -I .github/scripts/publish_docs.py
