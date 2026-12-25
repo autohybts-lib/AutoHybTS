@@ -91,7 +91,7 @@ class ResidualSeries:
         return tuple(sorted({record.source for record in self.records}))
 
     def to_frame(self) -> pd.DataFrame:
-        """Provenance audit table (§17.2)."""
+        """Provenance audit table (\xa717.2)."""
 
         return pd.DataFrame(
             [

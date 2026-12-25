@@ -120,7 +120,7 @@ _SEASONALITY: Final = {
     "Y": 1,
     "A": 1,
 }
-# Experiment lifecycle (§9.5): which verbs are allowed in which state.
+# Experiment lifecycle (sec.9.5): which verbs are allowed in which state.
 _STATES: Final = ("CREATED", "VALIDATED", "SELECTED")
 LAYERS: Final[tuple[Layer, Layer]] = ("search", "select")
 
@@ -754,7 +754,7 @@ class AutoHybridExperiment(Parametrized):
         """Evaluate one ensemble of complete forecasters on every origin.
 
         ``models`` are names (default parameters of this experiment), specs or
-        ``ModelResult`` — standalone models, hybrids or other ensembles. ``method`` is
+        ``ModelResult`` \u2014 standalone models, hybrids or other ensembles. ``method`` is
         ``"equal"``, ``"median"``, ``"trimmed_mean"`` (``trim=``), ``"inverse_mse"`` or
         ``"nnls"`` (``shrinkage=`` towards equal weights); learned weights come from
         out-of-fold forecasts inside each origin's training vector.
@@ -2186,7 +2186,7 @@ class AutoHybridExperiment(Parametrized):
         search_protocol: dict[str, object],
         champion: CandidateSpec,
     ) -> dict[str, Any]:
-        """What must stay fixed to reproduce the selection (§27)."""
+        """What must stay fixed to reproduce the selection (\xa727)."""
 
         return {
             "schema": "selection-snapshot/1",
@@ -2258,7 +2258,9 @@ class AutoHybridExperiment(Parametrized):
     def _public_params(self) -> dict[str, Any]:
         params = self.get_params()
         if params.pop("registry") is not None:
-            params["registry"] = "custom (não reproduzível pelo snapshot)"  # enters run_id: keep
+            params["registry"] = (
+                "custom (n\xe3o reproduz\xedvel pelo snapshot)"  # enters run_id: keep
+            )
         for key in (
             "base_models",
             "correctors",
@@ -2320,7 +2322,7 @@ class AutoHybridExperiment(Parametrized):
             (best(without), best(with_exog)),
             metric,
             self._series(None),
-            "V_select: without × with exogenous",
+            "V_select: without \xd7 with exogenous",
             reference=0,
             max_lag=max(0, math.ceil(self.fh / self._splitter.effective_step) - 1),
         )

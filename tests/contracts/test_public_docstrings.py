@@ -26,4 +26,4 @@ def documented(cls: type) -> set[str]:
 def test_every_constructor_parameter_is_documented(cls: type) -> None:
     parameters = [p for p in inspect.signature(cls.__init__).parameters if p != "self"]
     missing = [p for p in parameters if p not in documented(cls)]
-    assert not missing, f"{cls.__name__}: parâmetros sem documentação em Args: {missing}"
+    assert not missing, f"{cls.__name__}: par\xe2metros sem documenta\xe7\xe3o em Args: {missing}"

@@ -1,4 +1,4 @@
-"""Search space and candidate generation per stage (§8.1, §8.2).
+"""Search space and candidate generation per stage (\xa78.1, \xa78.2).
 
 Generators return proposals in a deterministic priority order. A proposal that the
 registry's capabilities rule out carries a ``skip_reason`` and is never evaluated.
@@ -61,7 +61,7 @@ _LAG_MODELS: Final = frozenset(
 DYNAMIC_NEIGHBORS: Final = (10, 5, 20)
 DYNAMIC_LAGS: Final = (7, 14)
 LOCAL_ALPHAS: Final = (1.0, 0.1)
-# Ensembles of the search start small (plano de ensembles §7.4: K = 2, 3 before more).
+# Ensembles of the search start small (plano de ensembles sec.7.4: K = 2, 3 before more).
 ENSEMBLE_SIZE: Final = 3
 _WEIGHTED: Final = ("equal", "inverse_mse", "nnls")
 

@@ -1,4 +1,4 @@
-"""Example and benchmark datasets (§32).
+"""Example and benchmark datasets (\xa732).
 
 Offline synthetic series, and M4, M3 and Rdatasets downloaded on request into a local
 cache with integrity checks. Nothing is downloaded on import.

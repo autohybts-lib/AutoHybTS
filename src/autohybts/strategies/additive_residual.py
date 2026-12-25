@@ -1,4 +1,5 @@
-"""Additive residual hybrid ``ŷ = b + α · r̂`` (architecture §7.3, §10, §13.2).
+"""Additive residual hybrid ``\u0177 = b + \u03b1 \xb7 r\u0302`` (architecture \xa77.3, \
+\xa710, \xa713.2).
 
 The hybrid is itself a ``BaseForecaster``. ``fit`` fits the base on the training vector,
 generates residuals from that same vector only, and fits the corrector on residual
@@ -112,7 +113,7 @@ class ResidualHybridForecaster(ForecasterBase):
         except (InsufficientHistoryError, UnsupportedCapabilityError) as error:
             if self.residual_settings.on_failure != "fallback_to_base":
                 raise
-            # Operational fallback (§16): serve the base forecast and say why.
+            # Operational fallback (sec.16): serve the base forecast and say why.
             self.corrector_ = None
             self.correction_std_ratio_ = float("nan")
             self.fallback_reason_ = f"{type(error).__name__}: {error}"
@@ -157,7 +158,8 @@ class ResidualHybridForecaster(ForecasterBase):
     def predict_components(
         self, horizon: int, history: FloatArray, exog: FloatArray | None = None
     ) -> tuple[FloatArray, FloatArray]:
-        """Base path ``b`` and correction ``r̂`` (zeros under fallback); ``ŷ = b + α · r̂``.
+        """Base path ``b`` and correction ``r\u0302`` (zeros under fallback); ``\u0177 = b \
++ \u03b1 \xb7 r\u0302``.
 
         ``exog`` holds the exogenous rows of ``history`` and of the next ``horizon`` dates
         when the base was fitted with exogenous features.

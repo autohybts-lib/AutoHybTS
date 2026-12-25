@@ -1,16 +1,16 @@
 """Ensembles of complete forecasters.
 
-``ŷ = agg(ŷ_1, ..., ŷ_K)`` over components that may themselves be hybrids or other
+``\u0177 = agg(\u0177_1, ..., \u0177_K)`` over components that may themselves be hybrids or other
 compositions:
 
 * ``equal``: mean, weights ``1/K``.
 * ``median``: per-step median of the component forecasts.
-* ``trimmed_mean``: per step, drop the ``max(1, round(trim · K))`` lowest and highest
+* ``trimmed_mean``: per step, drop the ``max(1, round(trim \xb7 K))`` lowest and highest
   forecasts and average the rest.
-* ``inverse_mse``: ``w_k ∝ 1 / MSE_k`` of one-step out-of-fold errors.
+* ``inverse_mse``: ``w_k \u221d 1 / MSE_k`` of one-step out-of-fold errors.
 * ``nnls``: non-negative least squares of the target on the out-of-fold forecasts,
   normalized to sum 1 and shrunk towards equal weights,
-  ``w = (1 − shrinkage) · w_nnls + shrinkage / K`` (few out-of-fold rows make free
+  ``w = (1 \u2212 shrinkage) \xb7 w_nnls + shrinkage / K`` (few out-of-fold rows make free
   weights unstable: the forecast combination puzzle).
 
 Out-of-fold forecasts come from ``historical_oof_1step`` inside the training vector: each

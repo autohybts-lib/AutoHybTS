@@ -1,4 +1,4 @@
-"""Environment and provenance recorded with every artifact (§17.3)."""
+"""Environment and provenance recorded with every artifact (\xa717.3)."""
 
 from __future__ import annotations
 

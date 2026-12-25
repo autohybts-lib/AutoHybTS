@@ -1,6 +1,15 @@
 Versão 1 e publicação
 =====================
 
+1.0.0rc7 — reprodução do artigo e documentação local
+----------------------------------------------------------------------
+
+Os modelos, os orçamentos de busca e as regras de aceitação foram mantidos.
+O roteiro da JSS confere as 16 saídas e as tabelas numéricas com os resultados
+da rc6. Cada execução verifica as entradas e cria um diretório exclusivo.
+A distribuição inclui os arquivos Python em ASCII, os programas de reprodução
+e a referência em HTML. Os comandos estão em :doc:`installation`.
+
 1.0.0rc6: estruturas do artigo, série de Zhang e mensagens em inglês, 22 de dezembro de 2026
 --------------------------------------------------------------------------------------------
 

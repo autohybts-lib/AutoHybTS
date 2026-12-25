@@ -1,4 +1,4 @@
-"""Cache of candidate evaluations (§8.4).
+"""Cache of candidate evaluations (\xa78.4).
 
 The key covers everything that can change an evaluation: candidate, plan fingerprint
 (data and splits), layer, evaluation protocol (metrics, seasonal period, residual

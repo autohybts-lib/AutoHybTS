@@ -1,4 +1,4 @@
-"""Target transforms fitted per fold on training data only, with causal inversion (§34.5).
+"""Target transforms fitted per fold on training data only, with causal inversion (\xa734.5).
 
 A transform is fitted on the training segment of one origin and returns an immutable
 fitted object. Inverting a forecast uses only anchors stored at fit time, so values

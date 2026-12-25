@@ -1,4 +1,4 @@
-"""Validated, immutable univariate series (architecture §11.1-§11.2)."""
+"""Validated, immutable univariate series (architecture \xa711.1-\xa711.2)."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from autohybts.exceptions import ConfigurationError, DataValidationError
 
 __all__ = ["SINGLE_SERIES_ID", "SeriesFrame"]
 
-# Reserved id for univariate experiments; panels (several series) come later (§11.2).
+# Reserved id for univariate experiments; panels (several series) come later (sec.11.2).
 SINGLE_SERIES_ID: Final = "__single__"
 
 

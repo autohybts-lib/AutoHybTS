@@ -1,7 +1,7 @@
-"""Comparison of several models on the same evaluation units (§17, §30.2).
+"""Comparison of several models on the same evaluation units (\xa717, \xa730.2).
 
 Tables and tests here are for *reporting*. They never guide the search or the selection,
-whose rule is the protocol's (§9.3). Units are forecast origins of one series; when
+whose rule is the protocol's (\xa79.3). Units are forecast origins of one series; when
 origins overlap (step < horizon) their errors are dependent, which the Diebold-Mariano
 variance accounts for with Newey-West lags and the other tests do not. Small samples give
 coarse p-values; with few units "no significant difference" is not evidence of equivalence.
@@ -58,7 +58,7 @@ def _check(results: Sequence[EvaluationResult]) -> None:
 
 
 def unit_table(results: Sequence[EvaluationResult], metric: str) -> pd.DataFrame:
-    """Units (rows) × models (columns); invalid units are NaN, never zero."""
+    """Units (rows) \xd7 models (columns); invalid units are NaN, never zero."""
 
     _check(results)
     return pd.DataFrame(

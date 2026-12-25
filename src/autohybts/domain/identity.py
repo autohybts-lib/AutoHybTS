@@ -1,4 +1,4 @@
-"""Stable identities for specs and trials (architecture §5.3 and §8.4).
+"""Stable identities for specs and trials (architecture \xa75.3 and \xa78.4).
 
 ``candidate_id`` and ``trial_key`` are built on these functions, and so are cache
 reuse and deterministic tie-breaking. Changing the serialization changes every ID
@@ -48,7 +48,7 @@ def stable_hash(obj: object) -> str:
 
 
 def derive_seed(session_seed: int, *keys: object) -> int:
-    """Seed in ``[0, 2**31)`` derived from the session seed and identifying keys (§18).
+    """Seed in ``[0, 2**31)`` derived from the session seed and identifying keys (\xa718).
 
     Independent of execution order and of Python's hash randomization, so parallel and
     sequential runs draw the same seeds.

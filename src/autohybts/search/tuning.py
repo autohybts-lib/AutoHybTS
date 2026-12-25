@@ -1,4 +1,4 @@
-"""Hyper-parameter tuning of one candidate on ``V_search`` only (§34.3 ``tune_model``).
+"""Hyper-parameter tuning of one candidate on ``V_search`` only (\xa734.3 ``tune_model``).
 
 The tuner changes the parameters of the candidate's base model and scores every trial on
 the search layer; the selection layer and the sealed test never reach it, so the tuned

@@ -1,11 +1,11 @@
-"""Search + incremental selection on real models: T12, oracle 2 of §19.2, audit.
+"""Search + incremental selection on real models: T12, oracle 2 of \xa719.2, audit.
 
 Oracle 1 (simple model kept when residuals are unpredictable) is asserted at rule level in
 tests/unit/test_selection_rules.py (T10, T24). End to end it does not hold as a guarantee:
 measured on white noise with the correct base (linear on 7 lags, horizon 1), the protocol
 rule (median gain >= 1 %, wins >= 60 %, variability >= 0.05) accepted a spurious hybrid in
 5/12 seeds with 10 select units and 3/12 with 30. The thresholds are protocol rules, not
-error control (§30.2); see the I7 notes in docs/implementation-plan.md.
+error control (\xa730.2); see the I7 notes in docs/implementation-plan.md.
 """
 
 from __future__ import annotations

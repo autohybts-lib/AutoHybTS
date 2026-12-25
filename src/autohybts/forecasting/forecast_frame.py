@@ -1,4 +1,4 @@
-"""Indexed forecasts (architecture §11.1, §34.7): never a bare array without dates."""
+"""Indexed forecasts (architecture \xa711.1, \xa734.7): never a bare array without dates."""
 
 from __future__ import annotations
 

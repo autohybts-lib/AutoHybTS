@@ -1,4 +1,15 @@
-# Replication material
+# Reproducing the JSS article with AutoHybTS 1.0.0rc7
+
+Use the [JSS reproduction guide](jss/README.md) and [offline API reference](jss/API.html).
+From the root of this source release in a fresh Python 3.12 environment:
+
+    python -m pip install -r replication/jss/requirements.txt .
+    python replication/jss/replicate.py
+
+## Archived work from rc5
+
+The following scripts and results describe an earlier draft. They are retained
+for provenance and do not generate the tables in the current paper.
 
 Scripts and reference results of the article "AutoHybTS: Auditable Hybrid Time Series
 Forecasting and Model Selection in Python". The reference run used AutoHybTS 1.0.0rc5

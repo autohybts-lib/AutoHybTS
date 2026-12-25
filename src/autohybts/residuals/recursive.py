@@ -1,4 +1,4 @@
-"""Variant A recursion of the corrector (§7.3, §13.2)."""
+"""Variant A recursion of the corrector (\xa77.3, \xa713.2)."""
 
 from __future__ import annotations
 

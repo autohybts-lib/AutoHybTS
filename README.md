@@ -16,9 +16,20 @@
 
 A interface é inspirada no [PyCaret](https://pycaret.org) — um experimento, métodos curtos, resultados prontos para tabela e gráfico —, mas o foco é outro: reunir num só fluxo, com validação sem vazamento, os modelos híbridos para previsão de séries temporais e as estratégias de montá-los (correção aditiva, vários estágios, decomposição, combinação de bases e de corretores, comitês e seleção dinâmica).
 
-> **Status: candidata à v1 (`1.0.0rc6`), [publicada no PyPI](https://pypi.org/project/autohybts/1.0.0rc6/).** A API funciona para uma série ou um painel de séries, nas variantes A (multipasso) e B (rolling de um passo com parâmetros congelados). Esta é uma pré-versão para validação; a `1.0.0` estável depende da conferência final e do estudo em séries reais. Veja as [notas e a política de compatibilidade](https://autohybts.readthedocs.io/pt-br/latest/releasing.html).
+> **Candidata deste código-fonte — 1.0.0rc7.** A API funciona para uma série ou um painel de séries, nas variantes A (multipasso) e B (rolling de um passo com parâmetros congelados). Esta é uma pré-versão para validação; a `1.0.0` estável depende da conferência final e do estudo em séries reais. Veja as [notas e a política de compatibilidade](https://autohybts.readthedocs.io/pt-br/latest/releasing.html).
 
-## Instalação
+## Reprodução do artigo da JSS com a rc7
+
+Em um ambiente virtual com Python 3.12, execute na raiz desta versão:
+
+```bash
+python -m pip install -r replication/jss/requirements.txt .
+python replication/jss/replicate.py
+```
+
+O [roteiro de reprodução](replication/jss/README.md) compara as saídas com as da rc6, incluindo os nove erros quadráticos médios da Tabela 5 antes do arredondamento. Cada execução grava os resultados em uma pasta temporária exclusiva. A [referência da API](replication/jss/API.html) pode ser aberta localmente. O diretório de trabalho dos experimentos antigos continua disponível em `replication/`.
+
+## Instalação da rc6 pelo PyPI
 
 Requer Python 3.11 ou mais novo.
 

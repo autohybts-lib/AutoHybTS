@@ -1,9 +1,9 @@
 """Fixed combinations: of base forecasters, and of residual correctors.
 
-``ŷ = Σ w_i · b_i`` with weights fixed at fit time:
+``\u0177 = \u03a3 w_i \xb7 b_i`` with weights fixed at fit time:
 
 * ``equal``: ``w_i = 1 / k``.
-* ``inverse_mse``: ``w_i ∝ 1 / MSE_i``, where ``MSE_i`` is the mean squared one-step
+* ``inverse_mse``: ``w_i \u221d 1 / MSE_i``, where ``MSE_i`` is the mean squared one-step
   out-of-fold error of member ``i`` on the tail of the training vector (a separate fit on
   the prefix, as in ``historical_oof_1step``). Weights never see data after the origin.
 
@@ -99,7 +99,8 @@ class FixedCombinationForecaster(ForecasterBase):
 class CorrectorCombination(Parametrized):
     """Several residual correctors averaged with fixed weights; itself a ``ResidualCorrector``.
 
-    Used inside a residual hybrid, ``ŷ = b + α · Σ w_j · r̂_j``, so it inherits every
+    Used inside a residual hybrid, ``\u0177 = b + \u03b1 \xb7 \u03a3 w_j \xb7 r\u0302_j``, \
+so it inherits every
     causality rule of the residual pipeline. ``inverse_mse`` weights come from the last
     ``holdout`` share of the corrector's own training rows (in time order): each member is
     fitted on the rows before them and scored on them; then every member is refitted on

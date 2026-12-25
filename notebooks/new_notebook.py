@@ -49,42 +49,43 @@ print("AutoHybTS", autohybts.__version__)'''
 SECTIONS_PT = (
     (
         "## 1. Dados e protocolo",
-        "Origem, frequência, `fh`, `test_size`, `fold`, sementes e orçamento. A busca nunca "
+        "Origem, frequ\xeancia, `fh`, `test_size`, `fold`, sementes e or\xe7amento. A busca nunca "
         "toca o teste selado.",
         'y = get_data("synthetic_daily", n=500)\n'
         "exp = AutoHybridExperiment(fh=14, fold=3, session_id=SEED).fit(y)\n"
         "exp.splits",
     ),
     (
-        "## 2. Exploração causal",
-        "Série, sazonalidade e escalas, só com o que está disponível na origem.",
+        "## 2. Explora\xe7\xe3o causal",
+        "S\xe9rie, sazonalidade e escalas, s\xf3 com o que est\xe1 dispon\xedvel na origem.",
         'exp.plot_data("series")',
     ),
     (
         "## 3. Controles e modelos propostos",
-        "Mesma métrica, mesmo horizonte, mesmas origens: o melhor modelo isolado e uma "
-        "combinação simples são os controles.",
+        "Mesma m\xe9trica, mesmo horizonte, mesmas origens: o melhor modelo isolado e uma "
+        "combina\xe7\xe3o simples s\xe3o os controles.",
         "",
     ),
     (
-        "## 4. Busca e seleção",
-        "API pública, `V_search` para a busca e `V_select` para a decisão; custo em "
+        "## 4. Busca e sele\xe7\xe3o",
+        "API p\xfablica, `V_search` para a busca e `V_select` para a decis\xe3o; custo em "
         "candidatas, unidades e ajustes.",
         "",
     ),
     (
-        "## 5. Resultados e gráficos",
-        "Previsões contra observações, erros, pesos, ganhos e decisões (aceites e recusas).",
+        "## 5. Resultados e gr\xe1ficos",
+        "Previs\xf5es contra observa\xe7\xf5es, erros, pesos, ganhos e decis\xf5es \
+(aceites e recusas).",
         "",
     ),
     (
-        "## 6. Diagnóstico e limites",
+        "## 6. Diagn\xf3stico e limites",
         "Riscos de vazamento, cobertura, falhas e custo.",
         "",
     ),
     (
-        "## 7. Avaliação externa",
-        "Uma única leitura do teste selado, depois de congelar a escolha.",
+        "## 7. Avalia\xe7\xe3o externa",
+        "Uma \xfanica leitura do teste selado, depois de congelar a escolha.",
         "final = exp.finalize_model(result.best)\nexp.evaluate_external(final).metrics.round(3)",
     ),
 )
@@ -131,13 +132,13 @@ SECTIONS_EN = (
 )
 TEXT = {
     "pt": {
-        "intro": "**Objetivo e requisitos.** Tema, referência científica, fase do plano, "
-        "variantes A/B suportadas, dependências e o que o leitor sai sabendo.",
+        "intro": "**Objetivo e requisitos.** Tema, refer\xeancia cient\xedfica, fase do plano, "
+        "variantes A/B suportadas, depend\xeancias e o que o leitor sai sabendo.",
         "sections": SECTIONS_PT,
         "reading": "## 8. Leitura\n\n"
-        "Escreva depois da execução, com os números dela: o que venceu, contra quais "
-        "controles, com quantas unidades em `V_select`, o custo e os limites. Não generalize "
-        "além da série.",
+        "Escreva depois da execu\xe7\xe3o, com os n\xfameros dela: o que venceu, contra quais "
+        "controles, com quantas unidades em `V_select`, o custo e os limites. N\xe3o generalize "
+        "al\xe9m da s\xe9rie.",
     },
     "en": {
         "intro": "**Goal and requirements.** Topic, scientific reference, plan phase, "
@@ -188,17 +189,17 @@ def skeleton(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("name", help="nome do arquivo sem extensão, ex.: 15_temporal_bagging")
+    parser.add_argument("name", help="nome do arquivo sem extens\xe3o, ex.: 15_temporal_bagging")
     parser.add_argument("title")
-    parser.add_argument("--requires", nargs="+", required=True, help="nomes públicos usados")
-    parser.add_argument("--guide", nargs="+", required=True, help="páginas do guia")
+    parser.add_argument("--requires", nargs="+", required=True, help="nomes p\xfablicos usados")
+    parser.add_argument("--guide", nargs="+", required=True, help="p\xe1ginas do guia")
     parser.add_argument("--extras", nargs="*", default=["plot"])
     parser.add_argument("--heavy", action="store_true")
     parser.add_argument("--lang", choices=sorted(TEXT), default="pt")
     args = parser.parse_args()
     path = (HERE if args.lang == "pt" else HERE / args.lang) / f"{args.name}.ipynb"
     if path.exists():
-        raise SystemExit(f"{path.name} já existe")
+        raise SystemExit(f"{path.name} j\xe1 existe")
     notebook = skeleton(args.title, args.requires, args.guide, args.extras, args.heavy, args.lang)
     nbformat.write(notebook, path)
     print(f"criado {path.name}")

@@ -1,4 +1,4 @@
-"""Descriptive diagnostics built from evaluation and selection results (§17.2).
+"""Descriptive diagnostics built from evaluation and selection results (\xa717.2).
 
 Every table carries its denominators. Nothing here tests significance or feeds back
 into the search.

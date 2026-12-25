@@ -1,4 +1,4 @@
-"""Phase 1 acceptance (§22): baseline and residual hybrid, compared causally, horizon 14."""
+"""Phase 1 acceptance (\xa722): baseline and residual hybrid, compared causally, horizon 14."""
 
 from __future__ import annotations
 
@@ -69,7 +69,7 @@ def test_baseline_and_hybrid_are_compared_on_the_same_origins() -> None:
 
 @pytest.mark.parametrize("seed", [0, 1, 2])
 def test_corrector_reduces_one_step_error_on_ar_residuals(seed: int) -> None:
-    # Oracle 2 of §19.2: with AR(0.8) noise left by the seasonal naive, the corrector
+    # Oracle 2 of sec.19.2: with AR(0.8) noise left by the seasonal naive, the corrector
     # predicts the next residual. Measured: step-1 MAE ratio 0.41-0.92 over 6 seeds, while
     # the 14-step MASE ratio stays around 1 (0.96-1.10) because the correction decays.
     # Only the robust part is asserted; winning the full horizon is not imposed.
@@ -120,7 +120,7 @@ def test_hybrid_equals_a_manual_zhang_style_computation() -> None:
 
 
 def test_short_series_with_window_28_is_unavailable_not_padded() -> None:
-    # Oracle 4 of §19.2.
+    # Oracle 4 of sec.19.2.
     y = ar_series(n=70)
     model = ResidualHybridForecaster(SeasonalNaiveForecaster(7), SklearnCorrector(), window_size=28)
     with pytest.raises(InsufficientHistoryError):

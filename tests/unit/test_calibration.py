@@ -95,7 +95,7 @@ def test_calibration_never_reads_the_sealed_test(monkeypatch: pytest.MonkeyPatch
     from autohybts.data.splitter import SealedTest
 
     def refuse(self: SealedTest) -> object:
-        raise AssertionError("a calibração leu o teste selado")
+        raise AssertionError("a calibra\xe7\xe3o leu o teste selado")
 
     monkeypatch.setattr(SealedTest, "_unseal", refuse)
     table = run_calibration(control_cases(1), folds=(2,), policies={"rule": {}})

@@ -1,4 +1,4 @@
-"""Immutable candidate specifications and their stable identities (§5.3, §8.4)."""
+"""Immutable candidate specifications and their stable identities (\xa75.3, \xa78.4)."""
 
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ STRATEGIES: Final = (
     "residual_composite",
 )
 _RESIDUAL_FIELDS: Final = ("corrector", "window_size", "alpha", "residual_source")
-# Corrections of corrections are capped (§16): each stage adds a model fitted on fewer rows.
+# Corrections of corrections are capped (sec.16): each stage adds a model fitted on fewer rows.
 MAX_STAGES: Final = 3
 # Strategies whose base can receive exogenous features (ADR-0011).
 EXOG_STRATEGIES: Final = ("standalone", "residual_additive", "residual_multistage")
@@ -148,7 +148,7 @@ class CandidateSpec:
     * ``fixed_combination``: ``base`` and ``members`` combined with fixed weights;
       ``options["weights"]`` is ``"equal"`` or ``"inverse_mse"`` (estimated on the
       training vector only).
-    * ``residual_combination``: ``base + alpha * Σ w_j r̂_j``, the corrector and the
+    * ``residual_combination``: ``base + alpha * \u03a3 w_j r\u0302_j``, the corrector and the
       correctors in ``members`` combined with fixed weights (``options["weights"]``).
     * ``ensemble``: ``components`` (2 to ``MAX_COMPONENTS`` candidates of any strategy,
       including other compositions) combined by ``options["method"]`` in
@@ -629,7 +629,7 @@ def trial_key(
     code_version: str,
     protocol: Mapping[str, Any] | None = None,
 ) -> str:
-    """Cache key of one trial; any change in inputs, data, protocol or code changes it (§8.4).
+    """Cache key of one trial; any change in inputs, data, protocol or code changes it (\xa78.4).
 
     ``protocol`` holds evaluation settings shared by all candidates (metrics, seasonal
     period, residual generation), which also change the outcome of a trial.

@@ -1,0 +1,123 @@
+1.0.0rc7
+sunspot 288 4f8d32ad6b2d160b19a111175f8a15dd8cd4c468ffc9060c66e5581e32b9819b
+lynx 114 260a23386a129082c5e06ef2ceb7a77e2ca719ec9844a7309b33dae80b6c36c8
+exchange 731 43fa1db895ff3cb576a36883f75198a1d1b4ac14b22eeda99fe8bbe9f7aa1ac8
+             selected    test MSE Zhang ARIMA
+sunspot   mlp(lags=7)  312.851862  308.842114
+lynx      knn(lags=7)    0.058771    0.023848
+exchange        arima    0.000042    0.000042
+sunspot                                            family champion_before  accepted                                             reason_codes  median_gain  win_rate variability_status  variability_value p_value  challenger_coverage                                                                                                                                  challenger_label                                                champion_before_id                                                     challenger_id
+challenger                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
+naive                                 statistical             mlp     False  (median_gain_below_threshold, win_rate_below_threshold)    -0.907543  0.142857     not_applicable                NaN    None                  1.0                                                                                                                                             naive  c51a658f4db43de6316044da15702a7d11e9e319df05363c4688b9ba00547929  7f28194267d2be6365845089c32eeca9ca2fb3704620ade51e8058aeed4565a2
+linear                                     linear             mlp     False                              (win_rate_below_threshold,)     0.434172  0.571429     not_applicable                NaN    None                  1.0                                                                                                                                    linear(lags=7)  c51a658f4db43de6316044da15702a7d11e9e319df05363c4688b9ba00547929  c05fbfc4191206898692474cb6edb6c95948dcd38fd203e4d6be47b604035efe
+knn                                        kernel             mlp     False  (median_gain_below_threshold, win_rate_below_threshold)    -0.255657  0.428571     not_applicable                NaN    None                  1.0                                                                                                                                       knn(lags=7)  c51a658f4db43de6316044da15702a7d11e9e319df05363c4688b9ba00547929  a02b2e3d287a824a49ab59fb6ba512b63b07cdd1f99e4dcfaef443617e0f77f2
+knn-linear-knn                           residual             mlp     False  (median_gain_below_threshold, win_rate_below_threshold)    -0.172366  0.428571             passed           0.465160    None                  1.0                                                                                 knn(lags=7) + linear + knn [w=4, alpha=1.0, historical_oof_1step]  c51a658f4db43de6316044da15702a7d11e9e319df05363c4688b9ba00547929  08d20c8c285c0ca8a8844c32431db7a710c0a03d82b6cbd4e6db5dcb3948f046
+ma(arima-linear)                    decomposition             mlp     False                              (win_rate_below_threshold,)     0.432468  0.571429             passed           0.906835    None                  1.0                                                                                                                ma(kurtosis): arima | linear [w=4]  c51a658f4db43de6316044da15702a7d11e9e319df05363c4688b9ba00547929  4d016da7a1b68ff93ac66e6be0d5c8c0572597e4f12d07e1837ceaec7c93a504
+knn-comb(linear,knn,mlp)              combination             mlp     False                              (win_rate_below_threshold,)     0.126711  0.571429             passed           0.507728    None                  1.0                                                        knn(lags=7) + comb[linear | knn | mlp; inverse_mse] [w=4, alpha=1.0, historical_oof_1step]  c51a658f4db43de6316044da15702a7d11e9e319df05363c4688b9ba00547929  1c8256708c85463119ddceff1504bd9f7968e689ff97854d02f6e50af81965db
+inverse_mse[knn-linear,mlp-linear]       ensemble             mlp     False  (median_gain_below_threshold, win_rate_below_threshold)    -0.125309  0.428571     not_applicable                NaN    None                  1.0  ensemble[inverse_mse: mlp(lags=7) + linear [w=4, alpha=0.5, historical_oof_1step] | knn(lags=7) + linear [w=4, alpha=1.0, historical_oof_1step]]  c51a658f4db43de6316044da15702a7d11e9e319df05363c4688b9ba00547929  01b679adf79fe9ca18aa3093bf1b88894b8ba54b341123698dca872f222739c3
+dref(knn-linear,knn,mlp)                  dynamic             mlp     False  (median_gain_below_threshold, win_rate_below_threshold)    -0.339498  0.428571             passed           0.486868    None                  1.0                                                                        dref: knn(lags=7) + {linear | knn | mlp} [w=4, k=10, historical_oof_1step]  c51a658f4db43de6316044da15702a7d11e9e319df05363c4688b9ba00547929  f4d3c9d01ccb96f4fb33458d71f22779807582e51fffe79eb78e9de72841e949
+           layer train_start     origin first_target last_target  n_train  horizon
+fold_id                                                                           
+search-0  search  1700-01-01 1906-01-01   1907-01-01  1907-01-01      207        1
+search-1  search  1700-01-01 1907-01-01   1908-01-01  1908-01-01      208        1
+search-2  search  1700-01-01 1908-01-01   1909-01-01  1909-01-01      209        1
+search-3  search  1700-01-01 1909-01-01   1910-01-01  1910-01-01      210        1
+search-4  search  1700-01-01 1910-01-01   1911-01-01  1911-01-01      211        1
+search-5  search  1700-01-01 1911-01-01   1912-01-01  1912-01-01      212        1
+search-6  search  1700-01-01 1912-01-01   1913-01-01  1913-01-01      213        1
+select-0  select  1700-01-01 1913-01-01   1914-01-01  1914-01-01      214        1
+select-1  select  1700-01-01 1914-01-01   1915-01-01  1915-01-01      215        1
+select-2  select  1700-01-01 1915-01-01   1916-01-01  1916-01-01      216        1
+select-3  select  1700-01-01 1916-01-01   1917-01-01  1917-01-01      217        1
+select-4  select  1700-01-01 1917-01-01   1918-01-01  1918-01-01      218        1
+select-5  select  1700-01-01 1918-01-01   1919-01-01  1919-01-01      219        1
+select-6  select  1700-01-01 1919-01-01   1920-01-01  1920-01-01      220        1
+lynx                                              family                       champion_before  accepted                                             reason_codes  median_gain  win_rate variability_status  variability_value p_value  challenger_coverage                                                                                                                            challenger_label                                                champion_before_id                                                     challenger_id
+challenger                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            
+arima                                   statistical                                linear     False                              (win_rate_below_threshold,)     0.060628  0.571429     not_applicable                NaN    None                  1.0                                                                                                                                       arima  c05fbfc4191206898692474cb6edb6c95948dcd38fd203e4d6be47b604035efe  f197a4a852eefc42b77e9d063dff3c84cf252feda2deb62c878faf84713a4449
+knn                                          kernel                                linear      True                                              (accepted,)     0.268291  0.714286     not_applicable                NaN    None                  1.0                                                                                                                                 knn(lags=7)  c05fbfc4191206898692474cb6edb6c95948dcd38fd203e4d6be47b604035efe  a02b2e3d287a824a49ab59fb6ba512b63b07cdd1f99e4dcfaef443617e0f77f2
+mlp                                          neural                                   knn     False  (median_gain_below_threshold, win_rate_below_threshold)    -0.289239  0.285714     not_applicable                NaN    None                  1.0                                                                                                                                 mlp(lags=7)  a02b2e3d287a824a49ab59fb6ba512b63b07cdd1f99e4dcfaef443617e0f77f2  c51a658f4db43de6316044da15702a7d11e9e319df05363c4688b9ba00547929
+knn-linear                                 residual                                   knn     False  (median_gain_below_threshold, win_rate_below_threshold)    -0.067532  0.428571             passed           0.794668    None                  1.0                                                                                 knn(lags=7) + linear [w=4, alpha=1.0, historical_oof_1step]  a02b2e3d287a824a49ab59fb6ba512b63b07cdd1f99e4dcfaef443617e0f77f2  f74ae33e53a247b4ba47f1851c9167f11264e9c4c17cab5be533458d9f263899
+ma(linear-linear)                     decomposition                                   knn     False                              (win_rate_below_threshold,)     0.066800  0.571429             passed           0.744102    None                  1.0                                                                                                 ma(kurtosis): linear(lags=7) | linear [w=4]  a02b2e3d287a824a49ab59fb6ba512b63b07cdd1f99e4dcfaef443617e0f77f2  40fc902bcbe750577158d4a61b47a794fef19b318c8282dfdd2e10ca81ab6794
+knn-comb(linear,knn,mlp)                combination                                   knn     False  (median_gain_below_threshold, win_rate_below_threshold)    -0.026413  0.428571             passed           0.715477    None                  1.0                                                        knn(lags=7) + comb[linear | knn | mlp; equal] [w=4, alpha=1.0, historical_oof_1step]  a02b2e3d287a824a49ab59fb6ba512b63b07cdd1f99e4dcfaef443617e0f77f2  2d7fd0c5d6eea994facf71d455322288b2d359e8cbeadcc1cb4fe15d900aac34
+inverse_mse[knn-linear,naive-linear]       ensemble                                   knn      True                                              (accepted,)     0.323811  0.714286     not_applicable                NaN    None                  1.0  ensemble[inverse_mse: naive + linear [w=4, alpha=1.0, historical_oof_1step] | knn(lags=7) + linear [w=4, alpha=1.0, historical_oof_1step]]  a02b2e3d287a824a49ab59fb6ba512b63b07cdd1f99e4dcfaef443617e0f77f2  667e8c4abfd682162197e35082c758713537aaab28b25ee2648f91d62cd4fb3d
+dref(knn-linear,knn,mlp)                    dynamic  inverse_mse[knn-linear,naive-linear]     False  (median_gain_below_threshold, win_rate_below_threshold)    -0.354354  0.285714             passed           0.794668    None                  1.0                                                                  dref: knn(lags=7) + {linear | knn | mlp} [w=4, k=10, historical_oof_1step]  667e8c4abfd682162197e35082c758713537aaab28b25ee2648f91d62cd4fb3d  79c8a36d81580be4e529eed844b966a334f90fadefc5a04c859d2b59cfc20ff1
+           layer train_start     origin first_target last_target  n_train  horizon
+fold_id                                                                           
+search-0  search  1821-01-01 1906-01-01   1907-01-01  1907-01-01       86        1
+search-1  search  1821-01-01 1907-01-01   1908-01-01  1908-01-01       87        1
+search-2  search  1821-01-01 1908-01-01   1909-01-01  1909-01-01       88        1
+search-3  search  1821-01-01 1909-01-01   1910-01-01  1910-01-01       89        1
+search-4  search  1821-01-01 1910-01-01   1911-01-01  1911-01-01       90        1
+search-5  search  1821-01-01 1911-01-01   1912-01-01  1912-01-01       91        1
+search-6  search  1821-01-01 1912-01-01   1913-01-01  1913-01-01       92        1
+select-0  select  1821-01-01 1913-01-01   1914-01-01  1914-01-01       93        1
+select-1  select  1821-01-01 1914-01-01   1915-01-01  1915-01-01       94        1
+select-2  select  1821-01-01 1915-01-01   1916-01-01  1916-01-01       95        1
+select-3  select  1821-01-01 1916-01-01   1917-01-01  1917-01-01       96        1
+select-4  select  1821-01-01 1917-01-01   1918-01-01  1918-01-01       97        1
+select-5  select  1821-01-01 1918-01-01   1919-01-01  1919-01-01       98        1
+select-6  select  1821-01-01 1919-01-01   1920-01-01  1920-01-01       99        1
+exchange                                              family champion_before  accepted                                             reason_codes  median_gain  win_rate variability_status  variability_value p_value  challenger_coverage                                                                                                                            challenger_label                                                champion_before_id                                                     challenger_id
+challenger                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
+linear                                       linear           arima     False  (median_gain_below_threshold, win_rate_below_threshold)    -0.048055  0.285714     not_applicable                NaN    None                  1.0                                                                                                                              linear(lags=7)  f197a4a852eefc42b77e9d063dff3c84cf252feda2deb62c878faf84713a4449  c05fbfc4191206898692474cb6edb6c95948dcd38fd203e4d6be47b604035efe
+knn                                          kernel           arima     False  (median_gain_below_threshold, win_rate_below_threshold)    -1.317145  0.142857     not_applicable                NaN    None                  1.0                                                                                                                                 knn(lags=7)  f197a4a852eefc42b77e9d063dff3c84cf252feda2deb62c878faf84713a4449  a02b2e3d287a824a49ab59fb6ba512b63b07cdd1f99e4dcfaef443617e0f77f2
+mlp                                          neural           arima     False  (median_gain_below_threshold, win_rate_below_threshold)    -1.062406  0.142857     not_applicable                NaN    None                  1.0                                                                                                                                 mlp(lags=7)  f197a4a852eefc42b77e9d063dff3c84cf252feda2deb62c878faf84713a4449  c51a658f4db43de6316044da15702a7d11e9e319df05363c4688b9ba00547929
+arima-linear-linear                        residual           arima     False  (median_gain_below_threshold, win_rate_below_threshold)    -0.169027  0.142857             passed           0.313171    None                  1.0                                                                              arima + linear + linear [w=7, alpha=0.5, historical_oof_1step]  f197a4a852eefc42b77e9d063dff3c84cf252feda2deb62c878faf84713a4449  eec7559b358b95750bcdf5d69e5740653ca51dc67651c52ced5ac5ddc128cb1e
+ma(linear-linear)                     decomposition           arima     False  (median_gain_below_threshold, win_rate_below_threshold)    -0.024614  0.428571             passed           0.953204    None                  1.0                                                                                                 ma(kurtosis): linear(lags=7) | linear [w=7]  f197a4a852eefc42b77e9d063dff3c84cf252feda2deb62c878faf84713a4449  400024904a11f7d144234f26c2d6c261202fe9cf5a8561ae31fa5843df405930
+knn-comb(linear,knn,mlp)                combination           arima     False  (median_gain_below_threshold, win_rate_below_threshold)    -1.241313  0.285714             passed           0.770613    None                  1.0                                                  knn(lags=7) + comb[linear | knn | mlp; inverse_mse] [w=4, alpha=1.0, historical_oof_1step]  f197a4a852eefc42b77e9d063dff3c84cf252feda2deb62c878faf84713a4449  1c8256708c85463119ddceff1504bd9f7968e689ff97854d02f6e50af81965db
+inverse_mse[arima-linear,knn-linear]       ensemble           arima     False  (median_gain_below_threshold, win_rate_below_threshold)    -0.552185  0.428571     not_applicable                NaN    None                  1.0  ensemble[inverse_mse: arima + linear [w=7, alpha=0.5, historical_oof_1step] | knn(lags=7) + linear [w=4, alpha=1.0, historical_oof_1step]]  f197a4a852eefc42b77e9d063dff3c84cf252feda2deb62c878faf84713a4449  0a9967950b1bd3b75a2b3be1385f37ba61892db93a5e2abd0bd1cac29476fddc
+dref(arima-linear,knn,mlp)                  dynamic           arima     False  (median_gain_below_threshold, win_rate_below_threshold)     0.000000  0.142857             passed           0.231738    None                  1.0                                                                         dref: arima + {linear | knn | mlp} [w=7, k=5, historical_oof_1step]  f197a4a852eefc42b77e9d063dff3c84cf252feda2deb62c878faf84713a4449  9529513eb12369edd61168b37599bf0e7766bec4e7bbd21ac8307ea589cf54ee
+           layer train_start     origin first_target last_target  n_train  horizon
+fold_id                                                                           
+search-0  search  1980-01-02 1992-09-23   1992-09-30  1992-09-30      665        1
+search-1  search  1980-01-02 1992-09-30   1992-10-07  1992-10-07      666        1
+search-2  search  1980-01-02 1992-10-07   1992-10-14  1992-10-14      667        1
+search-3  search  1980-01-02 1992-10-14   1992-10-21  1992-10-21      668        1
+search-4  search  1980-01-02 1992-10-21   1992-10-28  1992-10-28      669        1
+search-5  search  1980-01-02 1992-10-28   1992-11-04  1992-11-04      670        1
+search-6  search  1980-01-02 1992-11-04   1992-11-11  1992-11-11      671        1
+select-0  select  1980-01-02 1992-11-11   1992-11-18  1992-11-18      672        1
+select-1  select  1980-01-02 1992-11-18   1992-11-25  1992-11-25      673        1
+select-2  select  1980-01-02 1992-11-25   1992-12-02  1992-12-02      674        1
+select-3  select  1980-01-02 1992-12-02   1992-12-09  1992-12-09      675        1
+select-4  select  1980-01-02 1992-12-09   1992-12-16  1992-12-16      676        1
+select-5  select  1980-01-02 1992-12-16   1992-12-23  1992-12-23      677        1
+select-6  select  1980-01-02 1992-12-23   1992-12-30  1992-12-30      678        1
+                                                   selected    strategy
+sunspot                                         mlp(lags=7)  standalone
+lynx      ensemble[inverse_mse: naive + linear [w=4, alp...    ensemble
+exchange                                              arima  standalone
+sunspot                                         structure      G (%)      W (%) accepted    test MSE
+family                                                                                      
+residual                           knn-linear-knn -17.236643  42.857143    False  996.020220
+ensemble       inverse_mse[knn-linear,mlp-linear] -12.530870  42.857143    False  399.573014
+combination              knn-comb(linear,knn,mlp)  12.671068  57.142857    False  485.362839
+dynamic                  dref(knn-linear,knn,mlp) -33.949792  42.857143    False  620.264939
+neural                                        mlp        NaN        NaN     None  312.851862
+kernel                                        knn -25.565746  42.857143    False  666.510442
+statistical                                 naive -90.754299  14.285714    False  920.726269
+decomposition                    ma(arima-linear)  43.246774  57.142857    False  375.950576
+linear                                     linear  43.417193  57.142857    False  357.830797
+lynx                                           structure      G (%)      W (%) accepted  test MSE
+family                                                                                      
+residual                                 knn-linear  -6.753206  42.857143    False  0.065486
+ensemble       inverse_mse[knn-linear,naive-linear]  32.381112  71.428571     True  0.040445
+combination                knn-comb(linear,knn,mlp)  -2.641327  42.857143    False  0.046868
+dynamic                    dref(knn-linear,knn,mlp) -35.435413  28.571429    False  0.058609
+decomposition                     ma(linear-linear)   6.679968  57.142857    False  0.022378
+linear                                       linear        NaN        NaN     None  0.024534
+neural                                          mlp -28.923920  28.571429    False  0.020554
+statistical                                   arima   6.062838  57.142857    False  0.019638
+kernel                                          knn  26.829064  71.428571     True  0.058771
+exchange                                           structure       G (%)      W (%) accepted  test MSE
+family                                                                                       
+combination                knn-comb(linear,knn,mlp) -124.131258  28.571429    False  0.000051
+ensemble       inverse_mse[arima-linear,knn-linear]  -55.218474  42.857143    False  0.000039
+dynamic                  dref(arima-linear,knn,mlp)    0.000000  14.285714    False  0.000058
+residual                        arima-linear-linear  -16.902693  14.285714    False  0.000045
+statistical                                   arima         NaN        NaN     None  0.000042
+linear                                       linear   -4.805526  28.571429    False  0.000042
+decomposition                     ma(linear-linear)   -2.461429  42.857143    False  0.000043
+kernel                                          knn -131.714454  14.285714    False  0.000065
+neural                                          mlp -106.240585  14.285714    False  0.000085

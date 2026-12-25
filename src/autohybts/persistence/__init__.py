@@ -1,1 +1,1 @@
-"""Artifacts and manifests (§17.3, §34.7)."""
+"""Artifacts and manifests (\xa717.3, \xa734.7)."""

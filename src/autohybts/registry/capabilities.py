@@ -1,4 +1,4 @@
-"""What a model can do; the search only generates candidates its capabilities allow (§15)."""
+"""What a model can do; the search only generates candidates its capabilities allow (\xa715)."""
 
 from __future__ import annotations
 

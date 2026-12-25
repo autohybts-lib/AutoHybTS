@@ -59,6 +59,8 @@ Os grupos seguem a tabela de tutoriais do artigo da biblioteca. Todos usam os ex
 
 ## Como executar
 
+Para a rc7, execute `python -m pip install ".[stats,notebook]"` na raiz. Para o artigo, use [o roteiro da JSS](../replication/jss/README.md).
+
 Para usar os tutoriais com a candidata publicada no PyPI:
 
 ```bash

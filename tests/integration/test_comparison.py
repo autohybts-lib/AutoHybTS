@@ -467,7 +467,7 @@ def test_a_failed_outer_fold_is_kept_in_folds_and_cost(monkeypatch: pytest.Monke
     def flaky(self, *args, **kwargs):  # type: ignore[no-untyped-def]
         calls.append(1)
         if len(calls) == 1:
-            raise CoverageError("nenhuma candidata válida nesta dobra")
+            raise CoverageError("nenhuma candidata v\xe1lida nesta dobra")
         return original(self, *args, **kwargs)
 
     monkeypatch.setattr(AutoHybridExperiment, "compare_models", flaky)

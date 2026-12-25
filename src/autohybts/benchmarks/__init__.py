@@ -1,4 +1,4 @@
-"""Benchmarks of the procedure itself (§30.5). Not imported by ``import autohybts``."""
+"""Benchmarks of the procedure itself (\xa730.5). Not imported by ``import autohybts``."""
 
 from autohybts.benchmarks.ablation import (
     ABLATION_SCHEMA,

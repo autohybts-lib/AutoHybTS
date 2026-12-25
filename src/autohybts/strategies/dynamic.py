@@ -1,4 +1,4 @@
-"""Dynamic selection of the corrector, variant B only (§16, R07; DReF and local combination).
+"""Dynamic selection of the corrector, variant B only (\xa716, R07; DReF and local combination).
 
 A base forecaster and a pool of residual correctors. At each step, the residuals just
 before the origin are compared with a library of past situations (the *DSEL*); the

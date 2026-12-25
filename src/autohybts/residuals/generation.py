@@ -1,4 +1,4 @@
-"""Residual generation inside one training vector (architecture §7.2).
+"""Residual generation inside one training vector (architecture \xa77.2).
 
 Every source works on the training slice ``y`` of a single origin and never sees data
 after it. The tail of ``y`` holds the residuals the corrector learns from:
@@ -49,7 +49,7 @@ class ResidualSettings:
         min_corrector_rows: fewest training rows the corrector may be fitted on.
         on_failure: ``"raise"`` makes a hybrid without enough residuals fail (scientific
             default: the candidate is ineligible); ``"fallback_to_base"`` serves the base
-            forecast and records it (§16).
+            forecast and records it (\xa716).
     """
 
     tail_fraction: float = 0.5

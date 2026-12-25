@@ -1,4 +1,4 @@
-"""Search budgets and anti-overfitting guards (§8.3, §30.4).
+"""Search budgets and anti-overfitting guards (\xa78.3, \xa730.4).
 
 A *trial* here is one candidate evaluated on every origin of ``V_search``; the per-origin
 results it contains are units, not separate trials. Budgets limit the number of
@@ -69,11 +69,11 @@ def _positive(name: str, value: object, *, minimum: int) -> None:
         raise ConfigurationError(f"{name} must be an integer >= {minimum}; got {value!r}.")
 
 
-# Engineering starting points (§8.3), not experimental results; calibrate per study.
+# Engineering starting points (sec.8.3), not experimental results; calibrate per study.
 # Presets limit the search by *count* only, so the same data and seed give the same search
 # on any machine. A wall-clock deadline is opt-in (``max_wall_time_s``, cooperative), and
 # the number of origins per validation layer is the experiment's ``fold``, not the budget:
-# it sets how many paired units the acceptance rule compares (§9.3).
+# it sets how many paired units the acceptance rule compares (sec.9.3).
 PRESETS: Final[dict[str, dict[str, Any]]] = {
     "smoke": {
         "guard": {

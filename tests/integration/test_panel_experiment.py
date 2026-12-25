@@ -1,4 +1,4 @@
-"""Panels end to end: oracle 5 of §19.2 (two series with conflicting gains) and the API."""
+"""Panels end to end: oracle 5 of \xa719.2 (two series with conflicting gains) and the API."""
 
 from __future__ import annotations
 

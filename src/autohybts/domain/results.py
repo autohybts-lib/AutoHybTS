@@ -1,4 +1,4 @@
-"""Trial and evaluation results (architecture §5.3, §11.1)."""
+"""Trial and evaluation results (architecture \xa75.3, \xa711.1)."""
 
 from __future__ import annotations
 

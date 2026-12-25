@@ -19,4 +19,4 @@ PAIRS = [
 @pytest.mark.parametrize(("notebook", "guide"), PAIRS)
 def test_guide_page_links_to_its_tutorial(notebook: str, guide: str, language: str) -> None:
     page = (ROOT / "documentation" / f"{language}{guide}.rst").read_text(encoding="utf-8")
-    assert f"tutorials/notebooks/{notebook}" in page, f"{language}{guide} não cita {notebook}"
+    assert f"tutorials/notebooks/{notebook}" in page, f"{language}{guide} n\xe3o cita {notebook}"

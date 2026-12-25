@@ -1,4 +1,4 @@
-"""Staged, budgeted search over ``V_search`` (§8.2, §30.2).
+"""Staged, budgeted search over ``V_search`` (\xa78.2, \xa730.2).
 
 S0 evaluates every base; S1 retains the best structures per family; S2 evaluates the
 residual grid on the retained bases; S3 refines the best residual structures one axis
@@ -8,7 +8,7 @@ proposal list *before* a stage runs, in a fixed priority order, so the number of
 evaluated candidates never exceeds the limits and does not depend on how fast or in
 which order parallel evaluations finish.
 
-``max_wall_time_s`` is a cooperative deadline (§8.3: best effort, never a hard
+``max_wall_time_s`` is a cooperative deadline (\xa78.3: best effort, never a hard
 guarantee without process isolation): it is checked before *each* candidate starts, in
 the sequential and in the parallel path, and no candidate starts after it. A candidate
 already running finishes all its origins (a partial candidate would have incomplete
@@ -87,7 +87,7 @@ class SearchEngine:
         return self.evaluator.metrics[0]
 
     def protocol(self, plan: TemporalPlan | PanelPlan) -> dict[str, object]:
-        """Pre-registered settings of this search; its hash goes in the audit (§30.2)."""
+        """Pre-registered settings of this search; its hash goes in the audit (\xa730.2)."""
 
         protocol: dict[str, object] = {
             "plan": plan.fingerprint,
@@ -148,7 +148,7 @@ class SearchEngine:
         later_reserve = advanced_reserve + exog_reserve
         structures: list[EvaluationResult] = []
         if self.space.correctors and self.space.residual_windows and self.space.alphas:
-            # Keep room for S3: refinement is the point of the staged search (§8.2).
+            # Keep room for S3: refinement is the point of the staged search (sec.8.2).
             reserve = self.guard.top_k_residual_structures * self.guard.max_refinements
             residual = self._stage(
                 self.space.residual_proposals(retained_specs, registry),

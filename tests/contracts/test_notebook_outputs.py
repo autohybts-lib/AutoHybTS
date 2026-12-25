@@ -37,7 +37,7 @@ def test_outputs_have_no_local_paths(notebook: Path) -> None:
         for match in [LOCAL_PATH.search(_output_text(output))]
         if match
     ]
-    assert not leaks, f"saídas com caminhos locais (célula, trecho): {leaks}"
+    assert not leaks, f"sa\xeddas com caminhos locais (c\xe9lula, trecho): {leaks}"
 
 
 @pytest.mark.parametrize(
@@ -52,4 +52,4 @@ def test_every_tutorial_shows_at_least_one_figure(notebook: Path) -> None:
         if isinstance(output.get("data"), dict)
         and ("image/png" in output["data"] or "image/svg+xml" in output["data"])
     )
-    assert figures > 0, "o tutorial não tem nenhuma figura salva"
+    assert figures > 0, "o tutorial n\xe3o tem nenhuma figura salva"

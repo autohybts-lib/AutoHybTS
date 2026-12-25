@@ -1,4 +1,4 @@
-"""Audit trail of the search: every proposal, evaluated or not (§30.2, T26)."""
+"""Audit trail of the search: every proposal, evaluated or not (\xa730.2, T26)."""
 
 from __future__ import annotations
 
