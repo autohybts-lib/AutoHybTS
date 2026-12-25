@@ -54,7 +54,8 @@ def publish(language, sha, version, hook):
         raise SystemExit(f"Activate latest on main in {project}.")
     previous = None
     requested = False
-    for attempt in range(60):
+    polls = 60
+    for attempt in range(polls):
         if attempt:
             time.sleep(20)
         results = json.loads(get(f"{api}/builds/?version=latest&limit=5"))["results"]
@@ -73,6 +74,10 @@ def publish(language, sha, version, hook):
         # Give the GitHub integration a chance to start before requesting a build.
         if not requested and not pending and attempt >= 2:
             if not hook:
+                if attempt == 2:
+                    print(f"Waiting for the native {project} build at {sha}.", flush=True)
+                if attempt < polls - 1:
+                    continue
                 key = "RTD_PT_HOOK" if language == "pt-br" else "RTD_EN_HOOK"
                 raise SystemExit(f"No successful build for {sha}. Check {project} or set {key}.")
             previous = build["id"] if build else None
