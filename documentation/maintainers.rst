@@ -17,14 +17,25 @@ Instale a versão publicada diretamente pelo PyPI:
 O guia :doc:`installation` traz instalação do núcleo, extras, notebooks e a opção
 de desenvolvimento pelo GitHub.
 
-O workflow canônico ``release.yml`` é acionado por tags ``v*``, tanto RC quanto
-estáveis. Ele confere a correspondência exata entre tag e versão, executa o CI
-reutilizável com todas as verificações de release (incluindo tutoriais e downloads)
-e só então gera e confere as distribuições. O envio ao PyPI depende da aprovação do
-ambiente ``pypi``. Não há publicação de tags por outro workflow nem envio automático
-ao TestPyPI.
+Publicação manual pelo GitHub Actions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Antes da próxima tag, atualize o Trusted Publisher no PyPI para corresponder a:
+1. Com a nova versão na ``main``, abra **Actions → release → Run workflow**.
+2. Selecione ``main`` e informe a tag completa, incluindo o prefixo ``v``.
+   Para a versão ``1.0.0rc7``, informe ``v1.0.0rc7``. Esse comando inicia a publicação.
+3. Aguarde a CI completa, que inclui os tutoriais e os downloads. O workflow
+   confere o wheel e o pacote-fonte e cria a tag no commit testado.
+   Se a branch avançar ou a tag já existir, a publicação é interrompida.
+4. Revise o envio ao ambiente ``pypi`` como descrito abaixo. Se apenas o envio
+   falhar, confira o PyPI antes de repetir o job com falha na mesma execução.
+   Preserve a tag e evite reenviar uma versão já publicada.
+
+O envio direto de uma tag ``v*`` continua acionando o mesmo ``release.yml``.
+Escolha uma das duas formas para cada versão. A execução manual precisa de
+permissão para criar tags e o ambiente deve aceitar implantações da ``main``.
+Mantenha as regras de revisão do ambiente.
+
+Antes de publicar, confira a configuração do Trusted Publisher no PyPI.
 
 * projeto: ``autohybts``;
 * proprietário e repositório: ``autohybts-lib/AutoHybTS``;
@@ -74,6 +85,11 @@ Referências: `workflows reutilizáveis do GitHub
 
 Publicação no Read the Docs
 ---------------------------
+
+A versão ``latest`` acompanha a branch padrão e independe da publicação no PyPI.
+Após o merge, compare o commit do último build de cada idioma com a ``main``.
+Se faltar um build, confira a integração e execute **Build version** para
+``latest`` em cada projeto afetado. Confira a versão no título da página.
 
 O idioma configurado no painel define o segmento da URL (``pt-br`` ou ``en``),
 mas não escolhe a pasta que o Sphinx compila. Configure o idioma e o arquivo de
