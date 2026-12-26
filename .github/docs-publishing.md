@@ -27,8 +27,9 @@ o resultado. Se o commit já foi publicado, não pede outro build.
    versão em cada idioma. O workflow faz uma única solicitação por idioma
    se a integração nativa não estiver construindo o commit esperado.
 
-Se faltar um secret e o site estiver atrasado, o job informa o nome do secret
-necessário. Se o build falhar, confira o log no projeto correspondente.
+Sem o secret, o job aguarda o build nativo por até 20 minutos, inclusive
+quando uma execução é cancelada e outra começa em seguida. Se o commit
+continuar ausente, o job indica qual secret configurar. Se o build falhar, confira o log no projeto correspondente.
 O job só confirma o resultado após verificar o commit do build de latest e a
 versão exibida no título da página pública. Se a main avançar, use a execução
 mais recente. O teste de publicação não depende da versão estável do PyPI.

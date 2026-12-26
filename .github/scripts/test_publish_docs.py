@@ -52,9 +52,19 @@ class TestPublishDocs:
         calls = self.check([CONFIG] + [builds("old")] * 4 + [builds("current"), PAGE])
         calls.assert_called_once_with("autohybts", "1:placeholder")
 
+    def test_late_native_build_without_secret(self, sleep_mock):
+        responses = [CONFIG] + [builds("old")] * 15 + [builds("current"), PAGE]
+        self.check(responses, None).assert_not_called()
+        assert sleep_mock.call_count == 15
+
+    def test_cancelled_build_followed_by_success(self, sleep_mock):
+        responses = [CONFIG] + [builds("current", "cancelled", False)] * 4
+        self.check([*responses, builds("current", number=3), PAGE], None).assert_not_called()
+
     def test_missing_secret(self, sleep_mock):
         with pytest.raises(SystemExit, match="RTD_PT_HOOK"):
-            self.check([CONFIG] + [builds("old")] * 3, None)
+            self.check([CONFIG] + [builds("old")] * 60, None)
+        assert sleep_mock.call_count == 59
 
     def test_wrong_branch(self, sleep_mock):
         with pytest.raises(SystemExit, match="Activate latest"):
