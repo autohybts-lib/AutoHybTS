@@ -8,7 +8,8 @@ The forecasting models, search budgets and acceptance rules are unchanged.
 The JSS runner checks 16 displayed outputs and the numerical tables against
 rc6. It verifies the inputs and creates a separate directory for every run.
 The source distribution includes ASCII Python files, the replication scripts
-and the HTML reference. See :doc:`installation` for the commands.
+and the HTML reference. See the `replication guide
+<https://github.com/autohybts-lib/AutoHybTS/tree/main/replication/jss>`_.
 
 1.0.0rc6: article structures, Zhang series and English messages, December 22, 2026
 ----------------------------------------------------------------------------------

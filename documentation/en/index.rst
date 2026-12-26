@@ -41,7 +41,7 @@ strategies for building hybrid systems together in a single workflow:
 
 .. note::
 
-   **v1 release candidate** (|release|), published on PyPI: see :doc:`installation`.
+   **v1 release candidate** (|release|). See :doc:`installation`.
    This is a prerelease for validation. See
    :doc:`releasing` for scope, compatibility and the stable-release criteria.
 
